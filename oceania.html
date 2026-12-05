@@ -1,29 +1,371 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <title>Oceania</title>
-    <link rel="stylesheet" href="oceania.css">
-     <link rel="icon" type="image/png" href="texture/oceania.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oceania</title>
+<link rel="icon" type="image/png" href="texture/oceania.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#06120d;color:#e9f2ea;font:17px/1.5 "Times New Roman",Times,serif;
+  background-image:radial-gradient(900px 500px at 70% -10%,#12402a,transparent 70%);background-repeat:no-repeat}
+.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid #1d3a2a}
+.top h1{margin:0;font-size:26px}
+.back{color:#a8d8a8;text-decoration:none}.back:hover{text-decoration:underline}
+.hud{display:flex;gap:18px;align-items:center;flex-wrap:wrap;flex:1;font-size:15px}
+.hud b{color:#a8d8a8}.hud>span{display:flex;gap:8px;align-items:center}
+.bar{width:120px;height:10px;background:#11251a;border-radius:6px;overflow:hidden;border:1px solid #1d3a2a}
+.bar i{display:block;height:100%;transition:width .3s}#expb{background:#4aa3ff}#enb{background:#e3c870}
+.btns button{font:inherit;font-size:15px;color:#e9f2ea;background:#11251a;border:1px solid #1d3a2a;border-radius:8px;padding:5px 12px;cursor:pointer;margin-left:6px}
+.btns button:hover{border-color:#a8d8a8}
+#goal{padding:8px 18px;color:#e3c870;border-bottom:1px solid #1d3a2a;font-size:16px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;padding:16px 18px;max-width:1500px;margin:auto}
+.stage{position:relative}
+canvas{width:100%;height:auto;display:block;border:1px solid #1d3a2a;border-radius:12px;background:#021510;cursor:pointer}
+#toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(5,20,12,.94);border:1px solid #a8d8a8;padding:8px 16px;border-radius:8px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+aside section{background:#0b1a11;border:1px solid #1d3a2a;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+h3{margin:0 0 8px;font-size:18px;color:#a8d8a8}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:3px 10px;border:1px solid #1d3a2a;border-radius:99px;background:#11251a;color:inherit;font:inherit;font-size:15px}
+button.chip{cursor:pointer}button.chip:hover{border-color:#a8d8a8}
+.chip small{color:#e3c870}
+.opt{display:block;width:100%;text-align:left;margin:0 0 8px;padding:8px 10px;border:1px solid #1d3a2a;border-radius:10px;background:#11251a;color:inherit;font:inherit;font-size:16px;cursor:pointer}
+.opt:hover{border-color:#a8d8a8}.opt.on{border-color:#35ff8a;box-shadow:0 0 12px rgba(53,255,138,.35)}.opt.lock{opacity:.45}
+.opt small{display:block;color:#8aa595;font-size:14px}
+.hint{color:#8aa595;font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:50}
+.modal.on{display:flex}
+.mbox{background:#0b1a11;border:1px solid #35ff8a;border-radius:14px;padding:24px;max-width:540px;width:90%;max-height:85vh;overflow:auto;box-shadow:0 0 40px rgba(53,255,138,.2)}
+.mbox h2{margin:0 0 12px;color:#a8d8a8}.mbox button{font:inherit;color:#06120d;background:#a8d8a8;border:0;border-radius:6px;padding:8px 22px;cursor:pointer;margin-top:8px}
+.banner{position:fixed;top:34%;left:50%;font-size:46px;font-weight:700;color:#e3c870;text-align:center;text-shadow:0 0 20px #000,0 0 30px #35ff8a;z-index:60;pointer-events:none;animation:pop 2.2s forwards}
+.banner small{font-size:22px;color:#fff}
+@keyframes pop{0%{transform:translate(-50%,-30%) scale(.5);opacity:0}15%{transform:translate(-50%,-50%) scale(1.15);opacity:1}80%{transform:translate(-50%,-50%);opacity:1}100%{transform:translate(-50%,-90%);opacity:0}}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
+<header class="top">
+  <a href="games_index.html" class="back">← К играм</a>
+  <h1>Океания</h1>
+  <div class="hud">
+    <span>Уровень <b id="lvl">1</b></span>
+    <span>Опыт <b id="expv"></b><div class="bar"><i id="expb"></i></div></span>
+    <span>Энергия <b id="env"></b><div class="bar"><i id="enb"></i></div></span>
+    <span id="expl"></span>
+  </div>
+  <div class="btns"><button id="bJ">Журнал</button><button id="bR">Новая игра</button></div>
+</header>
+<div id="goal"></div>
+<main>
+  <div class="stage"><canvas id="c" width="960" height="640"></canvas><div id="toast"></div></div>
+  <aside>
+    <section><h3>Рюкзак</h3><div class="chips" id="inv"></div><p class="hint">Нажми на еду, чтобы съесть и вернуть энергию.</p></section>
+    <section><h3>Земля и семена</h3><div id="seeds"></div></section>
+    <section><h3>Строительство</h3><div id="blds"></div></section>
+    <p class="hint">WASD или стрелки: ходьба. Пробел: действие. Клик по карте: идти и действовать. Esc: отменить выбор.</p>
+  </aside>
+</main>
+<div class="modal" id="modal"><div class="mbox"><h2 id="mt"></h2><div id="mx"></div><button id="mc">Закрыть</button></div></div>
 
-    <div class="ui">
-        <div class="stat-item">Уровень: <span id="lvl">1</span></div>
-        <div class="stat-item">
-            Опыт: <span id="exp-val">0</span>/<span id="next-lvl-val">100</span>
-            <div class="bar"><div id="exp-fill"></div></div>
-        </div>
-        <div class="stat-item">
-            Энергия: <span id="en-val">10</span>/10
-            <div class="bar"><div id="en-fill"></div></div>
-        </div>
-    </div>
+<script>
+"use strict";
+const W=24,H=16,TS=40,KEY="oceania_save_v2";
+const $=id=>document.getElementById(id), cv=$("c"), ctx=cv.getContext("2d");
 
-    <div id="game-world">
-        <div id="island"></div>
-    </div>
-    
-    <script src="oceania.js"></script>
+/* ============ ДАННЫЕ: здесь можно всё менять и добавлять ============ */
+// Предметы: [название, значок, энергия при поедании (если еда)]
+const ITEMS={wood:["Дерево","🪵"],stone:["Камень","🪨"],fiber:["Волокно","🌿"],coconut:["Кокос","🥥",3],berry:["Ягоды","🍓",2],
+  batat:["Батат","🍠",4],melon:["Дыня","🍈",7],lotus:["Лотос","🪷"],s_batat:["Семена батата","🌱"],s_melon:["Семена дыни","🌱"],s_lotus:["Семена лотоса","🌱"]};
+// Объекты на острове: hp — число ударов, en — энергия за удар, drop — добыча, rare — [предмет, шанс]
+const OBJ={palm:{e:"🌴",hp:3,en:1,exp:5,drop:{wood:2},rare:["coconut",.5]},
+  bush:{e:"🌿",hp:1,en:1,exp:2,drop:{fiber:2},rare:["berry",.4]},
+  rock:{e:"🪨",hp:3,en:2,exp:6,drop:{stone:2}}};
+// Растения: t — секунд роста, y — урожай, exp — опыт
+const CROPS={batat:{n:"Батат",e:"🍠",t:40,y:2,exp:8},melon:{n:"Дыня",e:"🍈",t:90,y:2,exp:20},lotus:{n:"Изумрудный лотос",e:"🪷",t:120,y:1,exp:40}};
+// Постройки: c — цена, lvl — уровень, max — сколько можно
+const BLD={fire:{n:"Костёр",e:"🔥",c:{wood:3,stone:2},lvl:1,max:2,d:"энергия восстанавливается быстрее"},
+  hut:{n:"Шалаш",e:"🛖",c:{wood:6,fiber:4},lvl:2,max:2,d:"+5 к максимуму энергии; нажми, чтобы отдохнуть"},
+  well:{n:"Колодец",e:"⛲",c:{wood:4,stone:4},lvl:3,max:3,d:"растения рядом растут на 25% быстрее"},
+  altar:{n:"Алтарь Ока",e:"🧿",c:{wood:10,stone:10,lotus:3},lvl:4,max:1,d:"нужны все 5 знаков. Откроет тайну острова"}};
+const UNL={2:"Шалаш",3:"Колодец и семена дыни",4:"Алтарь Ока"};
+const STORY=["На камне вырезан глаз. Под ним слова: «Сюда попадают лишь те, кого избрал Зелёный Глаз».",
+  "Здесь жил народ, поклонявшийся Великому Оку. Они верили, что Око неустанно следит за всем сущим.",
+  "«Нити жизни тянутся от Ока к каждому. Кто держит нити, тот правит судьбами». У камня лежат семена изумрудного лотоса (+3 семени).",
+  "Остров не тюрьма, а колыбель. Выхода нет, пока Око само не отпустит тебя.",
+  "В самом низу выбито число 1127. Оно кажется тебе странно знакомым..."];
+const ENDING="Ты поставил Алтарь, и лотосы раскрылись. Каменный глаз медленно открылся и посмотрел сквозь тебя. «Ты вернулся», — прозвучало в тишине. Остров сделал первый вдох.<p><b>Конец первой главы.</b> Продолжение следует...</p>";
+const INTRO="Ты приходишь в себя на берегу острова Энитус. Память пуста, горизонт бесконечен, а выхода отсюда нет. Остров зарос джунглями, и в зарослях что-то спрятано...<p>Расчищай заросли, добывай ресурсы, выращивай растения, строй и ищи древние знаки.</p>";
+
+/* ============ ВСПОМОГАТЕЛЬНОЕ ============ */
+const idx=(x,y)=>y*W+x, inB=(x,y)=>x>=0&&y>=0&&x<W&&y<H, cheb=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ============ ГЕНЕРАЦИЯ ОСТРОВА И НОВАЯ ИГРА ============ */
+function gen(seed){
+  const r=rng(seed),t=[],o=[];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=((x-11.5)/10.5)**2+((y-7.5)/6.8)**2+(r()-.5)*.3;t.push(d>1?0:d>.72?1:2);o.push(null)}
+  let p=null,best=1e9;
+  for(let i=0;i<W*H;i++)if(t[i]){const x=i%W,y=i/W|0,s=Math.abs(x-11.5)-y*1.5;if(s<best){best=s;p={x,y}}}
+  for(let i=0;i<W*H;i++){if(!t[i])continue;const x=i%W,y=i/W|0;if(Math.abs(x-p.x)+Math.abs(y-p.y)<4)continue;const v=r();o[i]=v<.16?"palm":v<.32?"bush":v<.39?"rock":null}
+  const g=[];
+  for(let a=0;a<500&&g.length<5;a++){const x=r()*W|0,y=r()*H|0;if(t[idx(x,y)]!==2||Math.abs(x-p.x)+Math.abs(y-p.y)<7||g.some(q=>Math.abs(q[0]-x)+Math.abs(q[1]-y)<5))continue;g.push([x,y])}
+  while(g.length<5){const j=t.findIndex((v,i)=>v===2&&!g.some(q=>idx(q[0],q[1])===i)&&Math.abs(i%W-p.x)+Math.abs((i/W|0)-p.y)>3);if(j<0)break;g.push([j%W,j/W|0])}
+  g.forEach(([x,y],i)=>o[idx(x,y)]="g"+i);
+  return{t,o,p};
+}
+function fresh(){
+  const seed=Math.random()*1e9|0,g=gen(seed);
+  return{v:2,seed,t:g.t,o:g.o,p:g.p,ex:new Array(W*H).fill(0),en:20,enAt:Date.now(),lvl:1,exp:0,inv:{s_batat:4},plots:{},bl:{},hits:{},found:[],st:{got:{},harv:0},rest:0,done:false,intro:false,sel:null};
+}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.v===2&&d.t.length===W*H){d.sel=null;return d}}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+let S=load(), pd={x:S.p.x,y:S.p.y}, face={x:0,y:1}, path=[], pend=null, hov=null, fl=[], lastSig="", tt;
+
+/* ============ РЕСУРСЫ, ЭНЕРГИЯ, ОПЫТ ============ */
+const bc=t=>Object.values(S.bl).filter(b=>b===t).length;
+const maxEn=()=>20+(S.lvl-1)*2+bc("hut")*5, regen=()=>4000-bc("fire")*800, need=()=>60+S.lvl*40;
+function add(id,n){S.inv[id]=(S.inv[id]||0)+n;S.st.got[id]=(S.st.got[id]||0)+n}
+const have=c=>Object.entries(c).every(([k,v])=>(S.inv[k]||0)>=v);
+function pay(c){for(const k in c)S.inv[k]-=c[k]}
+function tickEn(){const now=Date.now(),m=maxEn(),r=regen();if(S.en>=m){S.enAt=now;return}while(now-S.enAt>=r&&S.en<m){S.en++;S.enAt+=r}if(S.en>=m)S.enAt=now}
+function spend(n){if(S.en<n){say("Не хватает энергии (нужно "+n+"). Съешь что-нибудь или подожди");return false}S.en-=n;return true}
+function gain(x){S.exp+=x;while(S.exp>=need()){S.exp-=need();S.lvl++;S.en=maxEn();if(S.lvl===3)add("s_melon",3);banner("УРОВЕНЬ "+S.lvl+(UNL[S.lvl]?"<br><small>Открыто: "+UNL[S.lvl]+"</small>":""))}}
+function say(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2600)}
+function banner(h){const d=document.createElement("div");d.className="banner";d.innerHTML=h;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function showModal(t,h){$("mt").textContent=t;$("mx").innerHTML=h;$("modal").classList.add("on")}
+const closeModal=()=>$("modal").classList.remove("on"), modalOpen=()=>$("modal").classList.contains("on");
+const floatTxt=(x,y,txt)=>fl.push({x:x*TS+TS/2,y:y*TS+4,txt,t:performance.now()});
+function cropTime(x,y,c){for(const k in S.bl)if(S.bl[k]==="well"){const[a,b]=k.split(",").map(Number);if(Math.max(Math.abs(a-x),Math.abs(b-y))<=2)return CROPS[c].t*.75}return CROPS[c].t}
+
+/* ============ ДЕЙСТВИЯ ============ */
+const walk=(x,y)=>inB(x,y)&&S.t[idx(x,y)]>0&&!S.o[idx(x,y)]&&!S.plots[x+","+y]&&!S.bl[x+","+y];
+function reveal(){for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const x=S.p.x+dx,y=S.p.y+dy;if(dx*dx+dy*dy<=10&&inB(x,y))S.ex[idx(x,y)]=1}}
+
+function act(x,y){
+  const i=idx(x,y),k=x+","+y,o=S.o[i],T=S.t[i];
+  if(!T)return say("Это море. Выхода отсюда нет...");
+  if(S.bl[k])return useB(S.bl[k]);
+  if(S.plots[k])return harvest(x,y,k);
+  if(o)return hit(x,y,k,o);
+  const s=S.sel;
+  if(s&&s.startsWith("build:"))return build(x,y,k,s.slice(6));
+  if(s&&s.startsWith("seed:"))return plant(x,y,k,s.slice(5));
+  if(s==="hoe"){
+    if(T===2){if(spend(1)){S.t[i]=3;gain(1);say("Земля вскопана")}}
+    else say(T===1?"На песке ничего не вырастет":"Земля уже вскопана");
+    save();ui();
+  }
+}
+function hit(x,y,k,o){
+  if(o[0]==="g")return glyph(o);
+  const d=OBJ[o];if(!spend(d.en))return;
+  const h=S.hits[k]=(S.hits[k]||0)+1;
+  if(h>=d.hp){
+    delete S.hits[k];S.o[idx(x,y)]=null;let txt="";
+    for(const it in d.drop){add(it,d.drop[it]);txt+="+"+d.drop[it]+ITEMS[it][1]+" "}
+    if(d.rare&&Math.random()<d.rare[1]){add(d.rare[0],1);txt+="+1"+ITEMS[d.rare[0]][1]}
+    floatTxt(x,y,txt);gain(d.exp);
+  }
+  ui();save();
+}
+function glyph(o){
+  let n=S.found.indexOf(o);
+  if(n>=0)return showModal("Знак "+(n+1)+" из 5",STORY[n]);
+  S.found.push(o);n=S.found.length-1;gain(25);if(n===2)add("s_lotus",3);
+  showModal("Новый знак: "+(n+1)+" из 5",STORY[n]+(n===4?"<p><b>Все знаки найдены.</b> Теперь можно построить Алтарь Ока.</p>":""));
+  ui();save();
+}
+function plant(x,y,k,id){
+  const seed="s_"+id,T=S.t[idx(x,y)];
+  if(!S.inv[seed]){S.sel=null;ui();return say("Семена закончились")}
+  if(T===1)return say("На песке ничего не вырастет");
+  if(!spend(T===2?2:1))return;
+  S.t[idx(x,y)]=3;S.inv[seed]--;S.plots[k]={c:id,t:Date.now()};
+  say("Посажено: "+CROPS[id].n+". Созреет через "+cropTime(x,y,id)+" с");
+  if(!S.inv[seed])S.sel=null;
+  ui();save();
+}
+function harvest(x,y,k){
+  const p=S.plots[k],c=CROPS[p.c],left=cropTime(x,y,p.c)-(Date.now()-p.t)/1000;
+  if(left>0)return say(c.n+": созреет через "+Math.ceil(left)+" с");
+  if(!spend(1))return;
+  delete S.plots[k];add(p.c,c.y);add("s_"+p.c,1);S.st.harv++;gain(c.exp);floatTxt(x,y,"+"+c.y+c.e);
+  ui();save();
+}
+function build(x,y,k,id){
+  const b=BLD[id],T=S.t[idx(x,y)];
+  if(T!==1&&T!==2)return say("Здесь строить нельзя");
+  if(bc(id)>=b.max)return say("Больше таких построек нельзя (максимум "+b.max+")");
+  if(id==="altar"&&S.found.length<5)return say("Сначала найди все знаки ("+S.found.length+"/5)");
+  if(!have(b.c))return say("Не хватает ресурсов");
+  if(!spend(3))return;
+  pay(b.c);S.bl[k]=id;S.sel=null;gain(15);say(b.n+" построен!");
+  if(id==="altar")useB("altar");
+  ui();save();
+}
+function useB(id){
+  if(id==="fire")say("Тёплый огонь. Рядом энергия восстанавливается быстрее.");
+  else if(id==="well")say("Колодец ускоряет рост растений рядом.");
+  else if(id==="hut"){
+    const w=90-Math.floor((Date.now()-S.rest)/1000);
+    if(w>0)return say("Ты ещё не хочешь спать (осталось "+w+" с)");
+    S.en=Math.min(maxEn(),S.en+5);S.rest=Date.now();say("Ты отдохнул: +5 энергии");
+  }else if(id==="altar"){S.done=true;showModal("Око открылось",ENDING)}
+  ui();save();
+}
+function eat(id){
+  if(!S.inv[id])return;
+  if(S.en>=maxEn())return say("Энергия уже полная");
+  S.inv[id]--;S.en=Math.min(maxEn(),S.en+ITEMS[id][2]);say("Ты съел: "+ITEMS[id][0]);ui();save();
+}
+
+/* ============ ХОДЬБА И ПОИСК ПУТИ ============ */
+function bfs(s,goal){
+  const q=[[s.x,s.y]],pr={};pr[s.x+","+s.y]=null;
+  while(q.length){
+    const[a,b]=q.shift();
+    if(goal(a,b)){const p=[];let k=a+","+b;while(pr[k]){const[c,d]=k.split(",").map(Number);p.unshift({x:c,y:d});k=pr[k]}return p}
+    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=a+dx,y=b+dy,k=x+","+y;if(!(k in pr)&&walk(x,y)){pr[k]=a+","+b;q.push([x,y])}}
+  }
+  return null;
+}
+function go(p,t){path=p;pend=t;if(!p.length&&t){pend=null;act(t[0],t[1])}}
+function goto(x,y){
+  const i=idx(x,y),k=x+","+y;
+  if(!S.ex[i])return say("Туда ещё не дошёл свет. Подойди ближе");
+  if(!S.t[i])return say("Это море. Выхода отсюда нет...");
+  const needs=S.o[i]||S.plots[k]||S.bl[k]||S.sel;
+  if(!needs){const p=bfs(S.p,(a,b)=>a===x&&b===y);return p?go(p,null):say("Путь закрыт. Расчисти заросли")}
+  if(S.p.x===x&&S.p.y===y)return say("Отойди в сторону");
+  const p=bfs(S.p,(a,b)=>cheb({x:a,y:b},{x,y})<=1&&!(a===x&&b===y));
+  p?go(p,[x,y]):say("Путь закрыт. Расчисти заросли");
+}
+setInterval(()=>{
+  if(modalOpen()||!path.length)return;
+  const n=path.shift();
+  if(!walk(n.x,n.y)){path=[];pend=null;return}
+  face={x:n.x-S.p.x,y:n.y-S.p.y};S.p={x:n.x,y:n.y};reveal();
+  if(!path.length&&pend){const[a,b]=pend;pend=null;act(a,b)}
+},140);
+
+/* ============ ВВОД ============ */
+const DIRS={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
+let lk=0;
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){if(modalOpen())closeModal();else{S.sel=null;ui()}return}
+  if(modalOpen())return;
+  const d=DIRS[e.code];
+  if(d){
+    e.preventDefault();const n=performance.now();if(n-lk<110)return;lk=n;path=[];pend=null;
+    const x=S.p.x+d[0],y=S.p.y+d[1];face={x:d[0],y:d[1]};
+    if(!inB(x,y))return;
+    if(walk(x,y)){S.p={x,y};reveal()}else act(x,y);
+    return;
+  }
+  if(e.code==="Space"||e.code==="KeyE"){e.preventDefault();const x=S.p.x+face.x,y=S.p.y+face.y;if(inB(x,y))act(x,y)}
+});
+function tileAt(e){const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H);return inB(x,y)?{x,y}:null}
+cv.addEventListener("mousemove",e=>hov=tileAt(e));
+cv.addEventListener("mouseleave",()=>hov=null);
+cv.addEventListener("click",e=>{if(modalOpen())return;const t=tileAt(e);if(t)goto(t.x,t.y)});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-sel],[data-eat]");if(!b)return;
+  if(b.dataset.eat)return eat(b.dataset.eat);
+  const v=b.dataset.sel;
+  if(v.startsWith("build:")&&S.lvl<BLD[v.slice(6)].lvl)return say("Откроется на уровне "+BLD[v.slice(6)].lvl);
+  S.sel=S.sel===v?null:v;ui();
+  if(S.sel)say("Выбрано. Нажми на карту. Esc — отмена");
+});
+$("mc").onclick=closeModal;$("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
+$("bJ").onclick=()=>showModal("Журнал",'<p>Знаки: '+S.found.length+'/5</p>'+S.found.map((o,i)=>'<p><b>'+(i+1)+'.</b> '+STORY[i]+'</p>').join("")+'<p class="hint">Остров Энитус хранит тайну Зелёного Глаза. Ищи знаки в зарослях: они слабо светятся зелёным.</p>');
+$("bR").onclick=()=>{if(confirm("Начать новую игру? Весь прогресс будет удалён.")){S=fresh();pd={x:S.p.x,y:S.p.y};path=[];pend=null;reveal();lastSig="";ui();save();showIntro()}};
+function showIntro(){if(!S.intro){S.intro=true;showModal("Пленники Энитуса",INTRO);save()}}
+
+/* ============ ИНТЕРФЕЙС ============ */
+const goals=()=>[
+  ["добудь 6 единиц дерева: руби пальмы",()=>(S.st.got.wood||0)>=6],
+  ["построй костёр (дерево и камень) в разделе «Строительство»",()=>bc("fire")>0],
+  ["выбери семена, посади батат, дождись созревания и собери урожай",()=>S.st.harv>0],
+  ["достигни 2 уровня и построй шалаш",()=>bc("hut")>0],
+  ["найди древние знаки в зарослях: "+S.found.length+"/5",()=>S.found.length>=5],
+  ["построй Алтарь Ока: дерево, камень и 3 лотоса",()=>bc("altar")>0]];
+function ui(){
+  $("lvl").textContent=S.lvl;$("expv").textContent=S.exp+"/"+need();$("expb").style.width=S.exp/need()*100+"%";
+  $("env").textContent=S.en+"/"+maxEn();$("enb").style.width=S.en/maxEn()*100+"%";
+  const g=goals().find(q=>!q[1]());$("goal").textContent=g?"Цель: "+g[0]:"Глава 1 пройдена! Остров ждёт продолжения.";
+  let land=0,ex=0;S.t.forEach((v,i)=>{if(v){land++;if(S.ex[i])ex++}});$("expl").textContent="Исследовано: "+Math.round(ex/land*100)+"%";
+  const sig=JSON.stringify([S.inv,S.sel,S.lvl,S.bl,S.found.length]);if(sig===lastSig)return;lastSig=sig;
+  $("inv").innerHTML=Object.entries(S.inv).filter(([k,v])=>v>0&&k[0]!=="s"||v>0&&k[1]!=="_").map(([k,v])=>{const it=ITEMS[k];
+    return it[2]?'<button class="chip" data-eat="'+k+'">'+it[1]+" "+it[0]+" ×"+v+" <small>+"+it[2]+"⚡</small></button>":'<span class="chip">'+it[1]+" "+it[0]+" ×"+v+"</span>"}).join("")||'<span class="hint">Пока пусто. Руби пальмы и кусты!</span>';
+  let h='<button class="opt '+(S.sel==="hoe"?"on":"")+'" data-sel="hoe">⛏ Вскопать землю<small>1 энергия, только на траве</small></button>';
+  for(const c in CROPS){const n=S.inv["s_"+c]||0;if(n>0)h+='<button class="opt '+(S.sel==="seed:"+c?"on":"")+'" data-sel="seed:'+c+'">'+CROPS[c].e+" "+CROPS[c].n+": семена ×"+n+"<small>растёт "+CROPS[c].t+" с. Сажай на траву или грядку</small></button>"}
+  $("seeds").innerHTML=h;
+  $("blds").innerHTML=Object.entries(BLD).map(([id,b])=>{const lock=S.lvl<b.lvl,cost=Object.entries(b.c).map(([k,v])=>ITEMS[k][1]+v).join(" ");
+    return '<button class="opt '+(S.sel==="build:"+id?"on":"")+(lock?" lock":"")+'" data-sel="build:'+id+'"><b>'+b.e+" "+b.n+"</b><small>"+(lock?"Откроется на уровне "+b.lvl:cost+": "+b.d)+"</small></button>"}).join("");
+}
+
+/* ============ ОТРИСОВКА ============ */
+function emo(e,cx,cy,sz,rot){ctx.save();ctx.translate(cx,cy);if(rot)ctx.rotate(rot);ctx.font=sz+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(e,0,0);ctx.restore()}
+function shadow(cx,cy,w){ctx.fillStyle="rgba(0,0,0,.22)";ctx.beginPath();ctx.ellipse(cx,cy+TS*.32,w,6,0,0,7);ctx.fill()}
+function eye(cx,cy,now){
+  ctx.save();ctx.shadowColor="#35ff8a";ctx.shadowBlur=14+6*Math.sin(now/400);
+  ctx.fillStyle="#12281c";ctx.fillRect(cx-16,cy-15,32,30);
+  ctx.fillStyle="#35ff8a";ctx.beginPath();ctx.ellipse(cx,cy,12,7,0,0,7);ctx.fill();
+  ctx.fillStyle="#001a0a";ctx.beginPath();ctx.arc(cx,cy,4,0,7);ctx.fill();ctx.restore();
+}
+function drawObj(o,cx,cy,now,x){
+  if(o[0]==="g"){const f=S.found.includes(o);ctx.save();ctx.shadowColor=f?"transparent":"#35ff8a";ctx.shadowBlur=f?0:12+6*Math.sin(now/400);shadow(cx,cy,13);emo("🗿",cx,cy,TS*.9);ctx.restore();return}
+  shadow(cx,cy,14);emo(OBJ[o].e,cx,cy-2,TS*(o==="palm"?1.05:.85),o==="rock"?0:Math.sin(now/900+x)*.05);
+}
+function drawPlant(pl,cx,cy,now,x,y){
+  const c=CROPS[pl.c],pr=(Date.now()-pl.t)/(cropTime(x,y,pl.c)*1000);
+  if(pr>=1){ctx.save();ctx.shadowColor="#fff58a";ctx.shadowBlur=10+6*Math.sin(now/300);emo(c.e,cx,cy-3+Math.sin(now/250)*2,TS*.85);ctx.restore()}
+  else emo(pr<.4?"🌱":"🌿",cx,cy,TS*(.5+pr*.35));
+}
+function frame(now){
+  ctx.fillStyle="#021510";ctx.fillRect(0,0,W*TS,H*TS);
+  pd.x+=(S.p.x-pd.x)*.25;pd.y+=(S.p.y-pd.y)*.25;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const i=idx(x,y);if(!S.ex[i])continue;const T=S.t[i];let c;
+    if(!T)c="hsl(198,68%,"+(27+4*Math.sin(now/800+x*.9+y*.7))+"%)";
+    else if(T===1)c="#dcc88c";else if(T===2)c=(x*7+y*13)%5<2?"#4c9741":"#56a34a";else c="#80562f";
+    ctx.fillStyle=c;ctx.fillRect(x*TS,y*TS,TS,TS);
+    if(T===3){ctx.fillStyle="rgba(0,0,0,.14)";for(let k=1;k<4;k++)ctx.fillRect(x*TS+4,y*TS+k*10-3,TS-8,3)}
+  }
+  for(let y=0;y<H;y++){
+    for(let x=0;x<W;x++){
+      const i=idx(x,y);if(!S.ex[i])continue;
+      const k=x+","+y,cx=x*TS+TS/2,cy=y*TS+TS/2,o=S.o[i],b=S.bl[k],pl=S.plots[k];
+      if(o)drawObj(o,cx,cy,now,x);
+      else if(b){if(b==="altar")eye(cx,cy,now);else{shadow(cx,cy,14);emo(BLD[b].e,cx,cy-2,TS*(b==="fire"?.8+.06*Math.sin(now/90):.9))}}
+      else if(pl)drawPlant(pl,cx,cy,now,x,y);
+    }
+    if(Math.round(pd.y)===y){
+      const px=pd.x*TS+TS/2,py=pd.y*TS+TS/2,mv=Math.abs(pd.x-S.p.x)+Math.abs(pd.y-S.p.y)>.05;
+      shadow(px,py,11);emo("🧑",px,py-3+(mv?Math.sin(now/70)*2:0),TS*.95);
+    }
+  }
+  if(hov&&S.ex[idx(hov.x,hov.y)]){ctx.strokeStyle=S.sel?"#35ff8a":"#ffffff99";ctx.lineWidth=2;ctx.strokeRect(hov.x*TS+1,hov.y*TS+1,TS-2,TS-2)}
+  fl=fl.filter(f=>now-f.t<1000);
+  fl.forEach(f=>{const a=now-f.t;ctx.globalAlpha=1-a/1000;ctx.fillStyle="#fff7b0";ctx.strokeStyle="#000";ctx.lineWidth=3;ctx.font="bold 18px serif";ctx.textAlign="center";ctx.strokeText(f.txt,f.x,f.y-a/18);ctx.fillText(f.txt,f.x,f.y-a/18);ctx.globalAlpha=1});
+  requestAnimationFrame(frame);
+}
+
+/* ============ ЗАПУСК И ТАЙМЕРЫ ============ */
+function respawn(){
+  const c={palm:0,bush:0,rock:0},cap={palm:16,bush:14,rock:8};S.o.forEach(o=>{if(o in c)c[o]++});
+  const ts=Object.keys(c).filter(t=>c[t]<cap[t]);if(!ts.length)return;const t=ts[Math.random()*ts.length|0];
+  for(let n=0;n<40;n++){const x=Math.random()*W|0,y=Math.random()*H|0,T=S.t[idx(x,y)];
+    if((T===1||T===2)&&!S.o[idx(x,y)]&&!S.plots[x+","+y]&&!S.bl[x+","+y]&&Math.abs(x-S.p.x)+Math.abs(y-S.p.y)>3){S.o[idx(x,y)]=t;return}}
+}
+tickEn();reveal();ui();showIntro();
+setInterval(()=>{tickEn();ui()},500);
+setInterval(respawn,30000);
+setInterval(save,4000);
+addEventListener("beforeunload",save);
+requestAnimationFrame(frame);
+</script>
 </body>
 </html>
