@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru" data-theme="dark">
 <head>
-    <title>Home</title>
-      <link type="text/css" rel="stylesheet" href="index.css">
-      <script src="index.js"></script>
-      <link rel="icon" type="image/png" href="texture/icon_logo.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home</title>
+<link rel="icon" type="image/png" href="texture/icon_logo.png">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TLX2BDDYH4"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -12,118 +12,290 @@
   gtag('js', new Date());
   gtag('config', 'G-TLX2BDDYH4');
 </script>
+<style>
+:root{
+  --bg:#060e09; --panel:#0b1a11; --panel2:#11251a; --line:#1d3a2a;
+  --text:#eaf3ec; --muted:#8aa595; --accent:#a8d8a8; --ink:#0a1f12; --glow:#1b4a2e;
+  --yellow:#e3c870; --violet:#b97fe0;
+  --font:"Times New Roman",Times,serif;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#eef6ef; --panel:#e2eee4; --panel2:#d5e6d9; --line:#b7d0bd;
+  --text:#0f2418; --muted:#4c6a58; --accent:#2c7a4b; --ink:#fff; --glow:#c6e4cf;
+  --yellow:#946f0a; --violet:#7b3fb0; color-scheme:light;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:18px;line-height:1.6;min-height:100vh;
+  background-image:radial-gradient(900px 520px at 68% -8%,var(--glow),transparent 70%);background-repeat:no-repeat}
+a{color:inherit;text-decoration:none}
+button,input{font-family:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+.side{position:fixed;inset:0 auto 0 0;width:260px;background:var(--panel);border-right:1px solid var(--line);
+  padding:20px 14px;display:flex;flex-direction:column;overflow-y:auto;z-index:20;transition:transform .25s}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 10px 14px;font-weight:700;font-size:18px;letter-spacing:.04em}
+.brand img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}
+.group{font-size:12px;color:var(--muted);padding:18px 12px 6px}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--muted);transition:background .15s,color .15s}
+.nav a:hover{background:var(--panel2);color:var(--text)}
+.nav a.on{background:var(--panel2);color:var(--text);box-shadow:inset 3px 0 0 var(--accent)}
+.nav .ic{width:20px;text-align:center}
+.classic{margin-top:auto;padding:12px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:14px}
+.classic:hover{color:var(--text);border-color:var(--accent)}
+
+.main{margin-left:260px}
+.top{display:flex;align-items:center;gap:12px;padding:14px 40px;border-bottom:1px solid var(--line)}
+.crumb{color:var(--muted);font-size:14px;margin-right:auto}
+.crumb b{color:var(--accent);font-weight:600}
+.btn-i{background:none;border:1px solid var(--line);color:var(--text);border-radius:50%;width:40px;height:40px;cursor:pointer;font-size:17px;font-family:serif;font-weight:700}
+.btn-i:hover{border-color:var(--accent);color:var(--accent)}
+.burger{display:none;font-family:inherit;border-radius:10px}
+.wrap{padding:0 40px 120px;max-width:1180px}
+
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:32px;align-items:center;padding:80px 0 64px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(40px,5.8vw,78px);line-height:1.05;letter-spacing:-.01em;font-weight:700}
+h1 em{font-style:normal;color:var(--accent)}
+.lead{color:var(--muted);max-width:44ch;margin:24px 0 30px;font-size:21px}
+.cta{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.btn{position:relative;overflow:hidden;background:var(--accent);color:var(--ink);padding:14px 28px;border-radius:6px;font-weight:700;transition:transform .2s,box-shadow .3s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 26px color-mix(in srgb,var(--accent) 60%,transparent)}
+.btn::after,.nav a::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-130%);pointer-events:none}
+.btn::after{animation:shine 4.5s ease-in-out infinite}
+.btn:hover::after{animation-duration:1.2s}
+.nav a{position:relative;overflow:hidden}
+.nav a::after{background:linear-gradient(110deg,transparent 35%,rgba(168,216,168,.2) 50%,transparent 65%)}
+.nav a:hover::after{transform:translateX(130%);transition:transform .8s}
+@keyframes shine{0%,60%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+.btn-i:hover,.command-bubble:hover{box-shadow:0 0 14px color-mix(in srgb,var(--accent) 55%,transparent)}
+.link{transition:letter-spacing .25s,text-shadow .25s}
+.link:hover{letter-spacing:.03em;text-shadow:0 0 12px var(--accent)}
+@media (prefers-reduced-motion:reduce){.btn::after{animation:none}}
+.link{border-bottom:1px solid var(--accent);color:var(--accent);padding-bottom:2px}
+.orbit{position:relative;aspect-ratio:1;max-width:320px;width:100%;margin-inline:auto}
+.orbit svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ring{fill:none;stroke:var(--line);stroke-width:1}
+.spin{transform-origin:160px 160px;animation:spin 40s linear infinite}
+.spin2{transform-origin:160px 160px;animation:spin 26s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.core{position:absolute;left:50%;top:50%;width:44%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;border:1px solid var(--accent);animation:pulse 4s ease-in-out infinite}
+.core img{display:block;width:100%;height:100%;object-fit:cover}
+@keyframes pulse{0%,100%{box-shadow:0 0 30px var(--glow)}50%{box-shadow:0 0 64px var(--accent)}}
+@media (prefers-reduced-motion:reduce){.spin,.spin2,.core{animation:none}}
+
+h2{font-size:24px;font-weight:600;margin:56px 0 4px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:22px}
+.news{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.n{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:16px 18px}
+.n time{font-size:13px;color:var(--c);font-weight:600}
+.n p{margin-top:8px;font-size:15px}.n p+p{color:var(--muted)}
+footer{margin-top:60px;color:var(--muted);font-size:13px}
+
+/* инфо-окно и секретный глаз */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:25}
+.modal{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--panel);color:var(--text);
+  border:1px solid var(--line);padding:24px;width:min(320px,90vw);border-radius:16px;z-index:30;text-align:center;font-size:19px;box-shadow:0 0 30px rgba(0,0,0,.5)}
+.modal h2{margin:0 0 12px;font-size:26px}.modal p{margin:8px 0}
+#eye-sprite{width:120px;height:auto;cursor:help;margin-top:10px;filter:drop-shadow(0 0 12px rgba(46,204,113,.5));transition:filter .3s}
+#eye-sprite:hover{filter:drop-shadow(0 0 18px rgba(46,204,113,1))}
+#screen-darken{position:fixed;inset:0;background:radial-gradient(circle,transparent 10%,#000 90%);opacity:0;pointer-events:none;transition:opacity 1s;z-index:29}
+@keyframes shake{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% - 4px),calc(-50% + 4px))}50%{transform:translate(calc(-50% + 4px),calc(-50% - 4px))}75%{transform:translate(calc(-50% + 4px),calc(-50% + 4px))}}
+.shake-active{animation:shake .15s infinite}
+
+/* помощник: большая голова */
+#mellt-assistant{position:fixed;right:20px;bottom:20px;width:100px;height:auto;cursor:pointer;z-index:22;transition:transform .2s;image-rendering:pixelated}
+#mellt-assistant:hover{transform:scale(1.08)}
+#mellt-chatbox{position:fixed;right:136px;bottom:20px;width:min(340px,calc(100vw - 40px));height:420px;background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:22;display:none;flex-direction:column;overflow:hidden}
+.chat-header{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);font-weight:700;color:var(--accent)}
+.close-chat{background:none;border:0;color:var(--text);font-size:18px;cursor:pointer}
+.chat-messages{flex:1;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.mellt-message,.user-message{padding:8px 12px;border-radius:14px;max-width:85%;word-wrap:break-word}
+.mellt-message{background:var(--panel2);border-bottom-left-radius:3px}
+.user-message{background:var(--accent);color:var(--ink);align-self:flex-end;border-bottom-right-radius:3px}
+.chat-input-area{padding:10px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
+#user-input{flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font:inherit}
+#send-button{padding:8px 12px;background:var(--accent);color:var(--ink);border:0;border-radius:6px;cursor:pointer;font-weight:700}
+.popular-commands{width:100%;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.command-bubble{border:1px solid var(--line);padding:5px 12px;border-radius:20px;cursor:pointer;font-size:13px}
+.command-bubble:hover{border-color:var(--accent)}
+
+@media (max-width:900px){
+  .side{transform:translateX(-100%)}.side.open{transform:none}
+  .main{margin-left:0}.burger{display:block}
+  .top,.wrap{padding-left:18px;padding-right:18px}
+  .hero{grid-template-columns:1fr;padding-top:40px}.orbit{max-width:240px}
+  #mellt-assistant{width:76px}#mellt-chatbox{right:20px;bottom:110px}
+}
+</style>
 </head>
 <body>
-<div class="Menu"></div>
-<a href="wiki.html"> <div class="Menu-Wiki" href="wiki.html" >Вики</div> </a>
-<a href="games_index.html"> <div class="Menu-Game" href="games_index.html" >Игры</div>   </a>
-<a href="index.html">
-<img src="texture/Logo.png" class="Logo" href="index.html">
-<div class="Menu-Menu">Главная</div>   </a>
-<img src="texture/About.png" class="About"  onclick="openModal()">
+
+<aside class="side" id="side">
+  <a class="brand" href="index.html"><img src="texture/Logo.png" alt="" onerror="this.style.visibility='hidden'"><span>Mellt</span></a>
+  <nav class="nav" id="nav" aria-label="Разделы"></nav>
+  <a class="classic" href="old_index.html">↩ Старый дизайн сайта</a>
+</aside>
+
+<div class="main">
+  <header class="top">
+    <button class="btn-i burger" id="burger" aria-label="Меню">☰</button>
+    <div class="crumb">Mellt / <b>Главная</b></div>
+    <button class="btn-i" id="theme" aria-label="Сменить тему">☾</button>
+    <button class="btn-i" onclick="openModal()" aria-label="Информация">i</button>
+  </header>
+
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <h1>Добро пожаловать <em>в сайт «Меллта»</em></h1>
+        <p class="lead">Это мой личный уголок, где я собираю свои проекты и делюсь прогрессом разработки.</p>
+        <div class="cta"><a class="btn" href="games_index.html">Играть</a><a class="link" href="wiki.html">Открыть Вики</a></div>
+      </div>
+      <div class="orbit">
+        <svg viewBox="0 0 320 320" aria-hidden="true">
+          <g class="spin"><ellipse class="ring" cx="160" cy="160" rx="155" ry="90" transform="rotate(-18 160 160)"/>
+            <circle cx="30" cy="112" r="4" fill="var(--accent)"/><circle cx="292" cy="205" r="3" fill="var(--accent)"/></g>
+          <g class="spin2"><circle class="ring" cx="160" cy="160" r="130"/>
+            <circle cx="160" cy="30" r="3" fill="var(--accent)"/></g>
+        </svg>
+        <div class="core"><img src="texture/sparky.png" alt="Spark"></div>
+      </div>
+    </section>
+
+    <h2>Последние обновления</h2>
+    <p class="sub">Журнал разработки, новые записи сверху.</p>
+    <div class="news" id="news"></div>
+    <footer>И помните, дальше - больше!</footer>
+  </div>
+</div>
+
 <div class="overlay" id="overlay" onclick="closeModal()"></div>
 <div class="modal" id="modal">
   <h2>Информация:</h2>
   <p>Создатель: <b>Mellt</b></p>
   <p>YouTube - <b>Mellt Ru</b></p>
   <p>Создано: <b>26.11.2025✨</b></p>
-
+  <a href="secret.html"><img src="texture/eye_close.png" id="eye-sprite" alt="???"></a>
+</div>
 <div id="screen-darken"></div>
-<div class="secret-eye-container">
-   <a href="secret.html"> <img src="texture/eye_close.png" id="eye-sprite" alt="???"> </a>
-</div>
-
-</div>
-<section class="intro">
-    <h1>Добро пожаловать в сайт "Меллта"!</h1>
-    <p>Это мой личный уголок, </p>
-    <p>где я собираю свои проекты</p>
-    <p>и делюсь прогрессом разработки!</p>
-  </section>
-
-<div class="news-container">
-
-    <div class="news-green">
-        <span class="news-date">05.03.2026</span>
-        <p>Впервые добавлена система (LocaleStorage) в страницах Вики и Океании.</p>
-        <p>В главной странице появился помощник который может ответить на некоторые вопросы!</p>
-    </div>
-    
-      <div class="news-green">
-        <span class="news-date">04.03.2026</span>
-        <p>Обновляется и улучшается интерфейс для разнообразных устройств - Телефоны, мониторы с большим разрешением и другие.</p>
-        <p>Небольшие обновления технической стороны сайта и игр!</p>
-    </div>
-    
-    <div class="news-green">
-        <span class="news-date">26.02.2026</span>
-        <p>Пополнена страница Вики отдела "Про Сайт" с технической информацией и деталями о сайте.</p>
-        <p>Пополнена страница Вики отдела "Океания" с сюжетом и смыслом игры.</p>
-    </div>
-
-     <div class="news-yellow">
-        <span class="news-date">25.02.2026</span>
-        <p>Началась разработка проекта "Океания" и всем связанным контентом с ним!</p>
-        <p>Сайт улучшен и официально <strong>Проиндексирован</strong>. Теперь сайт можно найти в любом поисковике!</p>
-    </div>
-
-
-     <div class="news-green">
-        <span class="news-date">24.02.2026</span>
-        <p>Пополнена страница Вики с отделом "Приключения Искры". </p>
-        <p>Добавлено множество деталей/улучшеней в сайт!</p>
-       
-    </div>
-
-        <div class="news-green">
-        <span class="news-date">23.02.2026</span>
-         <p>Пополнил страницу "Вики" с информацией 'Меллт'.</p>
-        <p>Дополнил страницу с маленькими дополнениями.</p>
-         <p>Сайт стал более оптимизированным.</p>
-    </div>
-
-    <div class="news-violet">
-        <span class="news-date">22.02.2026</span>
-        <p>Обновил и улучшил раздел игр, добавил карточки в меню и создал страницу "Вики".</p>
-        <p>Созданы вкладки и улучшена техническая часть сайта.</p>
-    </div>
-</div>
-</div>
-
-
-<div class="news-item update">
-    <span class="news-date">2025/26</span>
-    <strong> ᠌ ᠌ ᠌ ᠌ ᠌ ᠌Обновления:</strong>
-    <ul>
-        <li>Регулярное обновление всех страниц и дизайна!</li>
-        <li>Регулярные обновления функции и интерфейса!</li>
-        <li>И самое главное - частое обновление игр (функционал дизайн и предметов)!</li>
-       
-    </ul>
-</div>
 
 <img src="texture/mellt_icon.png" alt="Помощник Меллта" id="mellt-assistant">
-
 <div id="mellt-chatbox">
-    <div class="chat-header">
-        <span class="chat-title">Меллт</span>
-        <button class="close-chat" onclick="toggleChatbox()">X</button>
+  <div class="chat-header"><span>Меллт</span><button class="close-chat" onclick="toggleChatbox()" aria-label="Закрыть">✕</button></div>
+  <div class="chat-messages" id="chat-messages"><p class="mellt-message">Привет, я Меллт! Что тебя интересует?</p></div>
+  <div class="chat-input-area">
+    <input type="text" id="user-input" placeholder="Спроси меня о чём-нибудь...">
+    <button id="send-button">Отправить</button>
+    <div class="popular-commands" id="popular-commands">
+      <span class="command-bubble" data-command="Кто ты такой?">Кто ты?</span>
+      <span class="command-bubble" data-command="Игры">Игры</span>
+      <span class="command-bubble" data-command="Расскажи о сайте">О сайте</span>
+      <span class="command-bubble" data-command="Пока!">Пока!</span>
     </div>
-    <div class="chat-messages" id="chat-messages">
-        <p class="mellt-message">Привет, я Меллт! Что тебя интересует?</p>
-    </div>
-    <div class="chat-input-area">
-        <input type="text" id="user-input" placeholder="Спроси меня о чём-нибудь..." disabled>
-        <button id="send-button" disabled>Отправить</button>
-        <div class="popular-commands" id="popular-commands">
-            <span class="command-bubble" data-command="Кто ты такой?">Кто ты?</span>
-            <span class="command-bubble" data-command="Игры">Игры</span>
-            <span class="command-bubble" data-command="Расскажи о сайте">О сайте</span>
-            <span class="command-bubble" data-command="Пока!">Пока!</span>
-
-        </div>
-    </div>
+  </div>
 </div>
 
+<script>
+/* ===== ДАННЫЕ: правь только здесь ===== */
+// НОВАЯ ВКЛАДКА СЛЕВА: скопируй любую строку ниже, вставь где нужно и поменяй 4 значения.
+// group — заголовок группы в меню (одинаковые идут подряд), icon — смайлик, title — название, href — файл страницы.
+// Порядок строк = порядок в меню.
+const SECTIONS = [
+  { group:"Главное", icon:"🏠", title:"Главная", href:"index.html" },
+  { group:"Контент", icon:"📖", title:"Вики", href:"wiki.html" },
+  { group:"Контент", icon:"🎮", title:"Игры", href:"games_index.html" },
+  { group:"Архив",   icon:"🗂", title:"Старый дизайн", href:"old_index.html" },
+];
+// Новое обновление = новый объект сверху. type: ok (зелёный), big (жёлтый), start (фиолетовый)
+const NEWS = [
+  { date:"05.12.2026", type:"big", text:["Я вернулся!","Выкатил большое обновление интерфейса: новый дизайн, боковое меню и две темы. Это болшое обновление спустя болшое время. Дальше - Больше!"]},
+  { date:"05.03.2026", type:"ok", text:["Впервые добавлена система LocalStorage в страницах Вики и Океании.","На главной появился помощник, который отвечает на некоторые вопросы."]},
+  { date:"04.03.2026", type:"ok", text:["Улучшается интерфейс для телефонов, мониторов с большим разрешением и других устройств.","Небольшие обновления технической части сайта и игр."]},
+  { date:"26.02.2026", type:"ok", text:["Вики пополнена отделом «Про сайт» с технической информацией.","В отделе «Океания» добавлены сюжет и смысл игры."]},
+  { date:"25.02.2026", type:"big", text:["Началась разработка проекта «Океания» и связанного с ним контента.","Сайт улучшен и официально проиндексирован: теперь его можно найти в любом поисковике."]},
+  { date:"24.02.2026", type:"ok", text:["Вики пополнена отделом «Приключения Искры».","Добавлено множество деталей и улучшений."]},
+  { date:"23.02.2026", type:"ok", text:["Вики пополнена информацией о Меллте.","Сайт стал более оптимизированным."]},
+  { date:"22.02.2026", type:"start", text:["Обновлён раздел игр, добавлены карточки в меню, создана страница «Вики».","Созданы вкладки, улучшена техническая часть сайта."]},
+];
+// Ответы помощника (текст в нижнем регистре → ответ)
+const melltKnowledge = {
+  "привет":"Привет! Рад тебя видеть на моем сайте.",
+  "как дела":"У меня все отлично, особенно когда ты тут. Чем могу помочь?",
+  "как дела?":"У меня все отлично, особенно когда ты тут. Чем могу помочь?",
+  "что делаешь":"Я пишу код, чтобы тебе было интереснее тут находиться!",
+  "что делаешь?":"Я пишу код, чтобы тебе было интереснее тут находиться!",
+  "кто ты такой?":"Я - Меллт, создатель этого мира, хранитель лора и твой помощник. Моя история находится на странице (Wiki) - отдел: 'Меллт и его сюжет'.",
+  "игры":"У меня есть 2 игры - 'Adventure of Spark' и 'Океания' ты можешь их найти на странице Games!",
+  "расскажи о сайте":"Этот сайт - мой портал в мир, который я строю. Здесь ты найдешь мои игры, сюжеты и планы на будущее, читать подробнее ты можешь на странице Wiki в отделе 'Про сайт'!",
+  "пока":"До встречи! Заходи ещё!","пока!":"До встречи! Заходи ещё!",
+  "спасибо":"Не за что! Обращайся!","спасибо!":"Не за что! Обращайся!",
+  "1127":"Оу.. Это моя любимая цифра как ты ее угадал?",
+  "зеленый":"О! Это же мой любимый цвет!",
+  "зеленыи глаз":"Зачем ты написал это...","зеленый глаз":"Зачем ты написал это...","зелёный глаз":"Зачем ты написал это...",
+};
+/* ====================================== */
+
+const $ = s => document.querySelector(s);
+const COLORS = { ok:"var(--accent)", big:"var(--yellow)", start:"var(--violet)" };
+const here = location.pathname.split("/").pop() || "index.html";
+
+let nav = "", last = "";
+SECTIONS.forEach(s => {
+  if (s.group !== last){ nav += `<div class="group">${s.group}</div>`; last = s.group; }
+  nav += `<a class="${s.href === here ? "on" : ""}" href="${s.href}"><span class="ic">${s.icon}</span>${s.title}</a>`;
+});
+$("#nav").innerHTML = nav;
+$("#news").innerHTML = NEWS.map(n =>
+  `<div class="n" style="--c:${COLORS[n.type] || COLORS.ok}"><time>${n.date}</time>${n.text.map(t => `<p>${t}</p>`).join("")}</div>`).join("");
+
+/* тема: по умолчанию тёмно-зелёная */
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  $("#theme").textContent = t === "light" ? "☀" : "☾";
+  try { localStorage.setItem("mellt-theme", t); } catch(e){}
+}
+let saved = null; try { saved = localStorage.getItem("mellt-theme"); } catch(e){}
+setTheme(saved === "light" ? "light" : "dark");
+$("#theme").onclick = () => setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+$("#burger").onclick = () => $("#side").classList.toggle("open");
+
+/* инфо-окно и секретный глаз */
+function openModal(){ $("#overlay").style.display = "block"; $("#modal").style.display = "block"; }
+function closeModal(){ $("#overlay").style.display = "none"; $("#modal").style.display = "none"; }
+const eye = $("#eye-sprite"), dark = $("#screen-darken"), modal = $("#modal");
+eye.addEventListener("mouseenter", () => {
+  eye.src = "texture/eye_open.png"; dark.style.opacity = "0.8";
+  setTimeout(() => { if (dark.style.opacity === "0.8") modal.classList.add("shake-active"); }, 1200);
+});
+eye.addEventListener("mouseleave", () => {
+  eye.src = "texture/eye_close.png"; dark.style.opacity = "0"; modal.classList.remove("shake-active");
+});
+
+/* помощник */
+function toggleChatbox(){
+  const c = $("#mellt-chatbox");
+  c.style.display = c.style.display === "flex" ? "none" : "flex";
+  if (c.style.display === "flex") $("#user-input").focus();
+}
+$("#mellt-assistant").onclick = toggleChatbox;
+
+const input = $("#user-input"), box = $("#chat-messages");
+function add(cls, text){
+  const p = document.createElement("p"); p.className = cls; p.innerText = text;
+  box.appendChild(p); box.scrollTop = box.scrollHeight;
+}
+function sendMessage(){
+  const t = input.value.trim(); if (!t) return;
+  add("user-message", t); input.value = "";
+  setTimeout(() => add("mellt-message",
+    melltKnowledge[t.toLowerCase()] || "Извини, но пока что я не могу ответить на это. Спроси меня о чем-то другом!"), 800);
+}
+$("#send-button").onclick = sendMessage;
+input.addEventListener("keypress", e => { if (e.key === "Enter") sendMessage(); });
+$("#popular-commands").addEventListener("click", e => {
+  if (e.target.classList.contains("command-bubble")){ input.value = e.target.dataset.command; sendMessage(); }
+});
+</script>
 </body>
 </html>

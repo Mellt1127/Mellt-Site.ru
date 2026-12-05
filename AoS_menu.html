@@ -1,275 +1,218 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Adventure of Spark</title>
-    <link rel="icon" type="image/png" href="texture/spark.png">
-    <div class="iconn"><a href="index.html"> <img src="texture/Logo.png" class="Logo"> </a> </div>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Press+Start+2P&display=swap');
-        
-        body {
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            background: #000;
-            color: #fff;
-            font-family: 'Press Start 2P', cursive;
-        }
-        
-        #menu {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: url('texture/menu_bg.png') no-repeat center center;
-            background-size: cover;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 100;
-        }
-        
-        .Logo {
-            position: fixed;
-            width: 111px;
-            height: 111px;
-            left: 2%;
-            transition: 0.6s;
-            z-index: 100010;
-            top: 3%
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adventure of Spark</title>
+<link rel="icon" type="image/png" href="texture/spark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Press+Start+2P&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#000;color:#fff;font-family:'Press Start 2P',monospace,cursive}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(10px,2.2vh,22px);
+  background:radial-gradient(ellipse at 50% 38%,rgba(0,70,30,.35),rgba(0,0,0,.88) 78%),url('texture/menu_bg.png') center/cover no-repeat,#020a05;
+  transition:opacity .6s}
+#menu.leaving{opacity:0}
+#menu.leaving .spark{transform:scale(6);transition:transform .6s ease-in}
+#sparks{position:absolute;inset:0;pointer-events:none}
+#menu>*:not(#sparks){position:relative;z-index:2}
 
-        .iconn {
-            position: absolute;
-            width: 100px;
-            height: 100px;
-            border: 5px solid black;
-            border-radius: 55px;
-            background-color: #16b836;
-            z-index: 100009;
-            left: 2%;
-            top: 3%
-        }
+/* возвращение на сайт */
+.home{position:fixed!important;left:2%;top:3%;display:flex;align-items:center;gap:12px;color:#bfffd2;text-decoration:none;font-size:.7rem;z-index:50}
+.home img{width:64px;height:64px;border-radius:50%;border:3px solid #000;background:#16b836;transition:transform .5s}
+.home:hover img{transform:scale(1.15) rotate(-6deg)}
+.home span{opacity:.75;transition:opacity .2s}.home:hover span{opacity:1}
 
-        .Logo:hover {  
-            transform: scale(1.6);      
-        }
-        
-        .title {
-            font-family: 'Rubik Mono One', sans-serif;
-            font-size: 4rem;
-            color: #00ff44;
-            text-shadow: 0 0 10px #00ff88, 
-                         0 0 20px #00ff44,
-                         0 0 30px #00aa33;
-            margin-bottom: 2rem;
-            text-align: center;
-            animation: glow 1.5s ease-in-out infinite alternate;
-        }
-        
-        @keyframes glow {
-            from {
-                text-shadow: 0 0 10px #178c55, 0 0 20px #0d633b, 0 0 30px #0b6c28;
-            }
-            to {
-                text-shadow: 0 0 15px #00ff88, 0 0 25px #00ff44, 0 0 35px #00aa33, 0 0 45px #007722;
-            }
-        }
-        
-        .menu-buttons {
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-            align-items: center;
-        }
-        
-        .menu-btn {
-            padding: 1rem 2.5rem;
-            font-size: 1.5rem;
-            font-family: 'Press Start 2P', cursive;
-            color: #fff;
-            background: rgba(0, 0, 0, 0.7);
-            border: 3px solid #00ff44;
-            border-radius: 0;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            box-shadow: 0 0 10px rgba(0, 255, 68, 0.5);
-        }
-        
-        .menu-btn:hover {
-            background: rgba(0, 255, 68, 0.3);
-            transform: scale(1.05);
-            box-shadow: 0 0 20px rgba(0, 255, 68, 0.8);
-        }
-        
-        .social-links {
-            position: absolute;
-            bottom: 2rem;
-            right: 2rem;
-            display: flex;
-            gap: 1.5rem;
-        }
-        
-        .creator {
-            position: absolute;
-            bottom: 2rem;
-            left: 2rem;
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 0.8rem;
-        }
-        
-        .youtube-btn {
-            background: #ff0000;
-            padding: 0.5rem 1rem;
-            border-radius: 5px;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            text-decoration: none;
-            color: white;
-            font-family: 'Press Start 2P', cursive;
-            font-size: 1rem;
-            transition: all 0.3s;
-        }
-        
-        .youtube-btn:hover {
-            background: #cc0000;
-            transform: scale(1.1);
-        }
+/* четырёхлучевая звезда */
+.spark{position:relative;width:clamp(100px,19vh,170px);aspect-ratio:1;cursor:pointer;animation:float 4.5s ease-in-out infinite}
+.spark::before{content:"";position:absolute;inset:-70%;background:radial-gradient(circle,rgba(0,255,100,.35),transparent 60%);animation:halo 3s ease-in-out infinite}
+.spark svg{position:relative;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 14px #00ff66) drop-shadow(0 0 36px #00b440)}
+.s1,.s2{transform-origin:50px 50px}
+.s1{animation:pulse 3s ease-in-out infinite}
+.s2{animation:spin 14s linear infinite}
+.tw{position:absolute;width:8px;height:8px;background:#caffd8;box-shadow:0 0 8px #00ff66;animation:twinkle 2.4s ease-in-out infinite}
+.t1{left:-12%;top:20%}.t2{right:-8%;top:8%;animation-delay:.8s}.t3{right:-16%;bottom:24%;animation-delay:1.5s}.t4{left:4%;bottom:-6%;animation-delay:2s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@keyframes spin{from{transform:rotate(45deg) scale(.62)}to{transform:rotate(405deg) scale(.62)}}
+@keyframes halo{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
 
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.85);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 200000;
-            backdrop-filter: blur(5px);
-        }
+.title{font-family:'Rubik Mono One',sans-serif;font-size:clamp(1.8rem,5.6vw,4rem);margin:0;text-align:center;line-height:1.15;color:#00ff44;animation:glow 1.5s ease-in-out infinite alternate}
+@keyframes glow{from{text-shadow:0 0 10px #178c55,0 0 20px #0d633b,0 0 30px #0b6c28}to{text-shadow:0 0 15px #00ff88,0 0 25px #00ff44,0 0 35px #00aa33,0 0 45px #007722}}
+.tag{margin:0;font-size:clamp(.5rem,1.3vw,.72rem);color:#9fe8b4;text-align:center;line-height:1.8}
 
-        .modal-content {
-            background: rgba(20, 20, 20, 0.95);
-            border: 4px solid #00ff44;
-            padding: 30px;
-            max-width: 600px;
-            width: 90%;
-            text-align: center;
-            box-shadow: 0 0 30px rgba(0, 255, 68, 0.3);
-        }
+.menu-buttons{display:flex;flex-direction:column;gap:clamp(10px,1.8vh,16px);align-items:center;margin-top:clamp(4px,1.4vh,14px)}
+.menu-btn{position:relative;overflow:hidden;width:min(360px,82vw);padding:1rem 1.2rem;font:inherit;font-size:1.05rem;text-transform:uppercase;letter-spacing:2px;color:#fff;
+  background:rgba(0,0,0,.7);border:3px solid #00ff44;border-radius:0;cursor:pointer;box-shadow:0 0 10px rgba(0,255,68,.5);transition:transform .25s,background .25s,box-shadow .25s}
+.menu-btn::before{content:"▶";position:absolute;left:14px;top:50%;transform:translate(-10px,-50%);opacity:0;color:#00ff44;font-size:.8rem;transition:.25s}
+.menu-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(120,255,160,.28) 50%,transparent 65%);transform:translateX(-130%);pointer-events:none}
+.menu-btn:hover,.menu-btn:focus-visible{background:rgba(0,255,68,.25);transform:scale(1.05);box-shadow:0 0 22px rgba(0,255,68,.85);outline:none}
+.menu-btn:hover::before,.menu-btn:focus-visible::before{opacity:1;transform:translate(0,-50%)}
+.menu-btn:hover::after,.menu-btn:focus-visible::after{transform:translateX(130%);transition:transform .7s}
+.menu-btn.primary{background:#00ff44;color:#00200a;font-size:1.3rem;padding:1.15rem 1.2rem}
+.menu-btn.primary::before{color:#00200a}
+.menu-btn.primary:hover,.menu-btn.primary:focus-visible{background:#6bff9a}
+.menu-btn.primary::after{animation:shine 4s ease-in-out infinite}
+@keyframes shine{0%,65%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
 
-        #modalTitle {
-            color: #00ff44;
-            margin-top: 0;
-            font-size: 1.5rem;
-            text-transform: uppercase;
-        }
+.bar{position:absolute!important;left:2rem;right:2rem;bottom:1.6rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.7rem;color:rgba(255,255,255,.7)}
+.tip{flex:1;text-align:center;color:#9fe8b4;line-height:1.7;transition:opacity .5s}
+.right{display:flex;gap:.8rem;align-items:center}
+.pill{font:inherit;font-size:.7rem;padding:.55rem .9rem;border-radius:5px;border:2px solid #00ff44;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;transition:.25s}
+.pill:hover{background:rgba(0,255,68,.3)}
+.youtube-btn{background:#f00;padding:.55rem .9rem;border-radius:5px;text-decoration:none;color:#fff;font-size:.75rem;transition:.25s}
+.youtube-btn:hover{background:#c00;transform:scale(1.08)}
 
-        #modalText {
-            line-height: 1.6;
-            font-size: 0.9rem;
-            white-space: pre-line;
-            margin: 20px 0;
-        }
+/* окна */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;justify-content:center;align-items:center;z-index:200;backdrop-filter:blur(5px)}
+.modal-overlay.open{display:flex}
+.modal-content{background:rgba(12,22,15,.97);border:4px solid #00ff44;padding:30px;max-width:620px;width:92%;text-align:center;box-shadow:0 0 30px rgba(0,255,68,.3);animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.88);opacity:0}to{transform:none;opacity:1}}
+#modalTitle{color:#00ff44;margin:0 0 18px;font-size:1.3rem;text-transform:uppercase}
+#modalText{line-height:1.9;font-size:.78rem;margin:0 0 22px;text-align:left}
+#modalText p{margin:0 0 14px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:12px 18px;align-items:center}
+kbd{display:inline-block;padding:.45rem .7rem;font:inherit;font-size:.72rem;background:#0b2915;border:2px solid #00ff44;border-bottom-width:5px;border-radius:5px;color:#caffd8;white-space:nowrap}
+.close-btn{width:auto!important;padding:.6rem 2rem!important;font-size:.9rem!important}
 
-        .close-btn {
-            padding: 0.5rem 2rem !important;
-            font-size: 1rem !important;
-        }
-    </style>
+@media (max-width:700px){.tip{display:none}.bar{left:1rem;right:1rem;bottom:1rem}.home span{display:none}.home img{width:48px;height:48px}}
+@media (prefers-reduced-motion:reduce){.spark,.s1,.s2,.tw,.spark::before,.title,.menu-btn.primary::after{animation:none}.tw{opacity:.7}}
+</style>
 </head>
 <body>
-    <div id="menu">
-        <h1 class="title">Приключение Искры</h1>
-        
-        <div class="menu-buttons">
-            <button class="menu-btn" id="playBtn" onclick="startGame()">Играть</button>
-            <button class="menu-btn" id="controlsBtn" onclick="showControls()">Управление</button>
-            <button class="menu-btn" id="aboutBtn" onclick="showAbout()">Об игре</button>
-            <button class="menu-btn" onclick="toggleFullscreen()">F11</button>
-        </div>
-        
-        <div class="social-links">
-            <a href="https://www.youtube.com/@Mellt-1127" class="youtube-btn" target="_blank">
-                <span>YouTube</span>
-            </a>
-        </div>
-        
-        <div class="creator">Создатель: Mellt</div>
+<div id="menu">
+  <canvas id="sparks"></canvas>
+
+  <a class="home" href="index.html"><img src="texture/Logo.png" alt=""><span>← На сайт</span></a>
+
+  <div class="spark" id="spark" role="img" aria-label="Искра">
+    <svg viewBox="0 0 100 100">
+      <defs><radialGradient id="g"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#8dffb0"/><stop offset="1" stop-color="#00c040"/></radialGradient></defs>
+      <g class="s2" opacity=".6"><path d="M50 0C53 38 62 47 100 50C62 53 53 62 50 100C47 62 38 53 0 50C38 47 47 38 50 0Z" fill="#6bff9a"/></g>
+      <g class="s1"><path d="M50 0C53 38 62 47 100 50C62 53 53 62 50 100C47 62 38 53 0 50C38 47 47 38 50 0Z" fill="url(#g)"/></g>
+    </svg>
+    <i class="tw t1"></i><i class="tw t2"></i><i class="tw t3"></i><i class="tw t4"></i>
+  </div>
+
+  <h1 class="title">Приключение Искры</h1>
+  <p class="tag">Тихая гавань. Здесь нельзя проиграть.</p>
+
+  <div class="menu-buttons">
+    <button class="menu-btn primary" id="playBtn" onclick="startGame()">Играть</button>
+    <button class="menu-btn" id="controlsBtn" onclick="showControls()">Управление</button>
+    <button class="menu-btn" id="aboutBtn" onclick="showAbout()">Об игре</button>
+    <button class="menu-btn" onclick="toggleFullscreen()">Полный экран</button>
+  </div>
+
+  <div class="bar">
+    <div>Создатель: Mellt · v1.127</div>
+    <div class="tip" id="tip"></div>
+    <div class="right">
+      <button class="pill" id="muteBtn">Звук: вкл</button>
+      <a href="https://www.youtube.com/@Mellt-1127" class="youtube-btn" target="_blank" rel="noopener">YouTube</a>
     </div>
+  </div>
+</div>
 
-    <audio id="bgMusic" loop>
-        <source src="sound/menu_music.mp3" type="audio/mp3">
-    </audio>
-
-    <script>
-        const bgMusic = document.getElementById('bgMusic');
-
-
-        const contentRU = {
-            controlsTitle: "Управление",
-            controlsText: "Управление в игре:\n\nWASD/Стрелки - Движение\nПробел - Прыжок\nЛКМ - Поставить блок\nПКМ - Удалить блок\nR - Открыть/Закрыть крафты\n\nИспользуйте инструменты для добычи блоков!",
-            aboutTitle: "Об игре",
-            aboutText: "'Приключение Искры' - это 2D песочница в стилистике Майнкрафта!\n\nИсследуйте мир, стройте, разрушайте блоки и помните, дальше больше!\n\nВерсия: 1.127\n\nДата начала разработки: 07.08.2025"
-        };
-
-        function startGame() {
-            bgMusic.pause();
-            document.getElementById('menu').style.opacity = 0;
-            setTimeout(() => {
-                window.location.href = 'AoS_game.html';
-            }, 500);
-        }
-        
-        function showModal(title, text) {
-            document.getElementById('modalTitle').innerText = title;
-            document.getElementById('modalText').innerText = text;
-            document.getElementById('modalOverlay').style.display = 'flex';
-        }
-
-        function closeModal() {
-            document.getElementById('modalOverlay').style.display = 'none';
-        }
-
-        function showControls() {
-            showModal(contentRU.controlsTitle, contentRU.controlsText);
-        }
-
-        function showAbout() {
-            showModal(contentRU.aboutTitle, contentRU.aboutText);
-        }
-        
-        document.addEventListener('click', () => {
-            bgMusic.volume = 0.3;
-            bgMusic.play();
-        }, { once: true });
-
-        function toggleFullscreen() {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(err => {
-                    alert("Ошибка полноэкранного режима\n" + err);
-                });
-            } else {
-                document.exitFullscreen();
-            }
-        }
-    </script>
+<audio id="bgMusic" loop><source src="sound/menu_music.mp3" type="audio/mp3"></audio>
 
 <div id="modalOverlay" class="modal-overlay" onclick="closeModal()">
-    <div class="modal-content" onclick="event.stopPropagation()">
-        <h2 id="modalTitle">Заголовок</h2>
-        <p id="modalText">Текст описания...</p>
-        <button class="menu-btn close-btn" onclick="closeModal()">OK</button>
-    </div>
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <h2 id="modalTitle"></h2>
+    <div id="modalText"></div>
+    <button class="menu-btn close-btn" onclick="closeModal()">OK</button>
+  </div>
 </div>
+
+<script>
+const $ = id => document.getElementById(id);
+const bgMusic = $('bgMusic');
+
+/* ===== тексты: правь здесь ===== */
+const CONTROLS = [
+  ["WASD / ← ↑ ↓ →", "Движение"], ["Пробел", "Прыжок"], ["ЛКМ", "Поставить блок"],
+  ["ПКМ", "Удалить блок"], ["R", "Открыть / закрыть крафты"]
+];
+const ABOUT = [
+  "«Приключение Искры» — 2D-песочница в стилистике Майнкрафта.",
+  "Исследуйте мир, стройте, разрушайте блоки и помните: дальше — больше!",
+  "Версия: 1.127<br>Дата начала разработки: 07.08.2025"
+];
+const TIPS = [
+  "Нажми R, чтобы открыть крафты",
+  "ЛКМ ставит блок, ПКМ убирает",
+  "Здесь нет врагов: можно только созидать",
+  "Нажми на звезду, она любит внимание",
+  "Используй инструменты для добычи блоков"
+];
+
+/* ===== кнопки и окна ===== */
+function startGame(){
+  bgMusic.pause();
+  $('menu').classList.add('leaving');
+  setTimeout(() => { window.location.href = 'AoS_game.html'; }, 600);
+}
+function showModal(title, html){ $('modalTitle').textContent = title; $('modalText').innerHTML = html; $('modalOverlay').classList.add('open'); }
+function closeModal(){ $('modalOverlay').classList.remove('open'); }
+function showControls(){
+  showModal("Управление", '<div class="keys">' + CONTROLS.map(([k, t]) => `<kbd>${k}</kbd><span>${t}</span>`).join("") + '</div>');
+}
+function showAbout(){ showModal("Об игре", ABOUT.map(t => `<p>${t}</p>`).join("")); }
+function toggleFullscreen(){
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(err => alert("Ошибка полноэкранного режима\n" + err));
+  else document.exitFullscreen();
+}
+
+/* клавиатура: Esc закрывает окно, стрелки двигают по кнопкам */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const b = [...document.querySelectorAll('.menu-buttons .menu-btn')];
+  const i = b.indexOf(document.activeElement);
+  b[(i + (e.key === 'ArrowDown' ? 1 : -1) + b.length) % b.length].focus();
+  e.preventDefault();
+});
+
+/* музыка */
+let musicOn = true;
+function startMusic(){ bgMusic.volume = 0.3; if (musicOn) bgMusic.play().catch(() => {}); }
+document.addEventListener('click', startMusic, { once: true });
+$('muteBtn').onclick = e => {
+  e.stopPropagation(); musicOn = !musicOn;
+  if (musicOn) startMusic(); else bgMusic.pause();
+  $('muteBtn').textContent = musicOn ? "Звук: вкл" : "Звук: выкл";
+};
+
+/* подсказки */
+let ti = 0; const tip = $('tip'); tip.textContent = TIPS[0];
+setInterval(() => { tip.style.opacity = 0; setTimeout(() => { ti = (ti + 1) % TIPS.length; tip.textContent = TIPS[ti]; tip.style.opacity = 1; }, 500); }, 5000);
+
+/* искры на фоне */
+const cv = $('sparks'), cx = cv.getContext('2d'); let W, H;
+function resize(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+addEventListener('resize', resize); resize();
+const amb = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: .2 + Math.random() * .6, s: 2 + (Math.random() * 3 | 0), t: Math.random() * 6.28 }));
+let burst = [];
+function frame(){
+  cx.clearRect(0, 0, W, H);
+  amb.forEach(p => {
+    p.y -= p.v; p.t += .03; if (p.y < -5){ p.y = H + 5; p.x = Math.random() * W; }
+    cx.globalAlpha = .25 + .5 * Math.abs(Math.sin(p.t)); cx.fillStyle = '#4dff88'; cx.fillRect(p.x, p.y, p.s, p.s);
+  });
+  burst = burst.filter(b => b.l > 0);
+  burst.forEach(b => { b.x += b.vx; b.y += b.vy; b.vy += .06; b.l--; cx.globalAlpha = b.l / 80; cx.fillStyle = '#c6ffd8'; cx.fillRect(b.x, b.y, b.s, b.s); });
+  requestAnimationFrame(frame);
+}
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) frame();
+
+/* клик по звезде: россыпь искр */
+$('spark').addEventListener('click', () => {
+  const r = $('spark').getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  for (let i = 0; i < 46; i++) burst.push({ x, y, vx: (Math.random() - .5) * 9, vy: (Math.random() - .7) * 9, s: 2 + (Math.random() * 4 | 0), l: 50 + Math.random() * 30 });
+});
+</script>
 </body>
 </html>
