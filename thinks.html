@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Перенаправление...</title>
+    <!-- Резервный редирект, если отключен JS (через 5 секунд) -->
+    <meta http-equiv="refresh" content="5; url=index.html">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #000;
+            color: #0f0;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        .overlay {
+            position: relative;
+            z-index: 2;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 30px 40px;
+            border: 1px solid #0f0;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.4);
+            text-align: center;
+        }
+        /* Эффект глюков (глитч) для текста */
+        .glitch {
+            font-size: 26px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            position: relative;
+            text-shadow: 2px 0 #ff0000, -2px 0 #00ffff;
+            animation: glitch-anim 0.4s infinite;
+        }
+        @keyframes glitch-anim {
+            0% { transform: translate(0); text-shadow: 2px 0 #ff0000, -2px 0 #00ffff; }
+            25% { transform: translate(-2px, 1px); text-shadow: -2px 0 #ff0000, 2px 0 #00ffff; }
+            50% { transform: translate(2px, -1px); text-shadow: 2px 0 #00ffff, -2px 0 #ff0000; }
+            75% { transform: translate(-1px, -1px); }
+            100% { transform: translate(0); }
+        }
+        .status {
+            margin-top: 15px;
+            font-size: 16px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix"></canvas>
+
+    <div class="overlay">
+        <div class="glitch">ПЕРЕНАПРАВЛЕНИЕ...</div>
+        <div class="status">Взлом протокола: <span id="timer">5</span> сек.</div>
+    </div>
+
+    <script>
+        // --- 1. НАСТРОЙКА ТАЙМЕРА И ПЕРЕХОДА ---
+        let seconds = 5; // Время в секундах до перехода
+        const targetUrl = "index.html"; // Куда отправляем
+        const timerEl = document.getElementById('timer');
+
+        const countdown = setInterval(() => {
+            seconds--;
+            timerEl.textContent = seconds;
+            if (seconds <= 0) {
+                clearInterval(countdown);
+                window.location.replace(targetUrl);
+            }
+        }, 1000);
+
+        // --- 2. АНИМАЦИЯ ЦИФР НА ФОНЕ ---
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const chars = '01'; // Только нули и единицы
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function draw() {
+            // Полупрозрачный черный фон создает эффект шлейфа
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#0f0'; // Ярко-зеленый цвет кода
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(draw, 35);
+
+        // Адаптация при изменении размера окна
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
