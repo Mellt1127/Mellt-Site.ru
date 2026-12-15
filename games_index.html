@@ -12,14 +12,39 @@
   gtag('js', new Date());
   gtag('config', 'G-TLX2BDDYH4');
 </script>
+
+
+
+
 <style>
+  @font-face {
+  font-family: 'WinterCustom';
+  src: url('winter.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
 :root{
+  --bg:#060e09; --panel:#0b1a11; --panel2:#11251a; --line:#1d3a2a;
+  --text:#eaf3ec; --muted:#8aa595; --accent:#a8d8a8; --ink:#0a1f12; --glow:#1b4a2e;
+  --yellow:#e3c870; --violet:#b97fe0;
+  --font:'WinterCustom', "Times New Roman", Times, serif;
+  color-scheme:dark;
+} </style>
+
+
+
+
+
+
+<style>
+/*:root{
   --bg:#060e09; --panel:#0b1a11; --panel2:#11251a; --line:#1d3a2a;
   --text:#eaf3ec; --muted:#8aa595; --accent:#a8d8a8; --ink:#0a1f12; --glow:#1b4a2e;
   --yellow:#e3c870; --violet:#b97fe0;
   --font:"Times New Roman",Times,serif;
   color-scheme:dark;
-}
+}*/
 :root[data-theme="light"]{
   --bg:#eef6ef; --panel:#e2eee4; --panel2:#d5e6d9; --line:#b7d0bd;
   --text:#0f2418; --muted:#4c6a58; --accent:#2c7a4b; --ink:#fff; --glow:#c6e4cf;
@@ -287,7 +312,7 @@ $("#popular-commands").addEventListener("click", e => {
 /* ===== ИГРЫ ===== НОВАЯ ИГРА: скопируй блок { ... } ниже и поменяй значения.
    href — страница игры, img — превью, wiki — id раздела в Вики (или "" если раздела нет). */
 const GAMES = [
-  { title:"Приключения Искры", href:"AoS_menu.html", img:"texture/spark_preview.png", wiki:"spark",
+  { title:"Приключения Искры", href:"AoS_menu.html", img:"texture/spark_preview.jpg", wiki:"spark",
     desc:"Тихая 2D-песочница про творчество и покой. Здесь нет врагов и смерти: можно только создавать и исследовать." },
   { title:"Океания", href:"oceania.html", img:"texture/oceania_preview.png", wiki:"oceania",
     desc:"Выживание и психологический квест. Очнись на берегу таинственного острова Энитус и разгадай его тайну." },
@@ -297,5 +322,6 @@ $("#games").innerHTML = GAMES.map(g =>
    <div class="g-body"><h3>${g.title}</h3><p>${g.desc}</p>
    <div class="g-actions"><a class="btn" href="${g.href}">Играть</a>${g.wiki ? `<a class="link" href="wiki.html#${g.wiki}">В Вики</a>` : ""}</div></div></article>`).join("");
 </script>
+<script src="winter.js"></script>
 </body>
 </html>
