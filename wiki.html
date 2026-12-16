@@ -129,7 +129,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 .shake-active{animation:shake .15s infinite}
 
 /* помощник: большая голова */
-#mellt-assistant{position:fixed;right:20px;bottom:20px;width:100px;height:auto;cursor:pointer;z-index:22;transition:transform .2s;image-rendering:pixelated}
+#mellt-assistant{position:fixed;right:20px;bottom:20px;width:110px;height:auto;cursor:pointer;z-index:22;transition:transform .2s;image-rendering:pixelated}
 #mellt-assistant:hover{transform:scale(1.08)}
 #mellt-chatbox{position:fixed;right:136px;bottom:20px;width:min(340px,calc(100vw - 40px));height:420px;background:var(--panel);border:1px solid var(--line);
   border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:22;display:none;flex-direction:column;overflow:hidden}
@@ -230,6 +230,28 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
             </div>
             </section>
 
+            <section id="angel">
+             <h1>Кто такой Зеленый Ангел?</h1>
+            <div class="wiki-flex">
+
+
+
+
+                <div class="wiki-text">
+
+                </div>
+
+
+
+
+                <div class="wiki-image">
+                    <img src="texture/Site/angel.png" alt="Angel" class="wiki-img-frame">
+                </div>
+            </div>
+            </section>
+
+
+
         <section id="spark">
             <h1>Приключения Искры </h1>
             <div class="wiki-flex">
@@ -313,7 +335,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
     <p>Сайт был официально создан <span class="date-badge">26.11.2025</span>. Однако история началась гораздо раньше:</p>
     <ul>
         <li><b>07.08.2025</b> — начало разработки флагманского проекта <b>«Приключения Искры»</b>.</li>
-        <li><b>20.02.2026</b> — старт разработки новой игры <b>«Океания»</b>.</li>
+        <li><b>20.02.2026</b> — старт разработки игры <b>«Океания»</b>.</li>
     </ul>
     <p>Изначально при создании Приключений Искры <i>не планировалось</i> делать отдельный сайт или открывать проект для публичного доступа. Со временем возникла идея создать единое пространство для всех разработок.</p>
 
@@ -376,7 +398,6 @@ const SECTIONS = [
   { group:"Контент", icon:"✨", title:"Мысли (Скоро)", href:"thinks.html" },
   { group:"Архив",   icon:"📑", title:"Старый дизайн", href:"old_index.html" },
 ];
-// Ответы помощника (текст в нижнем регистре → ответ)
 const melltKnowledge = {
   "привет":"Привет! Рад тебя видеть на моем сайте.",
   "как дела":"У меня все отлично, особенно когда ты тут. Чем могу помочь?",
@@ -389,10 +410,10 @@ const melltKnowledge = {
   "пока":"До встречи! Заходи ещё!","пока!":"До встречи! Заходи ещё!",
   "спасибо":"Не за что! Обращайся!","спасибо!":"Не за что! Обращайся!",
   "1127":"Оу.. Это моя любимая цифра как ты ее угадал?",
-  "зеленый":"О! Это же мой любимый цвет!",
+  "зеленый":"О! Это же мой любимый цвет!",  "зеленыи":"О! Это же мой любимый цвет!",
   "зеленыи глаз":"Зачем ты написал это...","зеленый глаз":"Зачем ты написал это...","зелёный глаз":"Зачем ты написал это...",
+  "Mellt":"Да, это я! Меллт, через две л это важно!",  "Меллт":"Да, это я! Меллт, через две л это важно!",
 };
-/* ====================================== */
 
 const $ = s => document.querySelector(s);
 const here = location.pathname.split("/").pop() || "index.html";
@@ -455,9 +476,15 @@ $("#popular-commands").addEventListener("click", e => {
 /* ===== ВИКИ ===== НОВЫЙ РАЗДЕЛ: 1) добавь строку в WIKI  2) добавь в страницу блок <section id="тот-же-id"> ... </section> */
 const WIKI = [
   ["lore",    "Меллт и его сюжет"],
+  ["angel",    "Зеленый Ангел (Скоро)"],
+
+
   ["spark",   "Приключения Искры"],
   ["oceania", "Океания"],
+
+
   ["site",    "Про сайт"],
+
 ];
 (function(){
   $('#nav a[href="wiki.html"]').insertAdjacentHTML("afterend",

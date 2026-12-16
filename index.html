@@ -43,6 +43,9 @@
   --font:"Times New Roman",Times,serif;
   color-scheme:dark;
 }*/
+
+
+
 :root[data-theme="light"]{
   --bg:#eef6ef; --panel:#e2eee4; --panel2:#d5e6d9; --line:#b7d0bd;
   --text:#0f2418; --muted:#4c6a58; --accent:#2c7a4b; --ink:#fff; --glow:#c6e4cf;
@@ -126,7 +129,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 .shake-active{animation:shake .15s infinite}
 
 /* помощник: большая голова */
-#mellt-assistant{position:fixed;right:20px;bottom:20px;width:100px;height:auto;cursor:pointer;z-index:22;transition:transform .2s;image-rendering:pixelated}
+#mellt-assistant{position:fixed;right:20px;bottom:20px;width:110px;height:auto;cursor:pointer;z-index:22;transition:transform .2s;image-rendering:pixelated}
 #mellt-assistant:hover{transform:scale(1.08)}
 #mellt-chatbox{position:fixed;right:136px;bottom:20px;width:min(340px,calc(100vw - 40px));height:420px;background:var(--panel);border:1px solid var(--line);
   border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:22;display:none;flex-direction:column;overflow:hidden}
@@ -229,10 +232,21 @@ const SECTIONS = [
   { group:"Контент", icon:"✨", title:"Мысли (Скоро)" , href:"thinks.html" },
   { group:"Архив",   icon:"📑", title:"Старый дизайн", href:"old_index.html" },
 ];
-// type: ok (зелёный), big (жёлтый), start (фиолетовый)
+// ok (зелёный), big (жёлтый), start (фиолетовый)
 const NEWS = [
-  { date:"12.2026", type:"start", text:["Конец Года!", "В конце года, в последний месяц, я провожу небольшие обновления и технические работы: улучшаю работу сайта, исправляю ошибки и дорабатываю новый дизайн✨"]},
-  { date:"05.12.2026", type:"big", text:["Я вернулся!","Выкатил большое обновление интерфейса: новый дизайн, боковое меню и две темы. Это болшое обновление спустя болшое время. Дальше - Больше!"]},
+
+{date: "16.12.2026",type: "ok",text: [
+  "Зимние обновления и улучшения!",
+  "Добавлены тематические декорации, улучшен сайт и анонсирован будущий контент, проводится ряд технических работ для оптимизации всего сайта. (Тематический дизайн временный)"
+]},
+{date: "15.12.2026",type: "start",text: [
+  "Конец года!",
+  "В конце года, в последний месяц, я провожу небольшие обновления и технические работы: улучшаю работу сайта, исправляю ошибки и дорабатываю новый дизайн. ✨"
+]},
+{date: "05.12.2026",type: "big",text: [
+  "Я вернулся!",
+  "Выкатил большое обновление интерфейса: новый дизайн, боковое меню и две темы. Это большое обновление спустя долгое время. Дальше — больше!"
+]},
 { date:"05.03.2026", type:"ok", text:[
   "В Вики и Океании впервые появилась система LocalStorage!",
   "На главной странице появился помощник, который отвечает на вопросы и помогает посетителям."
@@ -262,7 +276,6 @@ const NEWS = [
   "Обновлён раздел игр, появились новые карточки в меню и отдельная страница «Вики». Также улучшена структура сайта и его техническая часть."
 ]},
 ];
-// Ответы помощника (текст в нижнем регистре → ответ)
 const melltKnowledge = {
   "привет":"Привет! Рад тебя видеть на моем сайте.",
   "как дела":"У меня все отлично, особенно когда ты тут. Чем могу помочь?",
@@ -275,10 +288,10 @@ const melltKnowledge = {
   "пока":"До встречи! Заходи ещё!","пока!":"До встречи! Заходи ещё!",
   "спасибо":"Не за что! Обращайся!","спасибо!":"Не за что! Обращайся!",
   "1127":"Оу.. Это моя любимая цифра как ты ее угадал?",
-  "зеленый":"О! Это же мой любимый цвет!",
+  "зеленый":"О! Это же мой любимый цвет!",  "зеленыи":"О! Это же мой любимый цвет!",
   "зеленыи глаз":"Зачем ты написал это...","зеленый глаз":"Зачем ты написал это...","зелёный глаз":"Зачем ты написал это...",
+  "Mellt":"Да, это я! Меллт, через две л это важно!",  "Меллт":"Да, это я! Меллт, через две л это важно!",
 };
-/* ====================================== */
 
 const $ = s => document.querySelector(s);
 const COLORS = { ok:"var(--accent)", big:"var(--yellow)", start:"var(--violet)" };
@@ -293,7 +306,6 @@ $("#nav").innerHTML = nav;
 $("#news").innerHTML = NEWS.map(n =>
   `<div class="n" style="--c:${COLORS[n.type] || COLORS.ok}"><time>${n.date}</time>${n.text.map(t => `<p>${t}</p>`).join("")}</div>`).join("");
 
-/* тема: по умолчанию тёмно-зелёная */
 function setTheme(t){
   document.documentElement.dataset.theme = t;
   $("#theme").textContent = t === "light" ? "☀" : "☾";
@@ -304,7 +316,6 @@ setTheme(saved === "light" ? "light" : "dark");
 $("#theme").onclick = () => setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
 $("#burger").onclick = () => $("#side").classList.toggle("open");
 
-/* инфо-окно и секретный глаз */
 function openModal(){ $("#overlay").style.display = "block"; $("#modal").style.display = "block"; }
 function closeModal(){ $("#overlay").style.display = "none"; $("#modal").style.display = "none"; }
 const eye = $("#eye-sprite"), dark = $("#screen-darken"), modal = $("#modal");
@@ -316,7 +327,6 @@ eye.addEventListener("mouseleave", () => {
   eye.src = "texture/Site/eye_close.png"; dark.style.opacity = "0"; modal.classList.remove("shake-active");
 });
 
-/* помощник */
 function toggleChatbox(){
   const c = $("#mellt-chatbox");
   c.style.display = c.style.display === "flex" ? "none" : "flex";
