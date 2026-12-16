@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game Library</title>
-<link rel="icon" type="image/png" href="texture/games.png">
+<link rel="icon" type="image/png" href="texture/Site/games.png">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TLX2BDDYH4"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -177,7 +177,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 <body>
 
 <aside class="side" id="side">
-  <a class="brand" href="index.html"><img src="texture/Logo.png" alt="" onerror="this.style.visibility='hidden'"><span>Mellt Site</span></a>
+  <a class="brand" href="index.html"><img src="texture/Site/Logo.png" alt="" onerror="this.style.visibility='hidden'"><span>Mellt Site</span></a>
   <nav class="nav" id="nav" aria-label="Разделы"></nav>
   <a class="classic" href="old_games_index.html">↩ Старое меню игр</a>
 </aside>
@@ -205,11 +205,11 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
   <h2>Информация:</h2>
   <p>Создатель: <b>Mellt</b></p>
   <p>Создано: <b>26.11.2025✨</b></p>
-  <a href="secret.html"><img src="texture/eye_close.png" id="eye-sprite" alt="???"></a>
+  <a href="secret.html"><img src="texture/Site/eye_close.png" id="eye-sprite" alt="???"></a>
 </div>
 <div id="screen-darken"></div>
 
-<img src="texture/mellt_icon.png" alt="Помощник Меллта" id="mellt-assistant">
+<img src="texture/Site/mellt_icon.png" alt="Помощник Меллта" id="mellt-assistant">
 <div id="mellt-chatbox">
   <div class="chat-header"><span>Меллт</span><button class="close-chat" onclick="toggleChatbox()" aria-label="Закрыть">✕</button></div>
   <div class="chat-messages" id="chat-messages"><p class="mellt-message">Привет, я Меллт! Что тебя интересует?</p></div>
@@ -277,11 +277,11 @@ function openModal(){ $("#overlay").style.display = "block"; $("#modal").style.d
 function closeModal(){ $("#overlay").style.display = "none"; $("#modal").style.display = "none"; }
 const eye = $("#eye-sprite"), dark = $("#screen-darken"), modal = $("#modal");
 eye.addEventListener("mouseenter", () => {
-  eye.src = "texture/eye_open.png"; dark.style.opacity = "0.8";
+  eye.src = "texture/Site/eye_open.png"; dark.style.opacity = "0.8";
   setTimeout(() => { if (dark.style.opacity === "0.8") modal.classList.add("shake-active"); }, 1200);
 });
 eye.addEventListener("mouseleave", () => {
-  eye.src = "texture/eye_close.png"; dark.style.opacity = "0"; modal.classList.remove("shake-active");
+  eye.src = "texture/Site/eye_close.png"; dark.style.opacity = "0"; modal.classList.remove("shake-active");
 });
 
 /* помощник */
@@ -312,9 +312,9 @@ $("#popular-commands").addEventListener("click", e => {
 /* ===== ИГРЫ ===== НОВАЯ ИГРА: скопируй блок { ... } ниже и поменяй значения.
    href — страница игры, img — превью, wiki — id раздела в Вики (или "" если раздела нет). */
 const GAMES = [
-  { title:"Приключения Искры", href:"AoS_menu.html", img:"texture/spark_preview.jpg", wiki:"spark",
+  { title:"Приключения Искры", href:"AoS_menu.html", img:"texture/Site/AoS_preview.jpg", wiki:"spark",
     desc:"Тихая 2D-песочница про творчество и покой. Здесь нет врагов и смерти: можно только создавать и исследовать." },
-  { title:"Океания", href:"oceania.html", img:"texture/oceania_preview.png", wiki:"oceania",
+  { title:"Океания", href:"oceania.html", img:"texture/Site/oceania_preview.png", wiki:"oceania",
     desc:"Выживание и психологический квест. Очнись на берегу таинственного острова Энитус и разгадай его тайну." },
 ];
 $("#games").innerHTML = GAMES.map(g =>

@@ -2,9 +2,42 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8" />
- <title>Adventure of Spark</title>
-    <link rel="icon" type="image/png" href="texture/spark.png">
-     <link type="text/css" rel="stylesheet" href="AoS.css">
+<title>Adventure of Spark</title>
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #000;
+    font-family: 'Press Start 2P', cursive;
+    image-rendering: pixelated;
+}
+ :root{
+    --ui-bg: rgba(0,0,0,.65);
+    --ui-fg: #fff; }
+  *{box-sizing:border-box}
+  canvas{display:block;width:100vw;height:100vh}
+  #hud{position:fixed;top:8px;left:8px;color:var(--ui-fg);font-size:.75rem;z-index:10;text-shadow:1px 1px 0 #000}
+  canvas{display:block;width:100vw;height:100vh}
+  #hud{position:fixed;top:8px;left:8px;color:var(--ui-fg);font-size:.75rem;z-index:10;text-shadow:1px 1px 0 #000}
+  #dayNight{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:var(--ui-bg);color:var(--ui-fg);padding:6px 10px;border-radius:6px;font-size:.7rem;z-index:10}
+  #buttons{position:fixed;top:8px;right:8px;display:flex;gap:8px;z-index:12}
+  .btn{background:var(--ui-bg);color:var(--ui-fg);border:none;border-radius:6px;padding:6px 10px;font-size:.7rem;cursor:pointer}
+  #tooltip{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:var(--ui-bg);color:#ffef8a;padding:8px 12px;border-radius:6px;font-size:.78rem;opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:20}
+  #warn{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);background:var(--ui-bg);color:#ffd0d0;padding:6px 10px;border-radius:6px;font-size:.72rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+  #help{position:fixed;top:48px;right:8px;background:var(--ui-bg);color:var(--ui-fg);padding:10px;border-radius:10px;font-size:.7rem;display:none;z-index:15;max-width:min(380px,90vw);line-height:1.6}
+  #inventory,#tools{position:fixed;bottom:18px;display:flex;gap:8px;background:var(--ui-bg);padding:8px;border-radius:10px;z-index:12}
+  #inventory{left:50%;transform:translateX(-50%)}
+  #tools{right:10px}
+  .slot{width:42px;height:42px;border:2px solid #555;background:#222 center/cover no-repeat;position:relative;cursor:pointer}
+  .slot.active{border-color:gold;box-shadow:0 0 8px gold}
+  .count{position:absolute;bottom:1px;right:2px;font-size:.6rem;color:#fff;text-shadow:1px 1px 0 #000}
+  #craftBtn{position:fixed;right:10px;bottom:120px;z-index:12}
+  #craftMenu{position:fixed;right:10px;bottom:170px;display:none;flex-direction:column;gap:8px;background:var(--ui-bg);padding:12px;border-radius:10px;z-index:15;width:280px}
+  .recipe{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);padding:8px;border-radius:8px;font-size:.7rem;color:#fff;cursor:pointer}
+  .recipe:hover{background:rgba(255,255,255,.12)}
+  .recipe img{width:26px;height:26px;image-rendering:pixelated}
+  #blockName{position:fixed;background:var(--ui-bg);color:#fff;padding:6px 8px;border-radius:6px;font-size:.72rem;pointer-events:none;transform:translate(-50%,-100%);display:none;z-index:30}</style>
+<link rel="icon" type="image/png" href="texture/Site/spark.png">
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 </head>
@@ -34,10 +67,10 @@
   <div id="inventory"></div>
   <div id="tools"></div>
   <div id="blockName"></div>
-    <audio id="jumpS"><source src="sound/jump.wav" type="audio/wav"></audio>
-  <audio id="breakS"><source src="sound/break.wav" type="audio/wav"></audio>
-  <audio id="walkS"><source src="sound/walk.wav" type="audio/wav"></audio>
-  <audio id="bgm" loop><source src="sound/background.mp3" type="audio/mp3"></audio>
+    <audio id="jumpS"><source src="sound/AoS/jump.wav" type="audio/wav"></audio>
+  <audio id="breakS"><source src="sound/AoS/break.wav" type="audio/wav"></audio>
+  <audio id="walkS"><source src="sound/AoS/walk.wav" type="audio/wav"></audio>
+  <audio id="bgm" loop><source src="sound/AoS/background.mp3" type="audio/mp3"></audio>
 
 <script>
 /* =================== КОНСТАНТЫ =================== */
@@ -93,47 +126,47 @@ function isPassable(b){ return !isSolid(b); }
 
 /* =================== ТЕКСТУРЫ =================== */
 const TEX = {
-  player_stand:"texture/player_stand.png",
-  player_right:"texture/player_right.png",
-  player_left:"texture/player_left.png",
+  player_stand:"texture/AoS/player_stand.png",
+  player_right:"texture/AoS/player_right.png",
+  player_left:"texture/AoS/player_left.png",
   blocks:{}
 };
-TEX.blocks[BLOCKS.GRASS]="texture/grass.png";
-TEX.blocks[BLOCKS.DIRT]="texture/dirt.png";
-TEX.blocks[BLOCKS.STONE]="texture/stone.png";
-TEX.blocks[BLOCKS.WOOD]="texture/wood.png";
-TEX.blocks[BLOCKS.WOOD_BG]="texture/wood.png";
-TEX.blocks[BLOCKS.LEAVES]="texture/leaves.png";
-TEX.blocks[BLOCKS.FLOWER]="texture/flower.png";
-TEX.blocks[BLOCKS.PLANKS]="texture/planks.png";
-TEX.blocks[BLOCKS.BEDROCK]="texture/bedrock.png";
-TEX.blocks[BLOCKS.TALL_GRASS]="texture/tall_grass.png";
-TEX.blocks[BLOCKS.MOON_ROCK]="texture/moon_rock.png";
-TEX.blocks[BLOCKS.MOON_FLOWER]="texture/moon_flower.png";
-TEX.blocks[BLOCKS.COAL]="texture/coal.png";
-TEX.blocks[BLOCKS.IRON]="texture/iron.png";
-TEX.blocks[BLOCKS.WORKBENCH]="texture/workbench.png";
-TEX.blocks[BLOCKS.SNOW]="texture/snow.png";
-TEX.blocks[BLOCKS.SNOW_GRASS]="texture/snow_grass.png";
-TEX.blocks[BLOCKS.SNOW_DIRT]="texture/snow_dirt.png";
-TEX.blocks[BLOCKS.SNOW_TALL_GRASS]="texture/snow_tall_grass.png";
-TEX.blocks[BLOCKS.ICE]="texture/ice.png";
-TEX.blocks[BLOCKS.SAND]="texture/sand.png";
-TEX.blocks[BLOCKS.DEAD_BUSH]="texture/dead_bush.png";
-TEX.blocks[BLOCKS.CACTUS]="texture/cactus.png";
-TEX.blocks[BLOCKS.FURNACE_OFF]="texture/furnace.png";
-TEX.blocks[BLOCKS.FURNACE_ON]="texture/furnace_on1.png";
-TEX.blocks[BLOCKS.TORCH]="texture/torch.png";
-TEX.blocks[BLOCKS.SNOW_FLOWER]="texture/snow_flower.png";
-TEX.blocks[BLOCKS.HARD_SAND]="texture/hard_sand.png";
-TEX.blocks[BLOCKS.BG_PLANKS]="texture/bg_planks.png";
+TEX.blocks[BLOCKS.GRASS]="texture/AoS/grass.png";
+TEX.blocks[BLOCKS.DIRT]="texture/AoS/dirt.png";
+TEX.blocks[BLOCKS.STONE]="texture/AoS/stone.png";
+TEX.blocks[BLOCKS.WOOD]="texture/AoS/wood.png";
+TEX.blocks[BLOCKS.WOOD_BG]="texture/AoS/wood.png";
+TEX.blocks[BLOCKS.LEAVES]="texture/AoS/leaves.png";
+TEX.blocks[BLOCKS.FLOWER]="texture/AoS/flower.png";
+TEX.blocks[BLOCKS.PLANKS]="texture/AoS/planks.png";
+TEX.blocks[BLOCKS.BEDROCK]="texture/AoS/bedrock.png";
+TEX.blocks[BLOCKS.TALL_GRASS]="texture/AoS/tall_grass.png";
+TEX.blocks[BLOCKS.MOON_ROCK]="texture/AoS/moon_rock.png";
+TEX.blocks[BLOCKS.MOON_FLOWER]="texture/AoS/moon_flower.png";
+TEX.blocks[BLOCKS.COAL]="texture/AoS/coal.png";
+TEX.blocks[BLOCKS.IRON]="texture/AoS/iron.png";
+TEX.blocks[BLOCKS.WORKBENCH]="texture/AoS/workbench.png";
+TEX.blocks[BLOCKS.SNOW]="texture/AoS/snow.png";
+TEX.blocks[BLOCKS.SNOW_GRASS]="texture/AoS/snow_grass.png";
+TEX.blocks[BLOCKS.SNOW_DIRT]="texture/AoS/snow_dirt.png";
+TEX.blocks[BLOCKS.SNOW_TALL_GRASS]="texture/AoS/snow_tall_grass.png";
+TEX.blocks[BLOCKS.ICE]="texture/AoS/ice.png";
+TEX.blocks[BLOCKS.SAND]="texture/AoS/sand.png";
+TEX.blocks[BLOCKS.DEAD_BUSH]="texture/AoS/dead_bush.png";
+TEX.blocks[BLOCKS.CACTUS]="texture/AoS/cactus.png";
+TEX.blocks[BLOCKS.FURNACE_OFF]="texture/AoS/furnace.png";
+TEX.blocks[BLOCKS.FURNACE_ON]="texture/AoS/furnace_on1.png";
+TEX.blocks[BLOCKS.TORCH]="texture/AoS/torch.png";
+TEX.blocks[BLOCKS.SNOW_FLOWER]="texture/AoS/snow_flower.png";
+TEX.blocks[BLOCKS.HARD_SAND]="texture/AoS/hard_sand.png";
+TEX.blocks[BLOCKS.BG_PLANKS]="texture/AoS/bg_planks.png";
 
 const ITEMS = {
-  axe:"texture/axe.png",
-  pickaxe:"texture/pickaxe.png",
-  shovel:"texture/shovel.png",
-  coal:"texture/coal_item.png",
-  iron_ingot:"texture/iron_ingot.png",
+  axe:"texture/AoS/axe.png",
+  pickaxe:"texture/AoS/pickaxe.png",
+  shovel:"texture/AoS/shovel.png",
+  coal:"texture/AoS/coal_item.png",
+  iron_ingot:"texture/AoS/iron_ingot.png",
 };
 
 /* =================== DOM =================== */
@@ -892,33 +925,33 @@ function nearBlock(targetId) {
 function buildCraftMenu(){
   clearCraftMenu();
   // Доски 1 -> 5 (иконка бревно -> стрелка -> доска*5)
-  addRecipeEl(["texture/wood.png","texture/arrow.png","texture/planks.png"],"Доски x5", ()=>{
+  addRecipeEl(["texture/AoS/wood.png","texture/AoS/arrow.png","texture/AoS/planks.png"],"Доски x5", ()=>{
     if(useInv(BLOCKS.WOOD,1)){ addInv(BLOCKS.PLANKS,5); showTip('1 бревно → 5 досок'); }
     else showWarn('Нужно: 1 бревно');
   });
 
   // Верстак (15 досок -> 1 верстак) (иконка доски*15 -> стрелка -> верстак)
-  addRecipeEl(["texture/planks.png","texture/arrow.png","texture/workbench.png"],"Верстак ㅤㅤㅤ15 → x1", ()=>{
+  addRecipeEl(["texture/AoS/planks.png","texture/AoS/arrow.png","texture/AoS/workbench.png"],"Верстак ㅤㅤㅤ15 → x1", ()=>{
     if(useInv(BLOCKS.PLANKS,15)){ addInv(BLOCKS.WORKBENCH,1); showTip('Верстак готов'); }
     else showWarn('Нужно: 15 досок');
   });
 
   // Факел (2 доски + 1 уголь -> 3 факела) (иконки: уголь + доска*2 -> стрелка -> факел*3)
-  addRecipeEl(["texture/coal_item.png","texture/planks.png","texture/planks.png","texture/arrow.png","texture/torch.png"],"Факел ×3", ()=>{
+  addRecipeEl(["texture/AoS/coal_item.png","texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/arrow.png","texture/AoS/torch.png"],"Факел ×3", ()=>{
     if((player.inv[BLOCKS.PLANKS]||0)>=2 && (player.inv[BLOCKS.COAL_ITEM]||0)>=1){
       useInv(BLOCKS.PLANKS,2); useInv(BLOCKS.COAL_ITEM,1);
       addInv(BLOCKS.TORCH,3); showTip('Скрафтил 3 факела');
     } else showWarn('Нужно: 2 доски, 1 уголь');
   });
 
-   addRecipeEl(["texture/planks.png","texture/planks.png","texture/arrow.png","texture/bg_planks.png"],"Задние доски ×4", ()=>{
+   addRecipeEl(["texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/arrow.png","texture/AoS/bg_planks.png"],"Задние доски ×4", ()=>{
     if(useInv(BLOCKS.PLANKS,2)){ addInv(BLOCKS.BG_PLANKS,4); showTip('4 Задних доски готовы'); }
     else showWarn('Нужно: 2 доски');
   });
 
   // Печь доступна в меню ТОЛЬКО если рядом есть верстак (добавляется динамически)
   if(nearBlock(BLOCKS.WORKBENCH)){
-    addRecipeEl(["texture/planks.png","texture/planks.png","texture/planks.png","texture/planks.png","texture/planks.png","texture/planks.png","texture/stone.png","texture/stone.png","texture/stone.png","texture/stone.png","texture/stone.png","texture/stone.png","texture/stone.png","texture/stone.png","texture/stone.png","texture/arrow.png","texture/furnace_off.png"],
+    addRecipeEl(["texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/arrow.png","texture/AoS/furnace_off.png"],
     "Печь (6 досок + 9 камня)", ()=>{
       if((player.inv[BLOCKS.PLANKS]||0)>=6 && (player.inv[BLOCKS.STONE]||0)>=9){
         useInv(BLOCKS.PLANKS,6); useInv(BLOCKS.STONE,9);
@@ -929,7 +962,7 @@ function buildCraftMenu(){
 
   // Переплавка — если рядом печь
   if(nearBlock(BLOCKS.FURNACE_OFF) || nearBlock(BLOCKS.FURNACE_ON)){
-    addRecipeEl(["texture/iron.png","texture/coal_item.png","texture/arrow.png","texture/iron_ingot.png"],"Плавить железо (15 сек)", ()=>{
+    addRecipeEl(["texture/AoS/iron.png","texture/AoS/coal_item.png","texture/AoS/arrow.png","texture/AoS/iron_ingot.png"],"Плавить железо (15 сек)", ()=>{
       if((player.inv[BLOCKS.IRON]||0)>=1 && (player.inv[BLOCKS.COAL_ITEM]||0)>=1){
         const gx = Math.floor((player.x+player.w/2)/TILE);
         const gy = Math.floor((player.y+player.h/2)/TILE);

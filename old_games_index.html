@@ -2,17 +2,383 @@
 <html>
 <head>
     <title>Old Game Library</title>
-      <link type="text/css" rel="stylesheet" href="old_games_index.css">
-      <script src="old_games_index.js"></script>
-     <link rel="icon" type="image/png" href="texture/games.png">
+      <style>body {
+  background: radial-gradient(circle, #2f462f 65%, #050505 100%); /* Глубокий градиент */
+    border: 15px solid #000; /* Черная рамка по краям всего экрана */
+    min-height: 100vh;
+    margin: 0;
+}
+
+.Logo{
+    position: relative;
+    width: 111px;
+    height: auto;
+    left: 3%;
+    top: 8px;
+         transition: 0.6s;
+}
+.Logo:hover{  
+  transform: scale(1.6);      
+}
+
+.Menu {
+    position: absolute;
+    width: 98%;
+    height: 114px;
+    border-color: black;
+    border-radius: 35px;
+    background-color: #005c2e;
+    border: 4px solid #000;
+}
+
+.Menu-Menu {  
+    position: absolute;
+    width: 20%;
+    height: 80px;
+    border: 4px solid black;
+    border-radius: 50px;
+    background-color: #18c63b;
+    top: 30px;
+    left: 15%;
+    font-size: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center; 
+    color: #28362b;
+    transition: 0.3s;
+}
+
+
+
+.Menu-Menu:hover{  
+  background: #236b18;      
+  transform: scale(1.1);      
+  box-shadow: 0 0 20px #000000;
+}
+
+.Menu-Wiki {  
+    position: absolute;
+    width:20%;
+    height: 80px;
+    border: 4px solid black;
+    border-radius: 50px;
+    background-color: #18c63b;
+    top: 30px;
+    left: 40%;
+    font-size: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center; 
+    color: #28362b;
+    transition: 0.3s;
+}
+
+.Menu-Wiki:hover{  
+  background: #236b18;      
+  transform: scale(1.1);      
+  box-shadow: 0 0 20px #000000;
+}
+
+.Menu-Game {  
+    position: absolute;
+    width: 20%;
+    height: 80px;
+    border: 4px solid black;
+    border-radius: 50px;
+    background-color: #18c63b;
+    top: 30px;
+    left: 65%;
+    font-size: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center; 
+    color: #28362b;
+    transition: 0.3s;
+}
+.Menu-Game:hover{  
+  background: #236b18;      
+  transform: scale(1.1);      
+  box-shadow: 0 0 20px #000000;
+}
+
+.Menu-Game {
+    background-color: #027c02;
+    box-shadow: inset 0 0 5px #000;
+    transform: translateY(2px);
+    color: #000;
+}
+
+.About{
+    position: absolute;
+    width: 111px;
+    height: auto;;
+    right: 3%;
+    top: 20px;
+         transition: 0.4s;
+}
+
+.About:hover{  
+  transform: scale(0.8);      
+}
+
+.overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 5;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgb(255, 255, 255);
+  padding: 20px;
+  width: 300px;
+  border-radius: 15px;
+  z-index: 10;
+  text-align: center;
+  box-shadow: 0 0 20px rgba(0,0,0,0.5); 
+  font-size: 21px;
+}
+
+.Game_Text {
+    position:absolute;
+    display: inline-block;
+    font-family: 'Impact', sans-serif;
+    font-size: 60px;
+    color: #8affb9;
+    text-transform: uppercase;
+    text-shadow: 
+        1px 1px 0px #1a5c36,
+        2px 2px 0px #276d45,
+        3px 3px 0px #165430,
+        4px 4px 0px #1a5c36,
+        5px 5px 10px rgba(0,0,0,0.5);
+    
+    transition: 0.1s;
+    cursor: pointer; 
+    top:135px;
+    left: 50%; 
+    transform: translateX(-50%);
+}
+
+.Game_Text:hover::before,
+.Game_Text:hover::after {
+    content: "101010"; 
+    position: absolute;
+    font-family: monospace;
+    font-size: 18px;
+    color: #22b931;
+    opacity: 0.9;
+    z-index: -1;
+    white-space: nowrap;
+    text-shadow: 
+        0 -30px 5px #22b931,
+        0 30px 5px #22b931;  
+}
+
+.Game_Text:hover::before {
+    left: -80px;
+    top: 50%;
+    transform: translateY(-50%);
+    animation: binary-glitch 0.2s infinite;
+}
+
+.Game_Text:hover::after {
+    right: -80px;
+    top: 50%;
+    transform: translateY(-50%);
+    animation: binary-glitch 0.2s infinite reverse;
+}
+
+@keyframes binary-glitch {
+    0% { content: "101010"; transform: translateY(-52%) translateX(-2px); opacity: 0.8; }
+    25% { content: "011101"; transform: translateY(-48%) translateX(2px); }
+    50% { content: "110011"; transform: translateY(-50%) translateX(-1px); opacity: 1; }
+    75% { content: "001010"; transform: translateY(-52%) translateX(1px); }
+    100% { content: "111000"; transform: translateY(-50%) translateX(0); }
+}
+
+@keyframes glitch {
+    0% { transform: translateX(-50%) translate(0); }
+    25% { transform: translateX(-50%) translate(-3px, 2px); }
+    50% { transform: translateX(-50%) translate(3px, -2px); }
+    75% { transform: translateX(-50%) translate(-2px, -2px); }
+    100% { transform: translateX(-50%) translate(0); }
+}
+
+.Game_Text:hover {
+    animation: glitch 0.15s infinite;
+    color: #000000;
+    text-shadow: 2px 0 rgb(39, 103, 12), -2px 0 rgb(28, 117, 10); 
+}
+.games-container {
+    display: flex; 
+    justify-content: center;
+    gap: 30px; 
+    padding: 20px;
+    flex-wrap: wrap;
+}
+
+.game-card {
+    border: 4px solid rgb(34, 34, 34);
+    padding: 20px;
+    width: 390px;
+    background: rgba(255, 255, 255, 0.05);
+    transition: transform 0.3s;
+    margin-top: 14%;
+    border-radius: 30px;
+    background: linear-gradient(145deg, #484848, #0d0d0d);
+    box-shadow: 10px 10px 20px rgba(0,0,0,0.5);
+    text-align: center;
+}
+
+.game-card:hover {
+    transform: scale(1.05);
+    cursor: pointer;
+}
+
+.game-card img {
+    width: 100%; 
+    border-radius: 5px;
+}
+
+.game-card h3 {
+    color: white;
+    font-family: 'Arial Black', sans-serif;
+    font-size: 24px;
+    margin-bottom: 15px;
+}
+
+.game-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.game-link:hover {
+    cursor: pointer;
+}
+
+.game-card {
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.game-card:hover {
+    border-color:rgb(60, 78, 63); 
+    box-shadow: 10 10 30px rgba(0, 0, 0, 0.2);
+}
+
+.secret-eye-container img {
+    width: 35px; 
+    cursor: help; 
+    transition: transform 0.2s;
+    z-index: 1001;
+    position: relative;
+}
+
+#screen-darken {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: black;
+    opacity: 0;
+    pointer-events: none; 
+    transition: opacity 3s ease; 
+    z-index: 1000;
+}
+
+.is-dark {
+    opacity: 0.7 !important;
+}
+
+@keyframes screen-shake {
+    0% { transform: translate(1px, 1px) rotate(0deg); }
+    10% { transform: translate(-1px, -2px) rotate(-1deg); }
+    20% { transform: translate(-3px, 0px) rotate(1deg); }
+    30% { transform: translate(3px, 2px) rotate(0deg); }
+    40% { transform: translate(1px, -1px) rotate(1deg); }
+    50% { transform: translate(-1px, 2px) rotate(-1deg); }
+    60% { transform: translate(-3px, 1px) rotate(0deg); }
+    70% { transform: translate(3px, 1px) rotate(-1deg); }
+    80% { transform: translate(-1px, -1px) rotate(1deg); }
+    90% { transform: translate(1px, 2px) rotate(0deg); }
+    100% { transform: translate(1px, -2px) rotate(-1deg); }
+}
+
+.shake-effect {
+    animation: screen-shake 0.3s infinite;
+}
+
+.secret-eye-container {
+    text-align: center;
+    margin-top: 15px;
+}
+
+#eye-sprite {
+    width: 120px; 
+    height: auto;
+    cursor: help;
+    transition: 0.3s;
+    position: relative;
+    z-index: 10001;
+    filter: drop-shadow(50px 50px 50px rgba(46, 204, 113, 0.5));
+}
+
+#eye-sprite:hover {
+    filter: drop-shadow(0 0 15px rgba(46, 204, 113, 1));
+}
+
+@keyframes modal-shake {
+    0% { transform: translate(-50%, -50%); }
+    10% { transform: translate(calc(-50% - 4px), calc(-50% + 4px)); }
+    20% { transform: translate(calc(-50% - 4px), calc(-50% - 4px)); }
+    30% { transform: translate(calc(-50% + 4px), calc(-50% + 4px)); }
+    40% { transform: translate(calc(-50% + 4px), calc(-50% - 4px)); }
+    50% { transform: translate(calc(-50% - 4px), calc(-50% + 4px)); }
+    60% { transform: translate(calc(-50% - 4px), calc(-50% - 4px)); }
+    70% { transform: translate(calc(-50% + 4px), calc(-50% + 4px)); }
+    80% { transform: translate(calc(-50% + 4px), calc(-50% - 4px)); }
+    90% { transform: translate(calc(-50% - 4px), calc(-50% + 4px)); }
+    100% { transform: translate(-50%, -50%); }
+}
+
+.shake-active {
+    animation: modal-shake 0.15s infinite !important;
+}
+
+#screen-darken {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(circle, transparent 10%, black 90%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s ease;
+    z-index: 9999;
+}
+
+</style>
+     <link rel="icon" type="image/png" href="texture/Site/games.png">
 </head>
 <body>
 <div class="Menu"></div>
 <a href="old_wiki.html"> <div class="Menu-Wiki" href="old_wiki.html" >Вики</div> </a>
 <a href="old_games_index.html"> <div class="Menu-Game" href="old_games_index.html" >Игры</div>   </a>
 <a href="old_index.html"> <div class="Menu-Menu">Главная</div>   </a>
-<a href="index.html"><img src="texture/Logo.png" class="Logo" href="index.html"> </a>
-<img src="texture/About.png" class="About"  onclick="openModal()">
+<a href="index.html"><img src="texture/Site/Logo.png" class="Logo" href="index.html"> </a>
+<img src="texture/Site/About.png" class="About"  onclick="openModal()">
 <div class="overlay" id="overlay" onclick="closeModal()"></div>
 <div class="modal" id="modal">
   <h2>Информация:</h2>
@@ -21,7 +387,7 @@
   
   <div id="screen-darken"></div>
 <div class="secret-eye-container">
- <a href="secret.html">   <img src="texture/eye_close.png" id="eye-sprite" alt="???"> </a>
+ <a href="secret.html">   <img src="texture/Site/eye_close.png" id="eye-sprite" alt="???"> </a>
 </div>
 
 </div>
@@ -32,17 +398,53 @@
     <a href="AoS_menu.html" class="game-link">
         <div class="game-card">
             <h3>Приключения Искры</h3>
-            <img src="texture/spark_preview.jpg" alt="Spark Game">
+            <img src="texture/Site/AoS_preview.jpg" alt="Spark Game">
         </div>
     </a>
 
   <a href="oceania.html" class="game-link">
         <div class="game-card">
             <h3>Океания</h3>
-            <img src="texture/oceania_preview.png" alt="Oceania Game">
+            <img src="texture/Site/oceania_preview.png" alt="Oceania Game">
         </div>
     </a>
 
 </div>
+<script>function openModal() {
+  document.getElementById("overlay").style.display = "block";
+  document.getElementById("modal").style.display = "block";
+}
+function closeModal() {
+  document.getElementById("overlay").style.display = "none";
+  document.getElementById("modal").style.display = "none";
+}
+const eyeImg = document.getElementById('eye-sprite');
+const darkenLayer = document.getElementById('screen-darken');
+const body = document.body;
+
+document.addEventListener('DOMContentLoaded', function() {
+    const eye = document.getElementById('eye-sprite');
+    const darken = document.getElementById('screen-darken');
+    const modal = document.getElementById('modal');
+
+    if (eye && modal) {
+        eye.addEventListener('mouseenter', () => {
+            eye.src = 'texture/Site/eye_open.png';
+            darken.style.opacity = '0.8';
+            setTimeout(() => {
+                if (darken.style.opacity === '0.8') {
+                    modal.classList.add('shake-active');
+                }
+            }, 1200);
+        });
+        eye.addEventListener('mouseleave', () => {
+            eye.src = 'texture/Site/eye_close.png';
+            darken.style.opacity = '0';
+            modal.classList.remove('shake-active');
+        });
+    }
+});
+</script>
+<script src="winter.js"></script>
 </body>
 </html>

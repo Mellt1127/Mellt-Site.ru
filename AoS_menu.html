@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Adventure of Spark</title>
-<link rel="icon" type="image/png" href="texture/spark.png">
+<link rel="icon" type="image/png" href="texture/Site/spark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Press+Start+2P&display=swap">
@@ -12,7 +12,7 @@
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#000;color:#fff;font-family:'Press Start 2P',monospace,cursive}
 #menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(10px,2.2vh,22px);
-  background:radial-gradient(ellipse at 50% 38%,rgba(0,70,30,.35),rgba(0,0,0,.88) 78%),url('texture/menu_bg.png') center/cover no-repeat,#020a05;
+  background:radial-gradient(ellipse at 50% 38%,rgba(0,70,30,.35),rgba(0,0,0,.88) 78%),url('texture/Site/menu_bg.png') center/cover no-repeat,#020a05;
   transition:opacity .6s}
 #menu.leaving{opacity:0}
 #menu.leaving .spark{transform:scale(6);transition:transform .6s ease-in}
@@ -86,7 +86,7 @@ kbd{display:inline-block;padding:.45rem .7rem;font:inherit;font-size:.72rem;back
 <div id="menu">
   <canvas id="sparks"></canvas>
 
-  <a class="home" href="index.html"><img src="texture/Logo.png" alt=""><span>← На сайт</span></a>
+  <a class="home" href="index.html"><img src="texture/Site/Logo.png" alt=""><span>← На сайт</span></a>
 
   <div class="spark" id="spark" role="img" aria-label="Искра">
     <svg viewBox="0 0 100 100">
@@ -117,7 +117,7 @@ kbd{display:inline-block;padding:.45rem .7rem;font:inherit;font-size:.72rem;back
   </div>
 </div>
 
-<audio id="bgMusic" loop><source src="sound/menu_music.mp3" type="audio/mp3"></audio>
+<audio id="bgMusic" loop><source src="sound/AoS/menu_music.mp3" type="audio/mp3"></audio>
 
 <div id="modalOverlay" class="modal-overlay" onclick="closeModal()">
   <div class="modal-content" onclick="event.stopPropagation()">

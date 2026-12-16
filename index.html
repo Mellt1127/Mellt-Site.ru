@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home</title>
-<link rel="icon" type="image/png" href="texture/icon_logo.png">
+<link rel="icon" type="image/png" href="texture/Site/icon_logo.png">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TLX2BDDYH4"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -150,12 +150,14 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
   .hero{grid-template-columns:1fr;padding-top:40px}.orbit{max-width:240px}
   #mellt-assistant{width:76px}#mellt-chatbox{right:20px;bottom:110px}
 }
+
+.core:hover{cursor:not-allowed}
 </style>
 </head>
 <body>
 
 <aside class="side" id="side">
-  <a class="brand" href="index.html"><img src="texture/Logo.png" alt="" onerror="this.style.visibility='hidden'"><span>Mellt Site</span></a>
+  <a class="brand" href="index.html"><img src="texture/Site/Logo.png" alt="" onerror="this.style.visibility='hidden'"><span>Mellt Site</span></a>
   <nav class="nav" id="nav" aria-label="Разделы"></nav>
   <a class="classic" href="old_index.html">↩ Старый дизайн сайта</a>
 </aside>
@@ -182,7 +184,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
           <g class="spin2"><circle class="ring" cx="160" cy="160" r="130"/>
             <circle cx="160" cy="30" r="3" fill="var(--accent)"/></g>
         </svg>
-        <a href="thinks.html"> <div class="core"><img src="texture/sparky.png" alt="Spark" href="thinks.html"></div></a>
+        <a href="thinks.html"> <div class="core"><img src="texture/Site/sparky.png" alt="Spark" href="thinks.html"></div></a>
       </div>
     </section>
 
@@ -199,11 +201,11 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
   <h2>Информация:</h2>
   <p>Создатель: <b>Mellt</b></p>
   <p>Создано: <b>26.11.2025✨</b></p>
-  <a href="secret.html"><img src="texture/eye_close.png" id="eye-sprite" alt="???"></a>
+  <a href="secret.html"><img src="texture/Site/eye_close.png" id="eye-sprite" alt="???"></a>
 </div>
 <div id="screen-darken"></div>
 
-<img src="texture/mellt_icon.png" alt="Помощник Меллта" id="mellt-assistant">
+<img src="texture/Site/mellt_icon.png" alt="Помощник Меллта" id="mellt-assistant">
 <div id="mellt-chatbox">
   <div class="chat-header"><span>Меллт</span><button class="close-chat" onclick="toggleChatbox()" aria-label="Закрыть">✕</button></div>
   <div class="chat-messages" id="chat-messages"><p class="mellt-message">Привет, я Меллт! Что тебя интересует?</p></div>
@@ -307,11 +309,11 @@ function openModal(){ $("#overlay").style.display = "block"; $("#modal").style.d
 function closeModal(){ $("#overlay").style.display = "none"; $("#modal").style.display = "none"; }
 const eye = $("#eye-sprite"), dark = $("#screen-darken"), modal = $("#modal");
 eye.addEventListener("mouseenter", () => {
-  eye.src = "texture/eye_open.png"; dark.style.opacity = "0.8";
+  eye.src = "texture/Site/eye_open.png"; dark.style.opacity = "0.8";
   setTimeout(() => { if (dark.style.opacity === "0.8") modal.classList.add("shake-active"); }, 1200);
 });
 eye.addEventListener("mouseleave", () => {
-  eye.src = "texture/eye_close.png"; dark.style.opacity = "0"; modal.classList.remove("shake-active");
+  eye.src = "texture/Site/eye_close.png"; dark.style.opacity = "0"; modal.classList.remove("shake-active");
 });
 
 /* помощник */
