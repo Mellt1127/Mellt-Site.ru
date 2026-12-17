@@ -65,7 +65,12 @@ button,input{font-family:inherit}
 .nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--muted);transition:background .15s,color .15s}
 .nav a:hover{background:var(--panel2);color:var(--text)}
 .nav a.on{background:var(--panel2);color:var(--text);box-shadow:inset 3px 0 0 var(--accent)}
-.nav .ic{width:20px;text-align:center}
+.nav .ic{
+  width:24px;
+  height:24px;
+  flex:0 0 24px;
+  object-fit:contain;
+}
 .classic{margin-top:auto;padding:12px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:14px}
 .classic:hover{color:var(--text);border-color:var(--accent)}
 
@@ -226,12 +231,13 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 </div>
 
 <script>
+  
 const SECTIONS = [
-  { group:"Главное", icon:"🏠", title:"Главная", href:"index.html" },
-  { group:"Контент", icon:"📖", title:"Вики", href:"wiki.html" },
-  { group:"Контент", icon:"🎮", title:"Игры", href:"games_index.html" },
-  { group:"Контент", icon:"✨", title:"Мысли (Скоро)", href:"thinks.html" },
-  { group:"Архив",   icon:"📑", title:"Старый дизайн", href:"old_index.html" },
+  { group:"Главное", icon:"texture/Site/icon_logo.png", title:"Главная", href:"index.html" },
+  { group:"Контент", icon:"texture/Site/wiki.png", title:"Вики", href:"wiki.html" },
+  { group:"Контент", icon:"texture/Site/games.png", title:"Игры", href:"games_index.html" },
+  { group:"Контент", icon:"texture/Site/thinks.png", title:"Мысли (Скоро)", href:"thinks.html" },
+  { group:"Архив", icon:"texture/Site/old.png", title:"Старый дизайн", href:"old_index.html" },
 ];
 
 const melltKnowledge = {
@@ -257,8 +263,7 @@ const here = location.pathname.split("/").pop() || "index.html";
 let nav = "", last = "";
 SECTIONS.forEach(s => {
   if (s.group !== last){ nav += `<div class="group">${s.group}</div>`; last = s.group; }
-  nav += `<a class="${s.href === here ? "on" : ""}" href="${s.href}"><span class="ic">${s.icon}</span>${s.title}</a>`;
-});
+ nav += `<a class="${s.href === here ? "on" : ""}" href="${s.href}"><img class="ic" src="${s.icon}" alt="">${s.title}</a>`;});
 $("#nav").innerHTML = nav;
 
 /* тема: по умолчанию тёмно-зелёная */

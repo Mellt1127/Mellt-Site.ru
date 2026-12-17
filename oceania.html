@@ -34,6 +34,7 @@ button.chip{cursor:pointer}button.chip:hover{border-color:#a8d8a8}
 .opt:hover{border-color:#a8d8a8}.opt.on{border-color:#35ff8a;box-shadow:0 0 12px rgba(53,255,138,.35)}.opt.lock{opacity:.45}
 .opt small{display:block;color:#8aa595;font-size:14px}
 .hint{color:#8aa595;font-size:14px}
+.music-button{position:fixed;right:16px;bottom:16px;z-index:20;padding:10px 14px;color:#e9f2ea;background:#11251a;border:1px solid #35ff8a;border-radius:10px;font:inherit;cursor:pointer}.music-button:hover{background:#1d3a2a}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:50}
 .modal.on{display:flex}
 .mbox{background:#0b1a11;border:1px solid #35ff8a;border-radius:14px;padding:24px;max-width:540px;width:90%;max-height:85vh;overflow:auto;box-shadow:0 0 40px rgba(53,255,138,.2)}
@@ -66,12 +67,30 @@ button.chip{cursor:pointer}button.chip:hover{border-color:#a8d8a8}
     <p class="hint">WASD или стрелки: ходьба. Пробел: действие. Клик по карте: идти и действовать. Esc: отменить выбор.</p>
   </aside>
 </main>
+<button id="musicButton" class="music-button" type="button">♫ Включить музыку</button>
+<audio id="backgroundMusic" src="sound/Oceania/oceania_bg.mp3" loop preload="none"></audio>
 <div class="modal" id="modal"><div class="mbox"><h2 id="mt"></h2><div id="mx"></div><button id="mc">Закрыть</button></div></div>
 
 <script>
 "use strict";
 const W=24,H=16,TS=40,KEY="oceania_save_v2";
 const $=id=>document.getElementById(id), cv=$("c"), ctx=cv.getContext("2d");
+
+const TEX = {};
+function loadTexture(name) {
+  const img = new Image();
+  img.src = "texture/Oceania/" + name + ".png";
+  TEX[name] = img;
+}
+["water","sand","grass","soil","palm","bush","rock","player","fire","hut","well","altar"].forEach(loadTexture);
+function sprite(name, x, y, width = TS, height = TS) {
+  const img = TEX[name];
+  if (img && img.complete && img.naturalWidth > 0) {
+    ctx.drawImage(img, x - width / 2, y - height / 2, width, height);
+    return true;
+  }
+  return false;
+}
 
 /* ============ ДАННЫЕ: здесь можно всё менять и добавлять ============ */
 // Предметы: [название, значок, энергия при поедании (если еда)]
@@ -317,7 +336,9 @@ function eye(cx,cy,now){
 }
 function drawObj(o,cx,cy,now,x){
   if(o[0]==="g"){const f=S.found.includes(o);ctx.save();ctx.shadowColor=f?"transparent":"#35ff8a";ctx.shadowBlur=f?0:12+6*Math.sin(now/400);shadow(cx,cy,13);emo("🗿",cx,cy,TS*.9);ctx.restore();return}
-  shadow(cx,cy,14);emo(OBJ[o].e,cx,cy-2,TS*(o==="palm"?1.05:.85),o==="rock"?0:Math.sin(now/900+x)*.05);
+  shadow(cx, cy, 14);
+  const size = o === "palm" ? TS * 1.8 : TS * 1.15;
+  if (!sprite(o, cx, cy - TS * 0.15, size, size)) emo(OBJ[o].e, cx, cy - 2, TS * 0.85);
 }
 function drawPlant(pl,cx,cy,now,x,y){
   const c=CROPS[pl.c],pr=(Date.now()-pl.t)/(cropTime(x,y,pl.c)*1000);
@@ -328,23 +349,32 @@ function frame(now){
   ctx.fillStyle="#021510";ctx.fillRect(0,0,W*TS,H*TS);
   pd.x+=(S.p.x-pd.x)*.25;pd.y+=(S.p.y-pd.y)*.25;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    const i=idx(x,y);if(!S.ex[i])continue;const T=S.t[i];let c;
-    if(!T)c="hsl(198,68%,"+(27+4*Math.sin(now/800+x*.9+y*.7))+"%)";
-    else if(T===1)c="#dcc88c";else if(T===2)c=(x*7+y*13)%5<2?"#4c9741":"#56a34a";else c="#80562f";
-    ctx.fillStyle=c;ctx.fillRect(x*TS,y*TS,TS,TS);
-    if(T===3){ctx.fillStyle="rgba(0,0,0,.14)";for(let k=1;k<4;k++)ctx.fillRect(x*TS+4,y*TS+k*10-3,TS-8,3)}
+    const i=idx(x,y);if(!S.ex[i])continue;const T=S.t[i];
+    const name=T===0?"water":T===1?"sand":T===2?"grass":"soil";
+    const px=x*TS,py=y*TS,img=TEX[name];
+    if(img&&img.complete&&img.naturalWidth>0)ctx.drawImage(img,px,py,TS,TS);
+    else{
+      const color=T===0?"hsl(198,68%,"+(27+4*Math.sin(now/800+x*.9+y*.7))+"%)":T===1?"#dcc88c":T===2?((x*7+y*13)%5<2?"#4c9741":"#56a34a"):"#80562f";
+      ctx.fillStyle=color;ctx.fillRect(px,py,TS,TS);
+      if(T===3){ctx.fillStyle="rgba(0,0,0,.14)";for(let k=1;k<4;k++)ctx.fillRect(px+4,py+k*10-3,TS-8,3)}
+    }
   }
   for(let y=0;y<H;y++){
     for(let x=0;x<W;x++){
       const i=idx(x,y);if(!S.ex[i])continue;
       const k=x+","+y,cx=x*TS+TS/2,cy=y*TS+TS/2,o=S.o[i],b=S.bl[k],pl=S.plots[k];
       if(o)drawObj(o,cx,cy,now,x);
-      else if(b){if(b==="altar")eye(cx,cy,now);else{shadow(cx,cy,14);emo(BLD[b].e,cx,cy-2,TS*(b==="fire"?.8+.06*Math.sin(now/90):.9))}}
+      else if(b){
+        if(b==="altar"){if(!sprite("altar",cx,cy,TS*1.2,TS*1.2))eye(cx,cy,now)}
+        else{shadow(cx,cy,14);const size=b==="hut"?TS*1.4:TS*1.1;if(!sprite(b,cx,cy-4,size,size))emo(BLD[b].e,cx,cy-2,TS)}
+      }
       else if(pl)drawPlant(pl,cx,cy,now,x,y);
     }
     if(Math.round(pd.y)===y){
       const px=pd.x*TS+TS/2,py=pd.y*TS+TS/2,mv=Math.abs(pd.x-S.p.x)+Math.abs(pd.y-S.p.y)>.05;
-      shadow(px,py,11);emo("🧑",px,py-3+(mv?Math.sin(now/70)*2:0),TS*.95);
+      shadow(px, py, 11);
+      const bob = mv ? Math.sin(now / 70) * 2 : 0;
+      if (!sprite("player", px, py - 3 + bob, TS * 1.2, TS * 1.2)) emo("🧑", px, py - 3 + bob, TS * 0.95);
     }
   }
   if(hov&&S.ex[idx(hov.x,hov.y)]){ctx.strokeStyle=S.sel?"#35ff8a":"#ffffff99";ctx.lineWidth=2;ctx.strokeRect(hov.x*TS+1,hov.y*TS+1,TS-2,TS-2)}
@@ -360,6 +390,9 @@ function respawn(){
   for(let n=0;n<40;n++){const x=Math.random()*W|0,y=Math.random()*H|0,T=S.t[idx(x,y)];
     if((T===1||T===2)&&!S.o[idx(x,y)]&&!S.plots[x+","+y]&&!S.bl[x+","+y]&&Math.abs(x-S.p.x)+Math.abs(y-S.p.y)>3){S.o[idx(x,y)]=t;return}}
 }
+const music=$("backgroundMusic"),musicButton=$("musicButton");
+musicButton.addEventListener("click",async()=>{if(music.paused){try{await music.play();musicButton.textContent="♫ Выключить музыку"}catch(e){say("Не удалось включить музыку: проверь файл и путь")}}else{music.pause();musicButton.textContent="♫ Включить музыку"}});
+
 tickEn();reveal();ui();showIntro();
 setInterval(()=>{tickEn();ui()},500);
 setInterval(respawn,30000);
@@ -369,3 +402,7 @@ requestAnimationFrame(frame);
 </script>
 </body>
 </html>
+
+
+
+
