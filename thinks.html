@@ -1,129 +1,122 @@
-<!DOCTYPE html>
-<html lang="ru">
+<!doctype html>
+<html lang="ru" data-theme="dark">
 <head>
-    <title>Thinks</title>
-    <link rel="icon" type="image/png" href="texture/Site/thinks.png">
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Перенаправление...</title>
-    <!-- Резервный редирект, если отключен JS (через 5 секунд) -->
-    <meta http-equiv="refresh" content="5; url=index.html">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            background-color: #000;
-            color: #0f0;
-            font-family: 'Courier New', Courier, monospace;
-            overflow: hidden;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
-        canvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            z-index: 1;
-        }
-        .overlay {
-            position: relative;
-            z-index: 2;
-            background: rgba(0, 0, 0, 0.8);
-            padding: 30px 40px;
-            border: 1px solid #0f0;
-            box-shadow: 0 0 20px rgba(0, 255, 0, 0.4);
-            text-align: center;
-        }
-        /* Эффект глюков (глитч) для текста */
-        .glitch {
-            font-size: 26px;
-            font-weight: bold;
-            letter-spacing: 3px;
-            position: relative;
-            text-shadow: 2px 0 #ff0000, -2px 0 #00ffff;
-            animation: glitch-anim 0.4s infinite;
-        }
-        @keyframes glitch-anim {
-            0% { transform: translate(0); text-shadow: 2px 0 #ff0000, -2px 0 #00ffff; }
-            25% { transform: translate(-2px, 1px); text-shadow: -2px 0 #ff0000, 2px 0 #00ffff; }
-            50% { transform: translate(2px, -1px); text-shadow: 2px 0 #00ffff, -2px 0 #ff0000; }
-            75% { transform: translate(-1px, -1px); }
-            100% { transform: translate(0); }
-        }
-        .status {
-            margin-top: 15px;
-            font-size: 16px;
-            opacity: 0.9;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мысли — Mellt Site</title>
+<style>
+:root{--bg:#060e09;--panel:#0b1a11;--panel2:#11251a;--line:#1d3a2a;--text:#eaf3ec;--muted:#8aa595;--accent:#a8d8a8;--glow:#1b4a2e;--gold:#e3c870;--violet:#b97fe0;color-scheme:dark}
+*{box-sizing:border-box} [hidden]{display:none!important} body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 "Times New Roman",Times,serif;background-image:radial-gradient(900px 520px at 68% -8%,var(--glow),transparent 70%);background-repeat:no-repeat}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}.layout{min-height:100vh}.side{position:fixed;inset:0 auto 0 0;width:250px;background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;z-index:5}.brand{font-size:21px;font-weight:bold;padding:10px 12px 28px;color:var(--accent)}.nav-label{font-size:12px;color:var(--muted);padding:12px}.nav a{display:flex;gap:12px;padding:12px;border-radius:10px;color:var(--muted);margin:2px 0}.nav a:hover,.nav a.active{background:var(--panel2);color:var(--text)}.nav a.active{box-shadow:inset 3px 0 var(--accent)}.side-note{margin-top:auto;color:var(--muted);font-size:13px;border:1px dashed var(--line);padding:12px;border-radius:10px}.main{margin-left:250px;min-width:0}.top{height:64px;display:flex;align-items:center;padding:0 32px;border-bottom:1px solid var(--line);color:var(--muted)}.top b{color:var(--accent)}.content{max-width:1450px;margin:auto;padding:28px 32px 70px}.intro{display:flex;align-items:end;justify-content:space-between;gap:22px;margin-bottom:22px}.intro h1{font-size:clamp(34px,4vw,54px);line-height:1.04;margin:0;color:var(--text)}.intro h1 span{color:var(--accent)}.intro p{max-width:680px;margin:12px 0 0;color:var(--muted)}.mark{font-size:36px;opacity:.8}.notice{border:1px solid #536445;background:#131d13;color:#cfcea2;padding:11px 14px;border-radius:10px;margin-bottom:18px;font-size:14px}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:rgba(11,26,17,.88);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:14px}.toolbar input,.toolbar select,.field input,.field select,.field textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px}.toolbar input{flex:1;min-width:180px}.toolbar select{min-width:135px}.button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:9px 13px;cursor:pointer;transition:.15s}.button:hover{border-color:var(--accent);color:var(--accent)}.button.primary{background:var(--accent);color:#0a1f12;border-color:var(--accent);font-weight:bold}.button.warn{color:#f0b5ac}.view-tabs{display:flex;gap:6px;margin:4px 0 12px}.view-tabs button{background:transparent;border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;color:var(--muted)}.view-tabs button.active{background:var(--panel2);color:var(--accent);border-color:var(--accent)}.board-shell{border:1px solid var(--line);border-radius:14px;background:rgba(5,17,11,.76);overflow:hidden}.board-head{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--muted);font-size:14px}.board{position:relative;min-height:580px;aspect-ratio:1.45/1;background-image:linear-gradient(to right,rgba(168,216,168,.10) 1px,transparent 1px),linear-gradient(to bottom,rgba(168,216,168,.10) 1px,transparent 1px);background-size:12.5% 20%;overflow:hidden;touch-action:pan-y}.axis{position:absolute;inset:0;pointer-events:none;color:#577663;font:12px/1.2 Arial,sans-serif}.axis-x{position:absolute;left:8px;right:8px;bottom:5px;display:flex;justify-content:space-between}.axis-y{position:absolute;top:8px;bottom:8px;left:5px;display:flex;flex-direction:column;justify-content:space-between}.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.links line{stroke:#76bd83;stroke-width:1.8;stroke-dasharray:5 6;opacity:.75}.links circle{fill:#a8d8a8;opacity:.9}.card{position:absolute;z-index:2;width:clamp(125px,18%,205px);min-height:105px;transform:translate(-50%,-50%);border:1px solid var(--line);border-top:3px solid var(--card-color,var(--accent));background:linear-gradient(145deg,#10251a,#0a160f);border-radius:11px;padding:11px 12px;cursor:grab;box-shadow:0 8px 22px #0005;user-select:none}.card:active{cursor:grabbing}.card:hover{border-color:var(--accent);box-shadow:0 0 18px #76bd8333}.card h3{margin:0 0 5px;font-size:17px;line-height:1.25}.card p{margin:0;color:var(--muted);font-size:13px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.card-meta{display:flex;justify-content:space-between;gap:6px;margin-top:8px;color:#8aa595;font-size:11px}.badge{display:inline-block;color:var(--card-color,var(--accent));border:1px solid currentColor;border-radius:20px;padding:1px 7px;font-size:11px}.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:12px}.list .card{position:relative;transform:none;width:auto;min-height:130px}.empty{padding:40px 18px;text-align:center;color:var(--muted)}.footer{margin-top:16px;color:var(--muted);font-size:13px}.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:10;padding:18px}.modal.open{display:flex}.dialog{width:min(680px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:22px;box-shadow:0 15px 60px #0009}.dialog h2{margin:0 0 16px;color:var(--accent)}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:14px}.field.full{grid-column:1/-1}.field textarea{min-height:150px;resize:vertical}.field input,.field select,.field textarea{font-size:16px;color:var(--text)}.form-actions{display:flex;gap:8px;justify-content:space-between;margin-top:16px}.form-actions div{display:flex;gap:8px}.detail-text{white-space:pre-wrap;color:var(--text)}.detail-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.detail-tags span{font-size:13px;color:var(--accent);background:var(--panel2);padding:3px 9px;border-radius:20px}.small{color:var(--muted);font-size:13px}.file-input{display:none}
+@media(max-width:900px){.side{position:static;width:auto;height:auto;padding:10px 14px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:4px 8px 8px}.nav-label,.side-note{display:none}.nav{display:flex;flex-wrap:wrap;gap:4px}.nav a{padding:7px 10px}.main{margin-left:0}.top{height:48px;padding:0 18px}.content{padding:22px 16px 50px}.intro{align-items:flex-start}.mark{display:none}.board{min-height:520px;aspect-ratio:1/1}.card{width:clamp(112px,27%,175px);padding:8px}.card h3{font-size:14px}.card p{font-size:12px}}
+@media(max-width:560px){.toolbar input{flex-basis:100%}.toolbar select{flex:1}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.board{min-height:460px}.card{width:29%;min-height:88px}.card h3{font-size:12px}.card p{font-size:10px;-webkit-line-clamp:2}.card-meta{font-size:9px}}
+.top-actions{margin-left:auto;display:flex;gap:10px}.top-icon{background:transparent;border:1px solid var(--line);border-radius:50%;width:40px;height:40px;cursor:pointer}.top-icon:hover{color:var(--accent);border-color:var(--accent)}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}.nav a{position:relative;overflow:hidden}.nav a img{width:24px;height:24px;object-fit:contain;flex:0 0 24px}.nav a.active{background:var(--panel2);color:var(--text);box-shadow:inset 3px 0 var(--accent)}
+.board{overflow:hidden;cursor:grab}.board.panning{cursor:grabbing}.world{position:absolute;inset:0;transform-origin:0 0;background-image:radial-gradient(circle at 13% 17%,#dfffe777 0 1px,transparent 1.8px),radial-gradient(circle at 71% 28%,#dfffe755 0 1.2px,transparent 2px),radial-gradient(circle at 36% 73%,#dfffe766 0 1px,transparent 1.8px),linear-gradient(to right,rgba(168,216,168,.10) 1px,transparent 1px),linear-gradient(to bottom,rgba(168,216,168,.10) 1px,transparent 1px),linear-gradient(to right,rgba(168,216,168,.18) 1px,transparent 1px),linear-gradient(to bottom,rgba(168,216,168,.18) 1px,transparent 1px);background-size:137px 119px,181px 163px,211px 173px,1% 1%,1% 1%,10% 10%,10% 10%}.board-head{align-items:center}.map-controls{display:flex;gap:6px;align-items:center}.map-controls button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:7px;padding:4px 9px;cursor:pointer}.map-controls span{min-width:42px;text-align:center}.connect-on{color:var(--gold)!important;border-color:var(--gold)!important}
+.board{background:none}
+.world.far{background-size:137px 119px,181px 163px,211px 173px,10% 10%,10% 10%,10% 10%,10% 10%}
+.world.far .card{width:9px;min-width:9px;min-height:9px;height:9px;padding:0;border-radius:50%;border:0;background:var(--card-color);box-shadow:0 0 11px var(--card-color);overflow:hidden;color:transparent;cursor:default}
+.world.far .card>*{display:none}
+.map-hint{font-size:12px}
+iframe.form-frame{display:block;width:100%;height:min(72vh,760px);border:0;border-radius:9px;background:#fff;margin-top:12px}
+:root[data-theme="light"]{--bg:#eef6ef;--panel:#e2eee4;--panel2:#d5e6d9;--line:#b7d0bd;--text:#0f2418;--muted:#4c6a58;--accent:#2c7a4b;--glow:#c6e4cf;--gold:#946f0a;color-scheme:light}
+.eye-modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:20}.eye-modal.open{display:flex}.eye-box{background:var(--panel);border:1px solid var(--accent);padding:24px;border-radius:14px;text-align:center;width:min(340px,90vw)}.eye-box img{display:block;width:120px;margin:12px auto;cursor:pointer}.eye-box button{border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:8px 14px;cursor:pointer}
+[data-edit-only][hidden]{display:none!important}.suggest-note{font-size:14px;color:var(--muted)}
+</style>
 </head>
 <body>
-
-    <canvas id="matrix"></canvas>
-
-    <div class="overlay">
-        <div class="glitch">ПЕРЕНАПРАВЛЕНИЕ...</div>
-        <div class="status">Взлом протокола: <span id="timer">5</span> сек.</div>
+<div class="layout">
+<aside class="side">
+  <a class="brand" href="index.html"><img src="texture/Site/Logo.png" alt=""><span>Mellt Site</span></a>
+  <div class="nav-label">Главное</div>
+  <nav class="nav" aria-label="Разделы">
+    <a href="index.html"><img src="texture/Site/icon_logo.png" alt="">Главная</a>
+    <div class="nav-label">Контент</div>
+    <a href="wiki.html"><img src="texture/Site/wiki.png" alt="">Вики</a>
+    <a href="games_index.html"><img src="texture/Site/games.png" alt="">Игры</a>
+    <a class="active" href="thinks.html"><img src="texture/Site/thinks.png" alt="">Мысли</a>
+    <div class="nav-label">Архив</div>
+    <a href="old_index.html"><img src="texture/Site/old.png" alt="">Старый дизайн</a>
+  </nav>
+  <div class="side-note">Личная карта идей, персонажей и историй.<br>Связи между карточками можно двигать и перестраивать.</div>
+</aside>
+<main class="main">
+  <header class="top">Mellt / <b>&nbsp;Мысли</b><div class="top-actions"><button class="top-icon" id="themeToggle" aria-label="Сменить тему">☾</button><button class="top-icon" id="infoToggle" aria-label="Информация">i</button></div></header>
+  <div class="content">
+    <section class="intro"><div><h1>Пространство <span>мыслей</span></h1><p>Место для идей, персонажей, сюжетов, вопросов и всего, что хочется сохранить. Расставляй записи на карте, связывай их и смотри, как постепенно складывается целый мир.</p></div><div class="mark">✧</div></section>
+    <div class="notice"><b>Карта мира:</b> здесь собраны персонажи, миры, сюжеты, ответы и идеи. Посетители видят опубликованные записи. Режим автора редактирует личную копию в этом браузере; чтобы изменения появились у всех, обновлённый файл данных нужно опубликовать на GitHub Pages.</div>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Найти запись, тег или связь…" aria-label="Поиск">
+      <select id="typeFilter" aria-label="Тип"><option value="">Все типы</option><option>Мысль</option><option>Персонаж</option><option>Сюжет</option><option>Мир</option><option>Вопрос</option><option>Идея игры</option></select>
+      <select id="statusFilter" aria-label="Статус"><option value="">Любой статус</option><option>Идея</option><option>В работе</option><option>Канон</option><option>Слух</option></select>
+      <button class="button" id="authorBtn" hidden>Режим автора</button>
+      <button class="button primary" id="addBtn" data-edit-only hidden>＋ Новая запись</button>
+      <button class="button" id="linkBtn" data-edit-only hidden>Связать карточки</button>
+      <button class="button" id="exportBtn" data-edit-only hidden>Экспорт</button>
+      <button class="button" id="importBtn" data-edit-only hidden>Импорт</button><input class="file-input" id="importFile" type="file" accept="application/json,.json">
+      <button class="button" id="suggestBtn">Предложить идею / вопрос</button>
     </div>
-
-    <script>
-        // --- 1. НАСТРОЙКА ТАЙМЕРА И ПЕРЕХОДА ---
-        let seconds = 5; // Время в секундах до перехода
-        const targetUrl = "index.html"; // Куда отправляем
-        const timerEl = document.getElementById('timer');
-
-        const countdown = setInterval(() => {
-            seconds--;
-            timerEl.textContent = seconds;
-            if (seconds <= 0) {
-                clearInterval(countdown);
-                window.location.replace(targetUrl);
-            }
-        }, 1000);
-
-        // --- 2. АНИМАЦИЯ ЦИФР НА ФОНЕ ---
-        const canvas = document.getElementById('matrix');
-        const ctx = canvas.getContext('2d');
-
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-
-        const chars = '01'; // Только нули и единицы
-        const fontSize = 16;
-        const columns = canvas.width / fontSize;
-        const drops = Array(Math.floor(columns)).fill(1);
-
-        function draw() {
-            // Полупрозрачный черный фон создает эффект шлейфа
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            ctx.fillStyle = '#0f0'; // Ярко-зеленый цвет кода
-            ctx.font = fontSize + 'px monospace';
-
-            for (let i = 0; i < drops.length; i++) {
-                const text = chars[Math.floor(Math.random() * chars.length)];
-                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-
-                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-                    drops[i] = 0;
-                }
-                drops[i]++;
-            }
-        }
-
-        setInterval(draw, 35);
-
-        // Адаптация при изменении размера окна
-        window.addEventListener('resize', () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        });
-    </script>
+    <div class="view-tabs"><button class="active" data-view="map">Карта связей</button><button data-view="list">Список</button></div>
+    <section class="board-shell" id="mapView"><div class="board-head"><span>Карта мира · XY</span><div class="map-controls"><button id="zoomOut">−</button><span id="zoomLabel">100%</span><button id="zoomIn">＋</button><button id="zoomReset">Сброс</button></div><span class="map-hint">Колесо мыши — масштаб · тяни пустое место — перемещение</span></div><div class="board" id="board"><div class="world" id="world"><svg class="links" id="links" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg><div id="mapCards"></div></div><div class="axis"><div class="axis-x"><span>X 0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span><span>100</span></div><div class="axis-y"><span>Y 0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span><span>100</span></div></div></div></section>
+    <section class="list" id="listView" hidden></section>
+    <p class="footer">Записи можно редактировать в любой момент. Связи указываются через названия связанных карточек; экспорт сохраняет их вместе с координатами.</p>
+  </div>
+</main>
+</div>
+<div class="modal" id="modal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><h2 id="dialogTitle"></h2><div id="dialogContent"></div></div></div>
+<div class="eye-modal" id="eyeModal"><div class="eye-box"><h2>О проекте</h2><p>Mellt Site — личное творческое пространство автора.</p><a href="secret.html"><img id="eyeIcon" src="texture/Site/eye_close.png" alt="Открыть секретную страницу"></a><button id="closeEye">Закрыть</button></div></div>
+<script>
+"use strict";
+const STORE="mellt-thoughts-drafts-v1", FORM_URL="https://docs.google.com/forms/d/e/1FAIpQLScjl6DFu2d8ckREYWt6mjXA8FSDRacE3TPe7sY_33O6mcvwqA/viewform?embedded=true", TYPES=["Мысль","Персонаж","Сюжет","Мир","Вопрос","Идея игры"], STATUSES=["Идея","В работе","Канон","Слух"];
+const COLORS={"Мысль":"#a8d8a8","Персонаж":"#65c88b","Сюжет":"#b97fe0","Мир":"#e3c870","Вопрос":"#76bde5","Идея игры":"#f29a70"};
+const DEFAULTS=[
+ {id:"mellt",type:"Персонаж",title:"Меллт",text:"Путник между мирами. Добрый, чувствительный и стойкий; помогает тем, кому нужна надежда.",tags:["персонажи","1127"],status:"Канон",x:18,y:25,links:["green-angel","oceania"]},
+ {id:"green-angel",type:"Персонаж",title:"Зелёный Ангел",text:"Сложный образ силы, равновесия и стремления помогать. Его происхождение меняется от мира к миру.",tags:["персонажи","зелёная материя"],status:"В работе",x:45,y:25,links:["mellt","eye"]},
+ {id:"oceania",type:"Мир",title:"Океания · Энитус",text:"Остров, хранящий знаки Великого Ока. Первая глава завершена; дальше мир может расшириться.",tags:["игра","остров","сюжет"],status:"Канон",x:34,y:65,links:["mellt","eye","chapter-two"]},
+ {id:"eye",type:"Сюжет",title:"Зелёный Глаз",text:"Загадочная сила или создатель, связанный с памятью, судьбами и тайной числа 1127.",tags:["тайна","1127"],status:"Идея",x:72,y:48,links:["green-angel","oceania"]},
+ {id:"chapter-two",type:"Вопрос",title:"Что дальше после первой главы?",text:"Какие новые острова, места или персонажи могут появиться в продолжении Океании? Пока это открытый вопрос.",tags:["будущее","игра"],status:"Идея",x:72,y:82,links:["oceania"]}
+];
+const $=s=>document.querySelector(s), board=$("#board"), world=$("#world"), modal=$("#modal");
+let records=[],view="map",dragId=null,editMode=false,linkMode=false,linkStart=null,zoom=1,panX=0,panY=0,panStart=null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function save(){try{localStorage.setItem(STORE,JSON.stringify(records))}catch(e){alert("Не удалось сохранить в этом браузере")}}
+async function init(){
+ let base=DEFAULTS;
+ try{const r=await fetch("thoughts.json",{cache:"no-store"});if(r.ok){const j=await r.json();if(Array.isArray(j))base=j}}catch(e){}
+ if(editMode){try{const local=JSON.parse(localStorage.getItem(STORE));records=Array.isArray(local)?local:structuredClone(base)}catch(e){records=structuredClone(base)}}else records=structuredClone(base);
+ render();
+}
+function filtered(){const q=$("#search").value.trim().toLowerCase(),t=$("#typeFilter").value,s=$("#statusFilter").value;return records.filter(r=>(!t||r.type===t)&&(!s||r.status===s)&&(!q||[r.title,r.text,r.type,r.status,...(r.tags||[]),...(r.links||[])].join(" ").toLowerCase().includes(q)))}
+function cardHTML(r){return `<article class="card" draggable="${editMode}" data-id="${esc(r.id)}" style="--card-color:${COLORS[r.type]||COLORS["Мысль"]};left:${5+Math.max(0,Math.min(100,Number(r.x)||0))*.9}%;top:${5+Math.max(0,Math.min(100,Number(r.y)||0))*.9}%"><h3>${esc(r.title)}</h3><p>${esc(r.text)}</p><div class="card-meta"><span class="badge">${esc(r.type)}</span><span>${esc(r.status)}</span></div></article>`}
+function render(){const shown=filtered();$("#mapCards").innerHTML=shown.map(cardHTML).join("")||'<div class="empty">Пока нет подходящих записей. Измени фильтры.</div>';$("#listView").innerHTML=shown.map(r=>cardHTML({...r,x:0,y:0})).join("")||'<div class="empty">Ничего не найдено.</div>';drawLinks(shown);$("#mapView").hidden=view!=="map";$("#listView").hidden=view!=="list";document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));document.querySelectorAll("[data-edit-only]").forEach(b=>b.hidden=!editMode);$("#authorBtn").textContent=editMode?"Выйти из режима автора":"Режим автора";$("#linkBtn").classList.toggle("connect-on",linkMode);$("#linkBtn").textContent=linkMode?(linkStart?"Выбери вторую карточку":"Выбери первую карточку"):"Связать карточки";updateMap();bindCards()}
+function drawLinks(shown){const visible=new Set(shown.map(r=>r.id)),lines=[];for(const r of shown)for(const id of r.links||[]){const to=records.find(q=>q.id===id);if(!to||!visible.has(id)||r.id>id)continue;const x1=50+Number(r.x)*9,y1=50+Number(r.y)*9,x2=50+Number(to.x)*9,y2=50+Number(to.y)*9;lines.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle cx="${x1}" cy="${y1}" r="2.3"/><circle cx="${x2}" cy="${y2}" r="2.3"/>`)}$("#links").innerHTML=lines.join("")}
+function bindCards(){document.querySelectorAll(".card").forEach(c=>{c.addEventListener("click",()=>{if(linkMode&&editMode){connectCard(c.dataset.id);return}if(!dragId)openDetail(c.dataset.id)});if(editMode){c.addEventListener("dragstart",e=>{dragId=c.dataset.id;e.dataTransfer.setData("text/plain",dragId)});c.addEventListener("dragend",()=>setTimeout(()=>dragId=null,0))}})}
+board.addEventListener("dragover",e=>{if(editMode)e.preventDefault()});board.addEventListener("drop",e=>{if(!editMode)return;e.preventDefault();const id=e.dataTransfer.getData("text/plain")||dragId,r=records.find(q=>q.id===id);if(!r)return;const b=board.getBoundingClientRect(),wx=(e.clientX-b.left-panX)/zoom,wy=(e.clientY-b.top-panY)/zoom;r.x=Math.max(0,Math.min(100,Math.round((wx/b.width*100-5)/.9)));r.y=Math.max(0,Math.min(100,Math.round((wy/b.height*100-5)/.9)));save();render()});
+function updateMap(){world.style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`;world.classList.toggle("far",zoom<.65);$("#zoomLabel").textContent=Math.round(zoom*100)+"%"}
+function setZoom(next,cx=board.clientWidth/2,cy=board.clientHeight/2){const z=Math.max(.55,Math.min(3,next)),wx=(cx-panX)/zoom,wy=(cy-panY)/zoom;zoom=z;panX=cx-wx*zoom;panY=cy-wy*zoom;updateMap()}
+board.addEventListener("wheel",e=>{e.preventDefault();const r=board.getBoundingClientRect();setZoom(zoom*(e.deltaY<0?1.12:.89),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+board.addEventListener("pointerdown",e=>{if(e.target.closest(".card"))return;panStart={x:e.clientX,y:e.clientY,px:panX,py:panY};board.classList.add("panning");board.setPointerCapture(e.pointerId)});
+board.addEventListener("pointermove",e=>{if(!panStart)return;panX=panStart.px+e.clientX-panStart.x;panY=panStart.py+e.clientY-panStart.y;updateMap()});
+function endPan(){panStart=null;board.classList.remove("panning")};board.addEventListener("pointerup",endPan);board.addEventListener("pointercancel",endPan);
+$("#zoomIn").onclick=()=>setZoom(zoom*1.2);$("#zoomOut").onclick=()=>setZoom(zoom/1.2);$("#zoomReset").onclick=()=>{zoom=1;panX=0;panY=0;updateMap()};
+function connectCard(id){if(!linkStart){linkStart=id;$("#linkBtn").textContent="Теперь выбери вторую карточку";return}if(linkStart===id){linkStart=null;$("#linkBtn").textContent="Связать карточки";return}const a=records.find(r=>r.id===linkStart),b=records.find(r=>r.id===id);if(a&&b){a.links=a.links||[];b.links=b.links||[];if(!a.links.includes(id))a.links.push(id);if(!b.links.includes(linkStart))b.links.push(linkStart);save()}linkStart=null;linkMode=false;render()}
+$("#linkBtn").onclick=()=>{linkMode=!linkMode;linkStart=null;$("#linkBtn").textContent=linkMode?"Выбери первую карточку":"Связать карточки";render()};
+$("#authorBtn").onclick=()=>{location.href=location.pathname+(editMode?"":"?author=1")};
+const themeToggle=$("#themeToggle"),themeSaved=localStorage.getItem("mellt-theme");if(themeSaved==="light")document.documentElement.dataset.theme="light";themeToggle.textContent=document.documentElement.dataset.theme==="light"?"☀":"☾";themeToggle.onclick=()=>{const t=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=t;themeToggle.textContent=t==="light"?"☀":"☾";try{localStorage.setItem("mellt-theme",t)}catch(e){}};
+$("#infoToggle").onclick=()=>$("#eyeModal").classList.add("open");$("#closeEye").onclick=()=>$("#eyeModal").classList.remove("open");$("#eyeModal").onclick=e=>{if(e.target.id==="eyeModal")e.currentTarget.classList.remove("open")};$("#eyeIcon").onmouseenter=e=>e.currentTarget.src="texture/Site/eye_open.png";$("#eyeIcon").onmouseleave=e=>e.currentTarget.src="texture/Site/eye_close.png";
+$("#suggestBtn").onclick=()=>{$("#dialogTitle").textContent="Отправить вопрос или идею автору";$("#dialogContent").innerHTML=`<p class="suggest-note">Отправка идёт через Google Формы. Ответы видны владельцу формы; на публичной карте они не появятся, пока автор сам не добавит их как запись.</p><iframe class="form-frame" title="Форма вопросов и идей" src="${FORM_URL}" loading="lazy" allow="clipboard-write"></iframe><p><a class="button" href="${FORM_URL.replace("?embedded=true","")}" target="_blank" rel="noopener">Если форма не загрузилась — открыть отдельно</a> <button class="button" id="closeSuggest">Закрыть</button></p>`;modal.classList.add("open");$("#closeSuggest").onclick=closeModal};
+document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{view=b.dataset.view;render()});["#search","#typeFilter","#statusFilter"].forEach(s=>$(s).addEventListener("input",render));
+function openForm(id=null){if(!editMode)return;const old=records.find(r=>r.id===id),r=old||{type:"Мысль",title:"",text:"",tags:[],status:"Идея",x:50,y:50,links:[]};$("#dialogTitle").textContent=old?"Изменить запись":"Новая запись";$("#dialogContent").innerHTML=`<form id="recordForm"><div class="form-grid"><label class="field">Тип<select name="type">${TYPES.map(x=>`<option ${r.type===x?"selected":""}>${x}</option>`).join("")}</select></label><label class="field">Статус<select name="status">${STATUSES.map(x=>`<option ${r.status===x?"selected":""}>${x}</option>`).join("")}</select></label><label class="field full">Название<input name="title" maxlength="90" required value="${esc(r.title)}" placeholder="Например: Тайна Энитуса"></label><label class="field full">Запись<textarea name="text" maxlength="5000" required placeholder="Запиши мысль, сюжет, описание или вопрос…">${esc(r.text)}</textarea></label><label class="field full">Теги через запятую<input name="tags" value="${esc((r.tags||[]).join(", "))}" placeholder="персонажи, Океания"></label><label class="field">Координата X (0–100)<input name="x" type="number" min="0" max="100" value="${Math.min(100,Number(r.x)||0)}"></label><label class="field">Координата Y (0–100)<input name="y" type="number" min="0" max="100" value="${Math.min(100,Number(r.y)||0)}"></label><label class="field full">Связать с записями<input name="links" value="${esc((r.links||[]).map(k=>records.find(a=>a.id===k)?.title||k).join(", "))}" placeholder="Названия других карточек"></label></div><div class="form-actions">${old?'<button type="button" class="button warn" id="deleteRecord">Удалить</button>':'<span></span>'}<div><button type="button" class="button" id="cancelForm">Отмена</button><button class="button primary" type="submit">Сохранить</button></div></div><p class="small">Координаты задают место карточки на карте. Связи можно ввести по названиям через запятую.</p></form>`;modal.classList.add("open");$("#cancelForm").onclick=closeModal;const form=$("#recordForm");form.onsubmit=e=>{e.preventDefault();const fd=new FormData(form),title=fd.get("title").trim();const links=String(fd.get("links")).split(",").map(x=>x.trim()).filter(Boolean).map(name=>records.find(a=>a.title.toLowerCase()===name.toLowerCase())?.id||name);const next={id:old?.id||"note-"+Date.now().toString(36),type:fd.get("type"),title,text:fd.get("text").trim(),tags:String(fd.get("tags")).split(",").map(x=>x.trim()).filter(Boolean),status:fd.get("status"),x:Math.max(0,Math.min(100,Number(fd.get("x"))||0)),y:Math.max(0,Math.min(100,Number(fd.get("y"))||0)),links};if(old)records[records.findIndex(q=>q.id===id)]=next;else records.push(next);save();closeModal();render()};if(old)$("#deleteRecord").onclick=()=>{if(confirm("Удалить эту запись?")){records=records.filter(q=>q.id!==id);records.forEach(q=>q.links=(q.links||[]).filter(k=>k!==id));save();closeModal();render()}}}
+function openDetail(id){const r=records.find(q=>q.id===id);if(!r)return;$("#dialogTitle").textContent=r.title;const linked=(r.links||[]).map(k=>records.find(q=>q.id===k)?.title||k);$("#dialogContent").innerHTML=`<p><span class="badge" style="--card-color:${COLORS[r.type]||COLORS["Мысль"]}">${esc(r.type)}</span> &nbsp; ${esc(r.status)} · X ${r.x}, Y ${r.y}</p><p class="detail-text">${esc(r.text)}</p>${linked.length?`<p><b>Связи:</b> ${linked.map(esc).join(" · ")}</p>`:""}<div class="detail-tags">${(r.tags||[]).map(t=>`<span>#${esc(t)}</span>`).join("")}</div><div class="form-actions"><span></span><div><button class="button" id="closeDetail">Закрыть</button>${editMode?'<button class="button primary" id="editDetail">Изменить</button>':''}</div></div>`;modal.classList.add("open");$("#closeDetail").onclick=closeModal;if(editMode)$("#editDetail").onclick=()=>openForm(id)}
+function closeModal(){modal.classList.remove("open")}modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+$("#addBtn").onclick=()=>openForm();$("#exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(records,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="thoughts.json";a.click();URL.revokeObjectURL(a.href)};$("#importBtn").onclick=()=>$("#importFile").click();$("#importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data)||data.some(r=>!r.title||!r.type))throw Error();records=data;save();render();alert("Записи загружены") }catch(err){alert("Не удалось прочитать файл. Нужен JSON, экспортированный из раздела «Мысли».")}e.target.value=""};
+init();
+</script>
+<script src="winter.js"></script>
 </body>
 </html>
+
+
+
+
+
+
