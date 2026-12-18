@@ -50,15 +50,15 @@ body {
     <button id="craftBtn" class="btn">🧰Крафт🧰</button>
   </div>
   <div id="help">
-    WASD/Стрелки — Ходьба/Прыжок<br>
-    ПКМ — ломать блок (дистанция ≤ 5 блоков)<br>
-    ЛКМ — ставить блок <br>
-    1–9 — быстрый выбор слота <br>
-    R — открыть/закрыть крафт<br>
-    Рядом с верстаком — крафт печи<br>
-    Рядом с печью — переплавка железа<br>
+    WASD/Стрелки - Ходьба/Прыжок<br>
+    ПКМ - ломать блок (дистанция ≤ 5 блоков)<br>
+    ЛКМ - ставить блок <br>
+    1–9 - быстрый выбор слота <br>
+    R - открыть/закрыть крафт<br>
+    Рядом с верстаком - крафт печи<br>
+    Рядом с печью - переплавка железа<br>
     Факелы и печь светят ночью <br>
-    В воздухе блок не ставится — только рядом с существующим! 
+    В воздухе блок не ставится - только рядом с существующим! 
   </div>
 
   <div id="tooltip"></div>
@@ -266,7 +266,7 @@ function canPlaceAt(gx,gy){
   const x = gx*TILE, y = gy*TILE;
   const overlap = !(x+TILE < player.x || x > player.x+player.w || y+TILE < player.y || y > player.y+player.h);
   if(overlap) return {ok:false,reason:'self'}; // ставят в себя
-  // опора — хотя бы один соседний блок, который НЕ является пустым/растением/снегом
+  // опора хотя бы один соседний блок, который НЕ является пустым/растением/снегом
   const neigh = [[gx+1,gy],[gx-1,gy],[gx,gy+1],[gx,gy-1]];
   let ok=false;
   for(const [nx,ny] of neigh){
@@ -418,7 +418,7 @@ if(Math.random() > 0.9 && blendFactor(x, desertStart, desertEnd) < 0.5){
   }
   const tx = x;
   const groundY = findGrass(x);
-  if(groundY === null) return;  // нет травы — нет дерева
+  if(groundY === null) return;  // нет травы нет дерева
   const ty = groundY - 1;  // сверху дерева появляется ствол
   const h = Math.floor(Math.random() * 4) + 3; // 3..6 высота
   // ===== СТВОЛ =====
@@ -632,7 +632,7 @@ function physics(dt){
   player.x = clamp(player.x,0, WORLD_W*TILE - player.w);
   player.y = Math.min(player.y, WORLD_H*TILE - player.h);
 
-  // камера — центрируем точно (CAMERA_SMOOTH=1 делает полное приближение)
+  // камера центрируем точно (CAMERA_SMOOTH=1 делает полное приближение)
   const tx = player.x - cv.width/3;
   const ty = player.y - cv.height/2 + player.h*1.75;
   cam.x += (tx - cam.x)*CAMERA_SMOOTH;
@@ -640,14 +640,14 @@ function physics(dt){
   cam.x = clamp(cam.x,0, WORLD_W*TILE - cv.width);
   cam.y = clamp(cam.y,0, WORLD_H*TILE - cv.height);
 
-  // анимация ходьбы — теперь запускается при движении по Х, даже в воздухе
+  // анимация ходьбы теперь запускается при движении по Х, даже в воздухе
   player.walking = (Math.abs(inputTargetVX)>0.1);
   if(player.walking){
     player.frameT += dt;
     if(player.frameT > player.frameInterval){
       player.frameT=0; player.frame = (player.frame+1)%2;
       const now = performance.now();
-      // шаг звуковой — только когда на земле
+      // шаг звуковой только когда на земле
       if(audioEnabled && player.onGround && now-lastWalkSound>WALK_SOUND_COOLDOWN){
         tryPlay(walkS); lastWalkSound = now;
       }
@@ -782,7 +782,7 @@ function render(){
       }
     }
   }
- // игрок — теперь при движении (включая воздух) показываем анимацию шагов
+ // игрок теперь при движении (включая воздух) показываем анимацию шагов
   let ptex = textures.player_stand;
   if(player.walking){
     ptex = (player.frame===0? textures.player_right : textures.player_left);
@@ -960,7 +960,7 @@ function buildCraftMenu(){
     });
   }
 
-  // Переплавка — если рядом печь
+  // Переплавка если рядом печь
   if(nearBlock(BLOCKS.FURNACE_OFF) || nearBlock(BLOCKS.FURNACE_ON)){
     addRecipeEl(["texture/AoS/iron.png","texture/AoS/coal_item.png","texture/AoS/arrow.png","texture/AoS/iron_ingot.png"],"Плавить железо (15 сек)", ()=>{
       if((player.inv[BLOCKS.IRON]||0)>=1 && (player.inv[BLOCKS.COAL_ITEM]||0)>=1){
@@ -987,7 +987,7 @@ function buildCraftMenu(){
 /* =================== АУДИО =================== */
 let audioStarted = false; // Флаг, чтобы знать, включили ли мы звук
 function startAudio() {
-  if (audioStarted) return; // Если уже включили — ничего не делаем
+  if (audioStarted) return; // Если уже включили ничего не делаем
   audioEnabled = true;
   audioBtn.textContent = '🔊Звук🔊';
   
@@ -1003,7 +1003,7 @@ window.addEventListener('keydown', startAudio);
 window.addEventListener('touchstart', startAudio);
 
 function tryPlay(el) {
-  if (!audioEnabled) return; // Если звук выключен в меню — не играем
+  if (!audioEnabled) return; // Если звук выключен в меню не играем
   try { if (el) { el.currentTime = 0; el.play(); } } catch (e) {}
 }
 
@@ -1108,9 +1108,9 @@ cv.addEventListener('pointerdown', ()=>{ if(audioEnabled) try{ bgm.play().catch(
 setTimeout(()=>{
   const anyTexture = Object.keys(textures).length>0;
   if(!anyTexture){
-    console.warn('Внимание: текстуры не загружены — проверь папку Texture/ и названия файлов.');
+    console.warn('Внимание: текстуры не загружены - проверь папку Texture/ и названия файлов.');
     cx.fillStyle='#333'; cx.fillRect(0,0,cv.width,cv.height);
-    cx.fillStyle='#fff'; cx.font='16px monospace'; cx.fillText('Textures missing — check Texture/ folder',20,40);
+    cx.fillStyle='#fff'; cx.font='16px monospace'; cx.fillText('Textures missing - check Texture/ folder',20,40);
   }
 }, 2500);
 </script>
