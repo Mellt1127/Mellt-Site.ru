@@ -19,9 +19,9 @@ body{margin:0;background:#06120d;color:#e9f2ea;font:17px/1.5 "Times New Roman",T
 .btns button{font:inherit;font-size:15px;color:#e9f2ea;background:#11251a;border:1px solid #1d3a2a;border-radius:8px;padding:5px 12px;cursor:pointer;margin-left:6px}
 .btns button:hover{border-color:#a8d8a8}
 #goal{padding:8px 18px;color:#e3c870;border-bottom:1px solid #1d3a2a;font-size:16px}
-main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;padding:16px 18px;max-width:1500px;margin:auto}
-.stage{position:relative}
-canvas{width:100%;height:auto;display:block;border:1px solid #1d3a2a;border-radius:12px;background:#021510;cursor:pointer}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,360px);gap:16px;padding:12px 18px;max-width:none;margin:auto;height:calc(100vh - 170px);min-height:420px;overflow:hidden}
+.stage{position:relative;min-width:0;min-height:0;height:100%;display:flex;align-items:center;justify-content:center}
+canvas{width:auto;height:100%;max-width:100%;max-height:100%;aspect-ratio:3/2;display:block;border:1px solid #1d3a2a;border-radius:12px;background:#021510;cursor:pointer}
 #toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(5,20,12,.94);border:1px solid #a8d8a8;padding:8px 16px;border-radius:8px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center}
 #toast.on{opacity:1}
 aside section{background:#0b1a11;border:1px solid #1d3a2a;border-radius:12px;padding:12px 14px;margin-bottom:12px}
@@ -35,6 +35,8 @@ button.chip{cursor:pointer}button.chip:hover{border-color:#a8d8a8}
 .opt small{display:block;color:#8aa595;font-size:14px}
 .hint{color:#8aa595;font-size:14px}
 .music-button{position:fixed;right:16px;bottom:16px;z-index:20;padding:10px 14px;color:#e9f2ea;background:#11251a;border:1px solid #35ff8a;border-radius:10px;font:inherit;cursor:pointer}.music-button:hover{background:#1d3a2a}
+.small-icon{width:24px;height:24px;object-fit:contain;vertical-align:middle;flex:0 0 24px;margin-right:5px}
+.chip,.opt{display:flex;align-items:center;gap:6px}.opt{flex-wrap:wrap}.opt small{width:100%;margin-left:30px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:50}
 .modal.on{display:flex}
 .mbox{background:#0b1a11;border:1px solid #35ff8a;border-radius:14px;padding:24px;max-width:540px;width:90%;max-height:85vh;overflow:auto;box-shadow:0 0 40px rgba(53,255,138,.2)}
@@ -42,7 +44,9 @@ button.chip{cursor:pointer}button.chip:hover{border-color:#a8d8a8}
 .banner{position:fixed;top:34%;left:50%;font-size:46px;font-weight:700;color:#e3c870;text-align:center;text-shadow:0 0 20px #000,0 0 30px #35ff8a;z-index:60;pointer-events:none;animation:pop 2.2s forwards}
 .banner small{font-size:22px;color:#fff}
 @keyframes pop{0%{transform:translate(-50%,-30%) scale(.5);opacity:0}15%{transform:translate(-50%,-50%) scale(1.15);opacity:1}80%{transform:translate(-50%,-50%);opacity:1}100%{transform:translate(-50%,-90%);opacity:0}}
-@media (max-width:900px){main{grid-template-columns:1fr}}
+aside{min-height:0;max-height:100%;overflow-y:auto;padding-right:6px;scrollbar-color:#35ff8a #0b1a11}
+:fullscreen main{height:calc(100vh - 145px);grid-template-columns:minmax(0,1fr) minmax(320px,380px)}
+@media (max-width:900px){main{grid-template-columns:1fr;height:auto;min-height:0;overflow:visible}.stage{height:auto;aspect-ratio:3/2}canvas{width:100%;height:auto;max-height:none}aside{max-height:none;overflow:visible}}
 </style>
 </head>
 <body>
@@ -55,7 +59,7 @@ button.chip{cursor:pointer}button.chip:hover{border-color:#a8d8a8}
     <span>Энергия <b id="env"></b><div class="bar"><i id="enb"></i></div></span>
     <span id="expl"></span>
   </div>
-  <div class="btns"><button id="bJ">Журнал</button><button id="bR">Новая игра</button></div>
+  <div class="btns"><button id="bJ">Журнал</button><button id="bR">Новая игра</button><button id="fullscreenButton" title="Полноэкранный режим" aria-label="Полноэкранный режим">⛶</button></div>
 </header>
 <div id="goal"></div>
 <main>
@@ -73,7 +77,10 @@ button.chip{cursor:pointer}button.chip:hover{border-color:#a8d8a8}
 
 <script>
 "use strict";
-const W=24,H=16,TS=40,KEY="oceania_save_v2";
+const W=24,H=16,TS=40,KEY="oceania_save_v3";
+try {
+  localStorage.removeItem("oceania_save_v2");
+} catch (e) {}
 const $=id=>document.getElementById(id), cv=$("c"), ctx=cv.getContext("2d");
 
 const TEX = {};
@@ -82,7 +89,7 @@ function loadTexture(name) {
   img.src = "texture/Oceania/" + name + ".png";
   TEX[name] = img;
 }
-["water","sand","grass","soil","palm","bush","rock","player","fire","hut","well","altar"].forEach(loadTexture);
+["water","sand","grass","soil","palm","bush","rock","player","fire","hut","well","altar","glyph","batat","melon","lotus","seed","sprout","growing","wood","stone","fiber","coconut","berry"].forEach(loadTexture);
 function sprite(name, x, y, width = TS, height = TS) {
   const img = TEX[name];
   if (img && img.complete && img.naturalWidth > 0) {
@@ -90,6 +97,10 @@ function sprite(name, x, y, width = TS, height = TS) {
     return true;
   }
   return false;
+}
+function iconHTML(name, fallback="") {
+  const file = name.startsWith("s_") ? "seed" : name;
+  return `<img class="small-icon" src="texture/Oceania/${file}.png" alt="${fallback}" title="${fallback}" onerror="this.style.display='none'">`;
 }
 
 /* ============ ДАННЫЕ: здесь можно всё менять и добавлять ============ */
@@ -152,6 +163,18 @@ function tickEn(){const now=Date.now(),m=maxEn(),r=regen();if(S.en>=m){S.enAt=no
 function spend(n){if(S.en<n){say("Не хватает энергии (нужно "+n+"). Съешь что-нибудь или подожди");return false}S.en-=n;return true}
 function gain(x){S.exp+=x;while(S.exp>=need()){S.exp-=need();S.lvl++;S.en=maxEn();if(S.lvl===3)add("s_melon",3);banner("УРОВЕНЬ "+S.lvl+(UNL[S.lvl]?"<br><small>Открыто: "+UNL[S.lvl]+"</small>":""))}}
 function say(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2600)}
+let sfxContext;
+function playSfx(kind){
+  try{
+    sfxContext ||= new (window.AudioContext||window.webkitAudioContext)();
+    if(sfxContext.state==="suspended")sfxContext.resume();
+    const now=sfxContext.currentTime,osc=sfxContext.createOscillator(),gain=sfxContext.createGain();
+    const settings={hit:[150,75,.09,"triangle"],collect:[620,920,.16,"sine"],dig:[110,65,.14,"triangle"],build:[260,520,.22,"sine"]}[kind];
+    osc.type=settings[3];osc.frequency.setValueAtTime(settings[0],now);osc.frequency.exponentialRampToValueAtTime(settings[1],now+settings[2]);
+    gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.12,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+settings[2]);
+    osc.connect(gain);gain.connect(sfxContext.destination);osc.start(now);osc.stop(now+settings[2]+.01);
+  }catch(e){}
+}
 function banner(h){const d=document.createElement("div");d.className="banner";d.innerHTML=h;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 function showModal(t,h){$("mt").textContent=t;$("mx").innerHTML=h;$("modal").classList.add("on")}
 const closeModal=()=>$("modal").classList.remove("on"), modalOpen=()=>$("modal").classList.contains("on");
@@ -166,22 +189,26 @@ function act(x,y){
   const i=idx(x,y),k=x+","+y,o=S.o[i],T=S.t[i];
   if(!T)return say("Это море. Выхода отсюда нет...");
   if(S.bl[k])return useB(S.bl[k]);
+  const s=S.sel;
+  if(s==="hoe"){
+    if(o)return hit(x,y,k,o);
+    if(T===2){if(spend(1)){S.t[i]=3;gain(1);playSfx("dig");say("Земля вскопана")}}
+    else if(T===3){const hadCrop=!!S.plots[k];if(hadCrop)delete S.plots[k];S.t[i]=2;playSfx("dig");say(hadCrop?"Участок возвращён в траву; растение удалено":"Земля снова стала травой")}
+    else say("Здесь нельзя обрабатывать землю");
+    save();ui();return;
+  }
   if(S.plots[k])return harvest(x,y,k);
   if(o)return hit(x,y,k,o);
-  const s=S.sel;
   if(s&&s.startsWith("build:"))return build(x,y,k,s.slice(6));
   if(s&&s.startsWith("seed:"))return plant(x,y,k,s.slice(5));
-  if(s==="hoe"){
-    if(T===2){if(spend(1)){S.t[i]=3;gain(1);say("Земля вскопана")}}
-    else say(T===1?"На песке ничего не вырастет":"Земля уже вскопана");
-    save();ui();
-  }
 }
 function hit(x,y,k,o){
   if(o[0]==="g")return glyph(o);
   const d=OBJ[o];if(!spend(d.en))return;
+  playSfx("hit");
   const h=S.hits[k]=(S.hits[k]||0)+1;
   if(h>=d.hp){
+    playSfx("collect");
     delete S.hits[k];S.o[idx(x,y)]=null;let txt="";
     for(const it in d.drop){add(it,d.drop[it]);txt+="+"+d.drop[it]+ITEMS[it][1]+" "}
     if(d.rare&&Math.random()<d.rare[1]){add(d.rare[0],1);txt+="+1"+ITEMS[d.rare[0]][1]}
@@ -210,6 +237,7 @@ function harvest(x,y,k){
   const p=S.plots[k],c=CROPS[p.c],left=cropTime(x,y,p.c)-(Date.now()-p.t)/1000;
   if(left>0)return say(c.n+": созреет через "+Math.ceil(left)+" с");
   if(!spend(1))return;
+  playSfx("collect");
   delete S.plots[k];add(p.c,c.y);add("s_"+p.c,1);S.st.harv++;gain(c.exp);floatTxt(x,y,"+"+c.y+c.e);
   ui();save();
 }
@@ -220,6 +248,7 @@ function build(x,y,k,id){
   if(id==="altar"&&S.found.length<5)return say("Сначала найди все знаки ("+S.found.length+"/5)");
   if(!have(b.c))return say("Не хватает ресурсов");
   if(!spend(3))return;
+  playSfx("build");
   pay(b.c);S.bl[k]=id;S.sel=null;gain(15);say(b.n+" построен!");
   if(id==="altar")useB("altar");
   ui();save();
@@ -317,12 +346,12 @@ function ui(){
   let land=0,ex=0;S.t.forEach((v,i)=>{if(v){land++;if(S.ex[i])ex++}});$("expl").textContent="Исследовано: "+Math.round(ex/land*100)+"%";
   const sig=JSON.stringify([S.inv,S.sel,S.lvl,S.bl,S.found.length]);if(sig===lastSig)return;lastSig=sig;
   $("inv").innerHTML=Object.entries(S.inv).filter(([k,v])=>v>0&&k[0]!=="s"||v>0&&k[1]!=="_").map(([k,v])=>{const it=ITEMS[k];
-    return it[2]?'<button class="chip" data-eat="'+k+'">'+it[1]+" "+it[0]+" ×"+v+" <small>+"+it[2]+"⚡</small></button>":'<span class="chip">'+it[1]+" "+it[0]+" ×"+v+"</span>"}).join("")||'<span class="hint">Пока пусто. Руби пальмы и кусты!</span>';
-  let h='<button class="opt '+(S.sel==="hoe"?"on":"")+'" data-sel="hoe">⛏ Вскопать землю<small>1 энергия, только на траве</small></button>';
-  for(const c in CROPS){const n=S.inv["s_"+c]||0;if(n>0)h+='<button class="opt '+(S.sel==="seed:"+c?"on":"")+'" data-sel="seed:'+c+'">'+CROPS[c].e+" "+CROPS[c].n+": семена ×"+n+"<small>растёт "+CROPS[c].t+" с. Сажай на траву или грядку</small></button>"}
+    return it[2]?'<button class="chip" data-eat="'+k+'">'+iconHTML(k,it[1])+it[0]+" ×"+v+" <small>+"+it[2]+"⚡</small></button>":'<span class="chip">'+iconHTML(k,it[1])+it[0]+" ×"+v+"</span>"}).join("")||'<span class="hint">Пока пусто. Руби пальмы и кусты!</span>';
+  let h='<button class="opt '+(S.sel==="hoe"?"on":"")+'" data-sel="hoe">⛏ Земля: вскопать / вернуть<small>1 энергия при вспашке. Нажми на вскопанную землю, чтобы вернуть траву</small></button>';
+  for(const c in CROPS){const n=S.inv["s_"+c]||0;if(n>0)h+='<button class="opt '+(S.sel==="seed:"+c?"on":"")+'" data-sel="seed:'+c+'">'+iconHTML("seed","Семена")+CROPS[c].n+": семена ×"+n+"<small>растёт "+CROPS[c].t+" с. Сажай на траву или грядку</small></button>"}
   $("seeds").innerHTML=h;
-  $("blds").innerHTML=Object.entries(BLD).map(([id,b])=>{const lock=S.lvl<b.lvl,cost=Object.entries(b.c).map(([k,v])=>ITEMS[k][1]+v).join(" ");
-    return '<button class="opt '+(S.sel==="build:"+id?"on":"")+(lock?" lock":"")+'" data-sel="build:'+id+'"><b>'+b.e+" "+b.n+"</b><small>"+(lock?"Откроется на уровне "+b.lvl:cost+": "+b.d)+"</small></button>"}).join("");
+  $("blds").innerHTML=Object.entries(BLD).map(([id,b])=>{const lock=S.lvl<b.lvl,cost=Object.entries(b.c).map(([k,v])=>iconHTML(k,ITEMS[k][1])+v).join(" ");
+    return '<button class="opt '+(S.sel==="build:"+id?"on":"")+(lock?" lock":"")+'" data-sel="build:'+id+'">'+iconHTML(id,b.e)+'<b>'+b.n+"</b><small>"+(lock?"Откроется на уровне "+b.lvl:cost+": "+b.d)+"</small></button>"}).join("");
 }
 
 /* ============ ОТРИСОВКА ============ */
@@ -335,15 +364,15 @@ function eye(cx,cy,now){
   ctx.fillStyle="#001a0a";ctx.beginPath();ctx.arc(cx,cy,4,0,7);ctx.fill();ctx.restore();
 }
 function drawObj(o,cx,cy,now,x){
-  if(o[0]==="g"){const f=S.found.includes(o);ctx.save();ctx.shadowColor=f?"transparent":"#35ff8a";ctx.shadowBlur=f?0:12+6*Math.sin(now/400);shadow(cx,cy,13);emo("🗿",cx,cy,TS*.9);ctx.restore();return}
+  if(o[0]==="g"){const f=S.found.includes(o);ctx.save();ctx.shadowColor=f?"transparent":"#35ff8a";ctx.shadowBlur=f?0:12+6*Math.sin(now/400);shadow(cx,cy,13);if(!sprite("glyph",cx,cy,TS*1.1,TS*1.1))emo("🗿",cx,cy,TS*.9);ctx.restore();return}
   shadow(cx, cy, 14);
   const size = o === "palm" ? TS * 1.8 : TS * 1.15;
   if (!sprite(o, cx, cy - TS * 0.15, size, size)) emo(OBJ[o].e, cx, cy - 2, TS * 0.85);
 }
 function drawPlant(pl,cx,cy,now,x,y){
   const c=CROPS[pl.c],pr=(Date.now()-pl.t)/(cropTime(x,y,pl.c)*1000);
-  if(pr>=1){ctx.save();ctx.shadowColor="#fff58a";ctx.shadowBlur=10+6*Math.sin(now/300);emo(c.e,cx,cy-3+Math.sin(now/250)*2,TS*.85);ctx.restore()}
-  else emo(pr<.4?"🌱":"🌿",cx,cy,TS*(.5+pr*.35));
+  if(pr>=1){ctx.save();ctx.shadowColor="#fff58a";ctx.shadowBlur=10+6*Math.sin(now/300);if(!sprite(pl.c,cx,cy-3+Math.sin(now/250)*2,TS*.9,TS*.9))emo(c.e,cx,cy-3,TS*.85);ctx.restore()}
+  else if(!sprite(pr<.4?"sprout":"growing",cx,cy,TS*(.5+pr*.35),TS*(.5+pr*.35)))emo(pr<.4?"🌱":"🌿",cx,cy,TS*(.5+pr*.35));
 }
 function frame(now){
   ctx.fillStyle="#021510";ctx.fillRect(0,0,W*TS,H*TS);
@@ -391,7 +420,21 @@ function respawn(){
     if((T===1||T===2)&&!S.o[idx(x,y)]&&!S.plots[x+","+y]&&!S.bl[x+","+y]&&Math.abs(x-S.p.x)+Math.abs(y-S.p.y)>3){S.o[idx(x,y)]=t;return}}
 }
 const music=$("backgroundMusic"),musicButton=$("musicButton");
-musicButton.addEventListener("click",async()=>{if(music.paused){try{await music.play();musicButton.textContent="♫ Выключить музыку"}catch(e){say("Не удалось включить музыку: проверь файл и путь")}}else{music.pause();musicButton.textContent="♫ Включить музыку"}});
+musicButton.addEventListener("click",async()=>{if(music.paused){try{await music.play();musicButton.textContent="♫ Выключить музыку"}catch(e){say("Не удалось включить музыку: проверь файл и путь")}}else{music.pause();music.currentTime=0;musicButton.textContent="♫ Включить музыку"}});
+
+const fullscreenButton=$("fullscreenButton");
+fullscreenButton.addEventListener("click",async()=>{
+  try{
+    if(!document.fullscreenElement)await document.documentElement.requestFullscreen();
+    else await document.exitFullscreen();
+  }catch(e){say("Полноэкранный режим недоступен в этом окне")}
+});
+document.addEventListener("fullscreenchange",()=>{
+  const active=!!document.fullscreenElement;
+  fullscreenButton.textContent=active?"⛶":"⛶";
+  fullscreenButton.title=active?"Выйти из полноэкранного режима":"Полноэкранный режим";
+  fullscreenButton.setAttribute("aria-label",fullscreenButton.title);
+});
 
 tickEn();reveal();ui();showIntro();
 setInterval(()=>{tickEn();ui()},500);
@@ -402,7 +445,3 @@ requestAnimationFrame(frame);
 </script>
 </body>
 </html>
-
-
-
-
