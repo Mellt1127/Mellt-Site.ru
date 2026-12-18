@@ -15,16 +15,6 @@
 <style>
 
 
-
-
-
-  @font-face {
-  font-family: 'WinterCustom';
-  src: url('winter.ttf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
-}
-
 :root{
   --bg:#060e09; --panel:#0b1a11; --panel2:#11251a; --line:#1d3a2a;
   --text:#eaf3ec; --muted:#8aa595; --accent:#a8d8a8; --ink:#0a1f12; --glow:#1b4a2e;
@@ -35,14 +25,13 @@
 
 
 
-
-/*:root{
+:root{
   --bg:#060e09; --panel:#0b1a11; --panel2:#11251a; --line:#1d3a2a;
   --text:#eaf3ec; --muted:#8aa595; --accent:#a8d8a8; --ink:#0a1f12; --glow:#1b4a2e;
   --yellow:#e3c870; --violet:#b97fe0;
   --font:"Times New Roman",Times,serif;
   color-scheme:dark;
-}*/
+}
 
 
 
@@ -240,7 +229,10 @@ const SECTIONS = [
 
 // ok (зелёный), big (жёлтый), start (фиолетовый)
 const NEWS = [
-
+{date: "18.12.2026",type: "start",text: [
+  "Океания и интерфейс!",
+  "Скоро"
+]},
 {date: "17.12.2026",type: "ok",text: [
   "Пополнение Вики и Зеленый Ангел!",
   "На сайте появился новый персонаж - Зеленый Ангел! В Вики уже можно узнать о его истории и разных версиях происхождения. Также продолжаются улучшения сайта и ведутся работы."
