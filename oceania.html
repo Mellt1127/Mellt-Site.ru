@@ -71,8 +71,8 @@ aside{min-height:0;max-height:100%;overflow-y:auto;padding-right:6px;scrollbar-c
     <p class="hint">WASD или стрелки: ходьба. Пробел: действие. Клик по карте: идти и действовать. Esc: отменить выбор.</p>
   </aside>
 </main>
-<button id="musicButton" class="music-button" type="button">♫ Включить музыку</button>
-<audio id="backgroundMusic" src="sound/Oceania/oceania_bg.mp3" loop preload="none"></audio>
+<button id="musicButton" class="music-button" type="button">♫ Выключить музыку</button>
+<audio id="backgroundMusic" src="sound/Oceania/oceania_bg.mp3" loop preload="auto" autoplay></audio>
 <div class="modal" id="modal"><div class="mbox"><h2 id="mt"></h2><div id="mx"></div><button id="mc">Закрыть</button></div></div>
 
 <script>
@@ -420,7 +420,29 @@ function respawn(){
     if((T===1||T===2)&&!S.o[idx(x,y)]&&!S.plots[x+","+y]&&!S.bl[x+","+y]&&Math.abs(x-S.p.x)+Math.abs(y-S.p.y)>3){S.o[idx(x,y)]=t;return}}
 }
 const music=$("backgroundMusic"),musicButton=$("musicButton");
-musicButton.addEventListener("click",async()=>{if(music.paused){try{await music.play();musicButton.textContent="♫ Выключить музыку"}catch(e){say("Не удалось включить музыку: проверь файл и путь")}}else{music.pause();music.currentTime=0;musicButton.textContent="♫ Включить музыку"}});
+const MUSIC_VOLUME=0.18;
+let musicDisabled=false;
+music.volume=MUSIC_VOLUME;
+async function startMusic(){
+  try{
+    await music.play();
+    musicButton.textContent="♫ Выключить музыку";
+    return true;
+  }catch(e){
+    musicButton.textContent="♫ Включить музыку";
+    return false;
+  }
+}
+musicButton.addEventListener("click",async()=>{
+  if(music.paused){musicDisabled=false;await startMusic()}
+  else{musicDisabled=true;music.pause();music.currentTime=0;musicButton.textContent="♫ Включить музыку"}
+});
+// Пробуем запустить при загрузке. Если браузер запретит автозапуск со звуком,
+// запускаем после первого действия игрока.
+startMusic();
+const retryMusic=e=>{if(e.target.closest&&e.target.closest("#musicButton"))return;if(music.paused&&!musicDisabled)startMusic()};
+window.addEventListener("pointerdown",retryMusic,{once:true});
+window.addEventListener("keydown",retryMusic,{once:true});
 
 const fullscreenButton=$("fullscreenButton");
 fullscreenButton.addEventListener("click",async()=>{
