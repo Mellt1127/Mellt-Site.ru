@@ -33,7 +33,8 @@
       "x": 83,
       "y": 104,
       "links": [
-        "mellt"
+        "mellt",
+        "note-mxtinh9s"
       ]
     },
     {
@@ -49,7 +50,8 @@
       "x": 114,
       "y": 104,
       "links": [
-        "mellt"
+        "mellt",
+        "note-mxtinh9s"
       ]
     },
     {
@@ -62,6 +64,8 @@
       "x": 99,
       "y": 94,
       "links": [
+        "green-angel",
+        "eye",
         "mellt"
       ]
     }
