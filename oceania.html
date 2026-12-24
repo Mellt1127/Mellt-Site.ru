@@ -260,7 +260,7 @@ function useB(id){
     const w=90-Math.floor((Date.now()-S.rest)/1000);
     if(w>0)return say("Ты ещё не хочешь спать (осталось "+w+" с)");
     S.en=Math.min(maxEn(),S.en+5);S.rest=Date.now();say("Ты отдохнул: +5 энергии");
-  }else if(id==="altar"){S.done=true;showModal("Око открылось",ENDING)}
+  }else if(id==="altar"){S.done=true;;window.dispatchEvent(new CustomEvent("mellt-event",{detail:"ocean"}));showModal("Око открылось",ENDING)}
   ui();save();
 }
 function eat(id){
@@ -465,5 +465,6 @@ setInterval(save,4000);
 addEventListener("beforeunload",save);
 requestAnimationFrame(frame);
 </script>
+<script src="mellt-profile.js"></script>
 </body>
 </html>

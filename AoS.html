@@ -1811,7 +1811,7 @@ function interact(obj = closest()) {
             names[requirements[i]] +
             "» · рецепт в журнале J",
         );
-      S.read.push(i);
+      S.read.push(i);;window.dispatchEvent(new CustomEvent("mellt-event",{detail:{books:chapters()}}));
       if (i === 5) {
         eye = 13;
         award("city");
@@ -3440,5 +3440,6 @@ Promise.all(Object.values(art).map(decodeSprite))
   .catch(() => notify("Проверь, что папка art лежит рядом с index.html"));
 
 </script>
-  </body>
+  <script src="mellt-profile.js"></script>
+</body>
 </html>
