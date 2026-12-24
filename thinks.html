@@ -27,6 +27,30 @@ iframe.form-frame{display:block;width:100%;height:min(72vh,760px);border:0;borde
 :root[data-theme="light"]{--bg:#eef6ef;--panel:#e2eee4;--panel2:#d5e6d9;--line:#b7d0bd;--text:#0f2418;--muted:#4c6a58;--accent:#2c7a4b;--glow:#c6e4cf;--gold:#946f0a;color-scheme:light}
 .eye-modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:20}.eye-modal.open{display:flex}.eye-box{background:var(--panel);border:1px solid var(--accent);padding:24px;border-radius:14px;text-align:center;width:min(340px,90vw)}.eye-box img{display:block;width:120px;margin:12px auto;cursor:pointer}.eye-box button{border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:8px 14px;cursor:pointer}
 [data-edit-only][hidden]{display:none!important}.suggest-note{font-size:14px;color:var(--muted)}
+/* Верхнее меню на телефонах и планшетах */
+@media (max-width:900px){
+  .layout .side{position:static;transform:none;width:100%;height:auto;overflow:visible;
+    padding:8px 10px 10px;border:0;border-bottom:1px solid var(--line);gap:8px}
+  .side .brand{width:max-content;height:42px;padding:0 6px;gap:8px;font-size:17px}
+  .side .brand img{width:36px;height:36px;object-fit:contain}
+  .main .top .crumb,.side .nav-label,.side .side-note{display:none}
+  .main .top{height:auto;position:absolute;inset:8px 12px auto auto;gap:6px;padding:0;border:0;background:none}
+  .main .top-actions{gap:6px}
+  .main .top .top-icon{width:42px;height:42px}
+  .side .nav{display:grid;grid-template-columns:1.1fr .9fr .9fr 1fr 1.5fr;gap:4px}
+  .side .nav a{margin:0;min-width:0;min-height:48px;justify-content:center;align-items:center;
+    padding:6px 2px;gap:6px;white-space:normal;text-align:center;line-height:1.15;
+    font-size:16px;color:var(--text);background:var(--panel2);border:1px solid var(--line)}
+  .side .nav a img{display:block;width:26px;height:26px;flex:0 0 26px;object-fit:contain}
+  .side .nav a.active,.side .nav a:active{color:var(--accent);border-color:var(--accent);
+    box-shadow:inset 0 -2px var(--accent)}
+}
+@media (max-width:660px){
+  .layout .side{padding:7px 6px 8px;gap:6px}
+  .side .nav{gap:3px;grid-template-columns:1.1fr .84fr .84fr 1fr 1.62fr}
+  .side .nav a{flex-direction:column;justify-content:flex-start;gap:3px;
+    font-size:clamp(12px,3.55vw,15px);padding:6px 1px 8px}
+}
 </style>
 </head>
 <body>
@@ -39,14 +63,14 @@ iframe.form-frame{display:block;width:100%;height:min(72vh,760px);border:0;borde
     <div class="nav-label">Контент</div>
     <a href="wiki.html"><img src="texture/Site/wiki.png" alt="">Вики</a>
     <a href="games_index.html"><img src="texture/Site/games.png" alt="">Игры</a>
-    <a class="active" href="thinks.html"><img src="texture/Site/thinks.png" alt="">Мысли</a>
+    <a class="active" aria-current="page" href="thinks.html"><img src="texture/Site/thinks.png" alt="">Мысли</a>
     <div class="nav-label">Архив</div>
     <a href="old_index.html"><img src="texture/Site/old.png" alt="">Старый дизайн</a>
   </nav>
   <div class="side-note">Личная карта идей, персонажей и историй.<br>Связи между карточками можно двигать и перестраивать.</div>
 </aside>
 <main class="main">
-  <header class="top">Mellt / <b>&nbsp;Мысли</b><div class="top-actions"><button class="top-icon" id="themeToggle" aria-label="Сменить тему">☾</button><button class="top-icon" id="infoToggle" aria-label="Информация">i</button></div></header>
+  <header class="top"><span class="crumb">Mellt / <b>&nbsp;Мысли</b></span><div class="top-actions"><button class="top-icon" id="themeToggle" aria-label="Сменить тему">☾</button><button class="top-icon" id="infoToggle" aria-label="Информация">i</button></div></header>
   <div class="content">
   <section class="intro">
   <div>
@@ -136,5 +160,6 @@ function closeModal(){modal.classList.remove("open")}modal.addEventListener("cli
 $("#addBtn").onclick=()=>openForm();$("#exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify({version:2,size:gridSize,records},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="thoughts.json";a.click();URL.revokeObjectURL(a.href)};$("#importBtn").onclick=()=>$("#importFile").click();$("#importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const imported=Array.isArray(data)?data:data.records;if(!Array.isArray(imported)||imported.some(r=>!r.title||!r.type))throw Error();records=imported;gridSize=Math.max(100,Number(data.size)||100);centerMap();save();render();alert("Записи загружены") }catch(err){alert("Не удалось прочитать файл. Нужен JSON, экспортированный из раздела «Мысли».")}e.target.value=""};
 init();
 </script>
+<script src="winter.js"></script>
 </body>
 </html>
