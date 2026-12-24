@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Вики Меллта</title>
+<title>Вики</title>
 <link rel="icon" type="image/png" href="texture/Site/wiki.png">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TLX2BDDYH4"></script>
 <script>
@@ -420,7 +420,7 @@ body:has(.wiki-page dialog[open]){overflow:hidden}
 <div class="quote-box">А если хочешь узнать, что об этом думает сам Меллт, попробуй написать ему «1127».</div>
 </section>
 
-<section id="spark" data-category="Игры" data-summary="Письмо на пороге, пять книг и город, в котором давно не звонил колокол." data-icon="texture/Site/spark-wiki.png" data-terms="приключения искры|приключений искры|приключениями искры|приключениях искры">
+<section id="spark" data-category="Игры" data-summary="Письмо на пороге, пять книг и город, в котором давно не звонил колокол." data-icon="texture/Site/spark.png" data-terms="приключения искры|приключений искры|приключениями искры|приключениях искры">
 <h1>Приключения Искры</h1>
 <div class="wiki-flex">
     <div class="wiki-text">
@@ -430,7 +430,7 @@ body:has(.wiki-page dialog[open]){overflow:hidden}
       <p><strong>20 декабря 2026 года</strong> вышла версия <strong>2.0 «Нити высоты»</strong>. В игре появились сохранения, сундуки, журнал открытий и сюжет, который можно исследовать в своём темпе. Я сохранил и ранние сборки - от бета-версии до первой версии игры.</p>
     </div>
     <div class="wiki-image">
-      <img src="texture/Site/spark-wiki.png" alt="Изумрудная искра в обрамлении белых крыльев и золотого кольца" class="wiki-img-frame">
+      <img src="texture/Site/spark.png" alt="Изумрудная искра в обрамлении белых крыльев и золотого кольца" class="wiki-img-frame">
     </div>
   </div>
   <h2>Планета «Забытая Искра»</h2>
@@ -676,7 +676,7 @@ $("#popular-commands").addEventListener("click", e => {
  }
  function read(p,top){
  current=p;pages.forEach(a=>a.el.classList.toggle('show',a===p));
- document.title=p.title+' · Вики Меллта';
+ document.title=p.title+' · Вики';
  try{localStorage.setItem('wiki_last_section',p.id)}catch{}
  headings=Array.from(p.el.querySelectorAll('h2,h3'));
  toc.replaceChildren(new Option('В этой статье',''));toc.hidden=!headings.length;

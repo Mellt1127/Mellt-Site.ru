@@ -287,7 +287,7 @@ const SECTIONS = [
   { group:"Архив", icon:"texture/Site/old.png", title:"Старый дизайн", href:"old_index.html" },
 ];
 
-// ok (зелёный), big (жёлтый), start (фиолетовый)
+// ok (зелёный), big (жёлтый), start (фиолетовый), secret (красный глюк)
 const NEWS = [
   {date: "Дата неизвестна", type: "secret", text: [
     "Секретная страница",
@@ -372,7 +372,7 @@ const melltKnowledge = {
 };
 
 const $ = s => document.querySelector(s);
-const COLORS = { secret:"#ff394d", ok:"var(--accent)", big:"var(--yellow)", start:"var(--violet)" };
+const COLORS = { secret:"#690511", ok:"#118524", big:"#fffc38", start:"#73006f" };
 const here = location.pathname.split("/").pop() || "index.html";
 
 let nav = "", last = "";
