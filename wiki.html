@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wiki</title>
+<title>Вики Меллта</title>
 <link rel="icon" type="image/png" href="texture/Site/wiki.png">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TLX2BDDYH4"></script>
 <script>
@@ -135,8 +135,6 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 }
 
 /* ===== Вики ===== */
-.subnav{margin:2px 0 8px 22px;padding-left:6px;border-left:1px solid var(--line)}
-.subnav a{padding:7px 12px;font-size:16px}
 .wiki-page{max-width:1000px}
 .wiki-page section{display:none;padding-top:48px}
 .wiki-page section.show{display:block}
@@ -157,6 +155,95 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 .next{display:inline-block;margin-top:44px;padding-top:14px;border-top:1px solid var(--line);color:var(--accent);transition:letter-spacing .25s}
 .next:hover{letter-spacing:.03em}
 @media (max-width:900px){.wiki-flex{grid-template-columns:1fr}.wiki-flex img{max-width:220px}.wiki-page section{padding-top:28px}}
+/* Каталог и справки */
+.wiki-page{max-width:1180px;margin:auto;overflow-wrap:anywhere}
+.wbar,.dhead,.find,#filters,.endlinks{display:flex;align-items:center;gap:10px}
+.wbar{position:sticky;top:0;padding:16px 0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line);box-shadow:0 6px 15px -15px #0006}
+.wbar button,.wbar select,.xclose,#filters button{font:500 14px/1.3 "Segoe UI",sans-serif;border:1px solid var(--line);border-radius:11px;color:var(--text);background:var(--panel);padding:11px 15px;cursor:pointer}
+.wbar button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px}
+.wbar #library{background:var(--accent);color:var(--ink);font-weight:650}
+#amount{opacity:.7;font-size:12px}
+#searchOpen{color:var(--muted);flex:1;justify-content:flex-start}
+kbd{margin-left:auto;border:1px solid var(--line);padding:0 6px;border-radius:4px}
+.lens{display:inline-block;width:.82em;height:.82em;border:1.6px solid currentColor;border-radius:50%;position:relative;margin-right:.25em;flex-shrink:0}
+.lens:after{content:"";position:absolute;left:85%;top:85%;width:.42em;border-top:2px solid currentColor;transform:rotate(45deg);transform-origin:left center}
+#toc{width:172px;height:44px}
+.wbar button:hover,#filters button:hover,#toc:hover,.xclose:hover{border-color:var(--accent);filter:brightness(1.09)}
+#wiki-article :is(h2,h3){scroll-margin-top:96px}
+#wiki-article section{padding-top:32px}
+#wiki-article .wiki-text{min-width:0}
+#wiki-article p,#wiki-article li{line-height:1.68}
+#wiki-article .wiki-image img{object-fit:contain;max-height:420px}
+.wiki-page .eyebrow,#matches h3{font:600 12px/1.4 "Segoe UI",sans-serif;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin:0 0 10px}
+.wiki-page dialog{margin:auto;padding:24px;width:min(670px,94vw);max-height:88dvh;border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--text);box-shadow:0 24px 100px #0005}
+.wiki-page dialog::backdrop{background:#010a06a8;backdrop-filter:blur(4px)}
+body:has(.wiki-page dialog[open]){overflow:hidden}
+#catalog[open]{display:flex;flex-direction:column;gap:15px}
+.dhead,.endlinks{justify-content:space-between}
+.dhead .eyebrow,.dhead h2,#reference h2{margin:0}
+.xclose{border-radius:50%;padding:0;width:38px;height:38px;font-size:23px}
+.find{border-radius:11px;background:var(--bg);border:1px solid var(--line);padding:10px 15px;color:var(--muted)}
+.find:focus-within{border-color:var(--accent)}
+#query{outline:none;background:none;border:0;color:var(--text);font:16px "Segoe UI",sans-serif;width:100%;min-width:0}
+#filters{overflow:auto;flex-shrink:0;gap:6px;padding:2px}
+#filters button{border-radius:24px;padding:7px 12px;white-space:nowrap}
+#filters [aria-pressed=true]{background:var(--accent);color:var(--ink)}
+#matches{overflow:auto;overscroll-behavior:contain}
+#matches h3{margin:18px 0 4px 8px}
+#matches h3:first-child{margin-top:0}
+.entry{display:flex;align-items:center;gap:14px;padding:10px;border-radius:12px;border:1px solid transparent}
+.entry:hover,.entry[aria-current]{background:var(--panel2);border-color:var(--line)}
+.entry small{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;font:14px/1.45 "Segoe UI",sans-serif;color:var(--muted);margin-top:2px}
+.entry img,.monogram{width:42px;height:42px;object-fit:contain;flex-shrink:0}
+.monogram{display:grid;place-items:center;border-radius:12px;background:var(--glow)}
+.entry:after{content:"→";color:var(--accent);margin-left:auto}
+.entry[aria-current]:after{content:"✓"}
+#reference{width:min(440px,92vw)}
+#reference p{margin:12px 0 22px}
+#follow,.endlinks a{color:var(--accent);font-weight:bold}
+.wref{color:var(--accent);font:inherit;border:0;border-bottom:1px dotted currentColor;background:none;padding:0;cursor:pointer;line-height:1.2}
+.wref .lens{font-size:.77em;margin-left:.32em;vertical-align:.12em}
+.wref:hover{color:var(--yellow)}
+.endlinks{margin:36px 0 0;border-top:1px solid var(--line);padding:18px 0;flex-wrap:wrap}
+.endlinks button{font:inherit;color:var(--muted);background:none;border:none;cursor:pointer}
+@media(max-width:900px){
+ .side{position:static;transform:none;width:100%;padding:10px 14px;border:0;border-bottom:1px solid var(--line)}
+ .side .group,.side .nav img,#burger,.top .crumb,.side .classic{display:none}
+ .brand{width:max-content;padding:0 0 8px;font-size:16px}
+ .brand img{width:32px;height:32px}
+ .top{position:absolute;top:9px;right:12px;padding:0;border:0;gap:6px}
+ .top button{width:34px;height:34px}
+ #nav{display:flex;gap:4px;flex-wrap:wrap}
+ #nav a{font-size:15px;padding:5px 9px}
+ #nav a.on{box-shadow:inset 0 -2px var(--accent)}
+ .wiki-flex{gap:12px}
+ .wbar{padding:10px 0}
+ .wiki-page dialog{padding:16px}
+}
+@media(max-width:620px){
+ .wbar{flex-wrap:wrap;gap:7px}
+ .wbar button{font-size:13px;padding:9px;gap:6px}
+ .wbar kbd,#amount{display:none}
+ #toc{width:100%;height:34px;padding:4px 8px;font-size:13px}
+ #wiki-article :is(h2,h3){scroll-margin-top:114px}
+ #wiki-article section{padding-top:20px}
+ .wiki-page p,.wiki-page li{font-size:17px}
+ .wiki-page h2{font-size:24px}
+ #nav a{padding:5px 6px;font-size:14px}
+ .wrap.wiki-page{padding-inline:13px}
+ .entry{padding:8px 3px;gap:8px}
+}
+
+#wiki-article img{max-width:100%;height:auto}
+#wiki-article h1:focus{outline:none}
+#wiki-article a:not(.btn){color:var(--accent);text-decoration:underline;text-underline-offset:.2em}
+#wiki-article .endlinks a{margin-right:55px}
+#wiki-article p:empty{display:none}
+#catalog .dhead{flex-shrink:0}
+#catalog .find{flex-shrink:0}
+#catalog #matches{min-height:75px}
+@media(max-width:900px){#mellt-assistant{width:53px;right:9px;bottom:9px}.main .top{background:transparent}}
+
 </style>
 </head>
 <body>
@@ -176,9 +263,24 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
   </header>
 
   <div class="wrap wiki-page">
+<div class="wbar">
+  <button id="library" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="4" height="14" rx="1"/><path d="M9 3v14m3-13 4-1 3 13-4 1z"/></svg>Все статьи <span id="amount"></span></button>
+  <button id="searchOpen" aria-haspopup="dialog"><span class="lens"></span>Поиск по Вики <kbd>/</kbd></button>
+  <select id="toc" aria-label="Перейти к разделу статьи"></select>
+</div>
+<dialog id="catalog" aria-labelledby="cat-title">
+  <div class="dhead"><h2 id="cat-title">Все статьи</h2><button class="xclose" aria-label="Закрыть">×</button></div>
+  <label class="find"><span class="lens"></span><input id="query" type="search" autocomplete="off" placeholder="Название, слово или число…" aria-label="Поиск по Вики"></label>
+  <div id="filters"></div><div id="matches" aria-live="polite"></div>
+</dialog>
+<dialog id="reference" aria-labelledby="ref-title">
+  <div class="dhead"><span class="eyebrow" id="ref-group"></span><button class="xclose" aria-label="Закрыть">×</button></div>
+  <h2 id="ref-title"></h2><p id="ref-text"></p><a id="follow">Читать статью →</a>
+</dialog>
+
 <article id="wiki-article">
 
-  <section id="lore">
+  <section id="lore" data-category="Персонажи" data-summary="Как появился Меллт, что он помнит о своей семье и почему его повсюду преследует число 1127." data-terms="Меллт|Меллта|Меллту|Меллтом|Меллте" data-icon="texture/Site/mellt.png">
             <h1>Кто такой Меллт?</h1>
             <div class="wiki-flex">
                 <div class="wiki-text">
@@ -230,7 +332,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
             </div>
             </section>
 
-<section id="angel">
+<section id="angel" data-category="Персонажи" data-summary="Легенда об изгнании, зелёный кокон и несколько версий происхождения Ангела." data-terms="Зелёный Ангел|Зелёного Ангела|Зелёному Ангелу|Зелёным Ангелом|Зелёном Ангеле" data-icon="texture/Site/angel.png">
              <h1>Зелёный Ангел</h1>
             <div class="wiki-flex">
                 <div class="wiki-text">
@@ -282,7 +384,19 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
             </div>
             </section>
 
-<section id="spark">
+<section id="eye" data-category="Тайны" data-summary="Зелёный Глаз - загадочная сущность, которая наблюдает за мирами Меллта. В нём есть часть меня, автора сайта. А вот всегда ли мы с ним смотрим на происходящее одинаково, я пока и сам не знаю." data-terms="Зелёный Глаз|Зелёного Глаза|Зелёному Глазу|Зелёным Глазом|Зелёном Глазе|Великое Око|Великому Оку|Великого Ока" data-icon="texture/Site/eye_open.png">
+<h1>Зелёный Глаз</h1>
+<div class="wiki-flex"><div class="wiki-text">
+<p>Когда я придумывал Зелёный Глаз, я представлял на его месте себя. Я создаю миры, придумываю для них истории, а потом открываю игру и смотрю, что там происходит. Вот мне и стало интересно, что будет, если однажды Меллт поднимет голову и заметит, что за ним кто-то наблюдает.</p>
+<p>Так что в Глазе действительно есть часть меня. Но я пока не уверен, что на его месте поступал бы так же.</p>
+</div><div class="wiki-image"><img src="texture/Site/eye_open.png" alt="Зелёный Глаз"></div></div>
+<h2>Кто его видел?</h2>
+<p>Меллту Глаз иногда снится. На Забытой Искре его можно заметить ночью над лесом, а на Энитусе его изображение высечено на камне. Жители острова называли его Великим Оком и верили, что от него к каждому тянется своя нить жизни.</p>
+<h2>Создатель или наблюдатель?</h2>
+<p>В одних историях Глаз создаёт целые миры, в других он просто смотрит. Меллта, кажется, больше волнует другое. Если Глаз видел всё, то он наверняка помнит, каким Меллт был в детстве. Почему же он ему об этом не рассказывает?</p>
+<div class="quote-box">А если хочешь узнать, что об этом думает сам Меллт, попробуй написать ему «1127».</div>
+</section>
+<section id="spark" data-category="Игры" data-summary="Письмо на пороге, пять книг и город, в котором давно не звонил колокол." data-terms="Приключения Искры|Приключений Искры|Приключениями Искры|Приключениях Искры" data-icon="texture/Site/spark-wiki.png">
   <h1>Приключения Искры</h1>
   <div class="wiki-flex">
     <div class="wiki-text">
@@ -318,7 +432,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
   </div>
 </section>
 
-<section id="oceania">
+<section id="oceania" data-category="Игры" data-summary="Пять знаков в зарослях Энитуса и история тех, кто поклонялся Великому Оку." data-terms="Океания|Океании|Океанию" data-icon="texture/Site/oceania.png">
             <h1>Океания</h1>
             <div class="wiki-flex">
                 <div class="wiki-text">
@@ -360,7 +474,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 
         </section>
 
-<section id="site">
+<section id="site" data-category="О сайте" data-summary="Как я делал первые игры, учился писать код и зачем собрал всё на одном сайте." data-terms="" data-icon="texture/Site/Logo.png">
         <h1>О проекте и авторе</h1>
 
 <h2>История создания</h2>
@@ -515,41 +629,109 @@ $("#popular-commands").addEventListener("click", e => {
   if (e.target.classList.contains("command-bubble")){ input.value = e.target.dataset.command; sendMessage(); }
 });
 
-/* ===== ВИКИ ===== НОВЫЙ РАЗДЕЛ: 1) добавь строку в WIKI  2) добавь в страницу блок <section id="тот-же-id"> ... </section> */
-const WIKI = [
-  ["lore",    "Меллт и его сюжет"],
-  ["angel",    "Зеленый Ангел"],
-
-
-  ["spark",   "Приключения Искры"],
-  ["oceania", "Океания"],
-
-
-  ["site",    "Про сайт"],
-
-];
-(function(){
-  $('#nav a[href="wiki.html"]').insertAdjacentHTML("afterend",
-    '<div class="subnav">' + WIKI.map(([id, t]) => `<a href="#${id}" data-go="${id}">${t}</a>`).join("") + '</div>');
-  WIKI.forEach(([id], i) => {
-    const nx = WIKI[i + 1], sec = document.getElementById(id);
-    if (nx && sec) sec.insertAdjacentHTML("beforeend", `<a class="next" href="#${nx[0]}" data-go="${nx[0]}">Дальше: ${nx[1]} →</a>`);
-  });
-  function showSection(id){
-    if (!WIKI.some(w => w[0] === id)) id = WIKI[0][0];
-    WIKI.forEach(([sid]) => { const el = document.getElementById(sid); if (el) el.classList.toggle("show", sid === id); });
-    document.querySelectorAll(".subnav a").forEach(a => a.classList.toggle("on", a.dataset.go === id));
-    try { localStorage.setItem("wiki_last_section", id); } catch(e){}
-    window.scrollTo(0, 0);
-  }
-  document.addEventListener("click", e => {
-    const a = e.target.closest("[data-go]"); if (!a) return;
-    e.preventDefault(); showSection(a.dataset.go); $("#side").classList.remove("open");
-  });
-  let start = location.hash.slice(1);
-  try { start = start || localStorage.getItem("wiki_last_section"); } catch(e){}
-  showSection(start);
+/* Статьи хранятся прямо в wiki-article. */
+(()=>{
+ const get=id=>document.getElementById(id);
+ const fold=s=>s.toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/g,' ').trim();
+ const root=get('wiki-article'),catalog=get('catalog'),quick=get('reference'),query=get('query'),toc=get('toc');
+ const pages=Array.from(root.children).map(el=>{
+ const title=el.querySelector('h1').textContent.trim(),category=el.dataset.category||'Разное',desc=el.dataset.summary||el.querySelector('p')?.textContent.slice(0,170)||'';
+ const aliases=(el.dataset.terms||'').split('|').map(s=>s.trim()).filter(Boolean);
+ const icon=el.dataset.icon||el.querySelector('img')?.getAttribute('src');
+ return {el,id:el.id,title,category,desc,aliases,icon,search:fold([title,category,desc,...aliases,el.textContent].join(' '))}
+ });
+ const byId=new Map(pages.map(p=>[p.id,p]));
+ root.addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey)return;
+ const target=byId.get(a.hash.slice(1));if(target){e.preventDefault();go(target)}
+ });
+ const groups=[...new Set(pages.map(p=>p.category))];
+ const make=(tag,label,cls)=>{let o=document.createElement(tag);if(label)o.textContent=label;if(cls)o.className=cls;return o};
+ let current,filter='',headings=[];
+ get('amount').textContent=pages.length;
+ function go(p){
+   if(!p)return;
+   if(catalog.open)catalog.close();if(quick.open)quick.close();
+   if(current!==p||location.hash!=='#'+p.id)history.pushState(null,'','#'+p.id);
+   read(p,true)
+ }
+ function read(p,top){
+ current=p;pages.forEach(a=>a.el.classList.toggle('show',a===p));
+ document.title=p.title+' · Вики Меллта';
+ try{localStorage.setItem('wiki_last_section',p.id)}catch{}
+ headings=Array.from(p.el.querySelectorAll('h2,h3'));
+ toc.replaceChildren(new Option('В этой статье',''));toc.hidden=!headings.length;
+ headings.forEach((h,i)=>toc.add(new Option(h.textContent,String(i))));
+ if(top){window.scrollTo(0,0);p.el.querySelector('h1').focus({preventScroll:true})}
+ }
+ toc.onchange=()=>{if(toc.value==='')return;headings[+toc.value].scrollIntoView({block:'start'});toc.value=''};
+ function results(){
+ const list=get('matches');list.replaceChildren();
+ const words=fold(query.value).split(' ');
+ const found=pages.filter(p=>(!filter||p.category===filter)&&words.every(w=>p.search.includes(w)));
+ const order=groups.slice();
+ if(query.value.trim()){
+ const direct=found.find(p=>fold(p.title)===fold(query.value));
+ if(direct){order.splice(order.indexOf(direct.category),1);order.unshift(direct.category);found.splice(found.indexOf(direct),1);found.unshift(direct)}
+ }
+ for(const group of order){
+ const items=found.filter(p=>p.category===group);if(!items.length)continue;
+ list.append(make('h3',group+' · '+items.length));
+ for(const p of items){
+ const a=make('a','','entry');a.href='#'+p.id;
+ if(p===current)a.setAttribute('aria-current','page');
+ if(p.icon){const im=make('img');im.alt='';im.loading='lazy';im.src=p.icon;im.onerror=()=>im.replaceWith(make('span',p.title[0],'monogram'));a.append(im)}
+ else a.append(make('span',p.title[0],'monogram'));
+ const title=make('span',p.title);title.append(make('small',p.desc));a.append(title);a.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();go(p)};list.append(a)
+ }}
+ if(!found.length)list.append(make('p','Статей не нашлось. Попробуй другое слово или выбери все категории.'));
+ list.scrollTop=0
+ }
+ const filters=get('filters');
+ for(const g of ['',...groups]){const b=make('button',g||'Все');b.onclick=()=>{filter=g;for(let item of filters.children)item.setAttribute('aria-pressed',String(item===b));results()};filters.append(b)}
+ function openLibrary(focus){query.value='';filters.firstChild.click();catalog.showModal();if(focus)query.focus();else get('matches').querySelector('a')?.focus()}
+ get('library').onclick=()=>openLibrary(false);get('searchOpen').onclick=()=>openLibrary(true);
+ query.oninput=results;query.onkeydown=e=>{if(e.key==='Enter')get('matches').querySelector('a')?.click()};
+ document.addEventListener('keydown',e=>{if(!catalog.open&&!quick.open&&e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!e.target.isContentEditable){e.preventDefault();openLibrary(true)}});
+ for(const dialog of [catalog,quick]){
+ dialog.querySelector('.xclose').onclick=()=>dialog.close();
+ dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}}
+ }
+ function showTip(p){
+ get('ref-title').textContent=p.title;get('ref-text').textContent=p.desc;get('ref-group').textContent=p.category;
+ const link=get('follow');link.href='#'+p.id;link.onclick=e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefault();go(p)};quick.showModal()
+ }
+ // Автоматические справки по фразам. Внутри чужих ссылок и заголовков ничего не меняем.
+ const terms=new Map();
+ for(const p of pages)for(const term of p.aliases)terms.set(fold(term),p);
+ const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const source=[...terms.keys()].sort((a,b)=>b.length-a.length).map(s=>escape(s).replace(/е/g,'[её]').replace(/ /g,'\\s+')).join('|');
+ const regex=source?new RegExp('(?<![\\p{L}\\p{N}])(?:'+source+')(?![\\p{L}\\p{N}])','giu'):null;
+ pages.forEach((p,i)=>{
+ const heading=p.el.querySelector('h1');heading.tabIndex=-1;heading.before(make('div',p.category,'eyebrow'));
+ if(regex){
+ const walk=document.createTreeWalker(p.el,NodeFilter.SHOW_TEXT);let nodes=[];
+ while(walk.nextNode())if(!walk.currentNode.parentElement.closest('h1,h2,h3,h4,a,button,code,pre,.eyebrow'))nodes.push(walk.currentNode);
+ for(const node of nodes){
+ const value=node.nodeValue,frag=document.createDocumentFragment();let offset=0;
+ for(const hit of value.matchAll(regex)){
+ const dest=terms.get(fold(hit[0]));if(!dest||dest===p)continue;
+ const b=make('button',hit[0],'wref');b.setAttribute('aria-haspopup','dialog');b.title='Справка · '+dest.title;
+ const glass=make('span','','lens');glass.setAttribute('aria-hidden','true');b.append(glass);b.onclick=()=>showTip(dest);
+ frag.append(value.slice(offset,hit.index),b);offset=hit.index+hit[0].length
+ }
+ if(offset){frag.append(value.slice(offset));node.replaceWith(frag)}
+ }}
+ const footer=make('div','','endlinks'),all=make('button','Все статьи');all.onclick=()=>openLibrary(false);footer.append(all);
+ const next=pages[i+1];if(next){const a=make('a',next.title+' →');a.href='#'+next.id;a.onclick=e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();go(next)}};footer.append(a)}
+ p.el.append(footer)
+ });
+ let start=location.hash.slice(1);try{start=start||localStorage.getItem('wiki_last_section')}catch{}
+ const initial=byId.get(start)||pages[0];read(initial,false);
+ window.addEventListener('popstate',()=>{if(quick.open)quick.close();if(catalog.open)catalog.close();read(byId.get(location.hash.slice(1))||initial,false)});
+ window.addEventListener('hashchange',()=>{const p=byId.get(location.hash.slice(1))||initial;if(p!==current)read(p,true)});
 })();
+
 </script>
 <script src="winter.js"></script>
 </body>
