@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Oceania</title>
+    <style>.ui {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 15px;
+    border-radius: 15px;
+    border: 2px solid #f1c40f;
+    z-index: 100;
+}
+
+.stat-item { margin-bottom: 10px; font-weight: bold; }
+
+.bar {
+    width: 150px;
+    height: 12px;
+    background: #333;
+    border-radius: 6px;
+    margin-top: 5px;
+    border: 1px solid #555;
+}
+
+#exp-fill { width: 0%; height: 100%; background: #3498db; transition: 0.3s; }
+#en-fill { width: 100%; height: 100%; background: #f1c40f; transition: 0.3s; }
+
+#game-world {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#island {
+    width: 700px;
+    height: 450px;
+    background: #a7c331; 
+    border-radius: 50%;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3), inset 0 0 60px rgba(0,0,0,0.1);
+}
+
+.obj {
+    position: absolute;
+    cursor: pointer;
+    transform-origin: bottom center;
+    transition: transform 0.1s;
+}
+
+.obj img { display: block; user-select: none; -webkit-user-drag: none; }
+
+.exp-float {
+    position: absolute;
+    color: #f1c40f;
+    font-weight: bold;
+    font-size: 20px;
+    pointer-events: none;
+    animation: floatUp 0.8s ease-out forwards;
+    text-shadow: 1px 1px 2px black;
+    z-index: 200;
+}
+
+@keyframes floatUp {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-50px); opacity: 0; }
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background-color: #0077be;
+    font-family: 'Arial', sans-serif;
+    color: #fff;
+}
+
+#game-world {
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(circle, #00aaff 0%, #0077be 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#island {
+    position: relative;
+    width: 800px;
+    height: 600px;
+    background-image: url('texture/grass_sand_texture.png'); 
+    background-size: 200px;
+    background-repeat: repeat;
+    border-radius: 50%; 
+    box-shadow: inset 0 0 50px rgba(0,0,0,0.2), 0 10px 30px rgba(0,0,0,0.3);
+    
+    margin: 0 auto;
+    overflow: hidden;
+}
+
+.level-up-anim {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 60px;
+    font-weight: bold;
+    color: #ffcc00;
+    text-shadow: 0 0 20px rgba(0,0,0,0.5), 2px 2px 0 #fff;
+    z-index: 1000;
+    pointer-events: none;
+    animation: levelUpPop 2s forwards;
+      text-align: center;
+}
+
+@keyframes levelUpPop {
+    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+    20% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+    80% { transform: translate(-50%, -100%) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, -150%) scale(1); opacity: 0; }
+}</style>
+     <link rel="icon" type="image/png" href="texture/Site/oceania.png">
+</head>
+<body>
+
+    <div class="ui">
+        <div class="stat-item">Уровень: <span id="lvl">1</span></div>
+        <div class="stat-item">
+            Опыт: <span id="exp-val">0</span>/<span id="next-lvl-val">100</span>
+            <div class="bar"><div id="exp-fill"></div></div>
+        </div>
+        <div class="stat-item">
+            Энергия: <span id="en-val">10</span>/10
+            <div class="bar"><div id="en-fill"></div></div>
+        </div>
+    </div>
+
+    <div id="game-world">
+        <div id="island"></div>
+    </div>
+    <script>const savedData = JSON.parse(localStorage.getItem('oceania_player'));
+
+const player = savedData || {
+    exp: 0,
+    nextLvl: 100,
+    lvl: 1,
+    energy: 10,
+    maxEnergy: 10
+};
+
+const island = document.getElementById('island');
+
+function saveGame() {
+    localStorage.setItem('oceania_player', JSON.stringify(player));
+}
+
+function updateUI() {
+    document.getElementById('lvl').innerText = player.lvl;
+    document.getElementById('en-val').innerText = player.energy;
+    document.getElementById('exp-val').innerText = player.exp;
+    document.getElementById('next-lvl-val').innerText = player.nextLvl;
+    document.getElementById('exp-fill').style.width = (player.exp / player.nextLvl * 100) + "%";
+    document.getElementById('en-fill').style.width = (player.energy / player.maxEnergy * 100) + "%";
+}
+
+function showFloatingText(x, y, text) {
+    const el = document.createElement('div');
+    el.className = 'exp-float';
+    el.innerText = `+${text} EXP`;
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 800);
+}
+
+function spawnObject(type) {
+    const obj = document.createElement('div');
+    obj.className = 'obj';
+    
+    const config = {
+        tree: { img: 'texture/Oceania/old_palm.png', hp: 3, exp: 75, size: 90 },
+        grass: { img: 'texture/Oceania/old_bush.png', hp: 1, exp: 25, size: 50 }
+    };
+
+    const settings = config[type];
+    let currentHP = settings.hp;
+
+    obj.innerHTML = `<img src="${settings.img}" width="${settings.size}">`;
+    
+    obj.style.left = Math.random() * 80 + 5 + "%";
+    obj.style.top = Math.random() * 70 + 5 + "%";
+
+    obj.onclick = (e) => {
+        if (player.energy >= 1) {
+            player.energy -= 1;
+            currentHP -= 1;
+
+            obj.style.transform = "scale(0.8)";
+            setTimeout(() => { obj.style.transform = "scale(1)"; }, 100);
+
+            if (currentHP <= 0) {
+                player.exp += settings.exp;
+                showFloatingText(e.clientX, e.clientY, settings.exp);
+                obj.remove();
+                setTimeout(() => spawnObject(Math.random() > 0.3 ? 'grass' : 'tree'), 3000);
+            }
+
+            checkLevelUp();
+            updateUI();
+            saveGame(); 
+        } else {
+        }
+    };
+
+    island.appendChild(obj);
+}
+
+function showLevelUpMessage(newLevel) {
+    const msg = document.createElement('div');
+    msg.className = 'level-up-anim';
+    msg.innerHTML = `LEVEL UP!<br><span style="font-size: 40px">Уровень ${newLevel}</span>`;
+    document.body.appendChild(msg);
+    setTimeout(() => msg.remove(), 2000);
+}
+
+function checkLevelUp() {
+    if (player.exp >= player.nextLvl) {
+        player.exp -= player.nextLvl;
+        player.lvl++;
+        player.nextLvl = Math.round(player.nextLvl * 1.6);
+        
+        saveGame();
+        showLevelUpMessage(player.lvl); 
+    }
+}
+
+setInterval(() => {
+    if (player.energy < player.maxEnergy) {
+        player.energy++;
+        updateUI();
+        saveGame(); 
+    }
+}, 1000);
+
+for(let i = 0; i < 5; i++) spawnObject('grass');
+for(let i = 0; i < 3; i++) spawnObject('tree');
+
+updateUI();</script>
+    <script src="oceania.js"></script>
+</body>
+</html>
