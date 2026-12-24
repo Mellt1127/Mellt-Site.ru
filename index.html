@@ -174,6 +174,41 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
   #side #nav a{flex-direction:column;justify-content:flex-start;gap:3px;
     font-size:clamp(12px,3.55vw,15px);padding:6px 1px 8px}
 }
+
+/* Красная новость. В NEWS укажи type: "secret". */
+.n.secret{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:repeating-linear-gradient(0deg,#0002 0 1px,transparent 1px 4px),
+ radial-gradient(ellipse at 92% 0%,#501321,transparent 65%),#140708;
+ border-color:#68212a;border-left-color:var(--c);
+}
+.n.secret time{font:12px/1.5 monospace;letter-spacing:.055em;color:#ff9191}
+.n.secret p:first-of-type{font-size:19px;color:#ff6565;font-weight:bold;text-shadow:0 0 12px #fa163588}
+.n.secret p+p{color:#ffb1b1}
+.n.secret::before{
+ content:"";position:absolute;top:18px;right:18px;width:32px;height:18px;
+ background:radial-gradient(ellipse 2px 9px at center,#180005 85%,transparent),
+ radial-gradient(circle,#ffb389,#ef233f 46%,#45020d 50%);
+ clip-path:polygon(0 50%,22% 14%,50% 0,78% 14%,100% 50%,78% 86%,50% 100%,22% 86%)
+}
+.n.secret::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(transparent 46%,#ff294412 49%,#ff45635c 50%,transparent 51%);
+ transform:translateY(-65%)
+}
+@media(prefers-reduced-motion:no-preference){
+ .n.secret p:first-of-type{animation:eyeBreak 6s steps(1) infinite}
+ .n.secret::before{animation:eyeShut 6s infinite}
+ .n.secret::after{animation:eyeScan 6s linear infinite}
+ .n.secret:hover time{animation:eyeBreak 1.8s steps(1) infinite}
+}
+@keyframes eyeBreak{
+ 0%,79%,86%,100%{transform:none}
+ 80%,84%{transform:translateX(-2px);text-shadow:3px 0 #f01436,-1px 1px #5effa6}
+ 82%{transform:translateX(2px);text-shadow:-3px 1px #e71b32}
+}
+@keyframes eyeShut{0%,79%,84%,100%{transform:none}81%{transform:scaleY(.06)}}
+@keyframes eyeScan{0%,73%{transform:translateY(-65%)}91%,100%{transform:translateY(65%)}}
 </style>
 </head>
 <body>
@@ -254,6 +289,10 @@ const SECTIONS = [
 
 // ok (зелёный), big (жёлтый), start (фиолетовый)
 const NEWS = [
+  {date: "Дата неизвестна", type: "secret", text: [
+    "Секретная страница",
+    "Теперь Священное Око наблюдает за всеми. <b>Оно стало больше и сильнее...</b> (Обновлена секретная страница сайта, глаз сталее реалистичнее и страшнее, <b>Он видит всё и всех...</b>)"
+  ]},
   {date: "24.12.2026",type: "ok",text: [
   "Улучшения Вики и сайта!",
   "Сегодня обновил Вики и подготовил её к будущим пополнениям. А ещё поработал над мобильной версией сайта - теперь с телефона заходить и играть стало намного удобнее!"
@@ -333,7 +372,7 @@ const melltKnowledge = {
 };
 
 const $ = s => document.querySelector(s);
-const COLORS = { ok:"var(--accent)", big:"var(--yellow)", start:"var(--violet)" };
+const COLORS = { secret:"#ff394d", ok:"var(--accent)", big:"var(--yellow)", start:"var(--violet)" };
 const here = location.pathname.split("/").pop() || "index.html";
 
 let nav = "", last = "";
@@ -342,7 +381,7 @@ SECTIONS.forEach(s => {
  nav += `<a class="${s.href === here ? "on" : ""}" href="${s.href}"><img class="ic" src="${s.icon}" alt="">${s.title}</a>`;});
 $("#nav").innerHTML = nav;
 $("#news").innerHTML = NEWS.map(n =>
-  `<div class="n" style="--c:${COLORS[n.type] || COLORS.ok}"><time>${n.date}</time>${n.text.map(t => `<p>${t}</p>`).join("")}</div>`).join("");
+  `<div class="n${n.type==="secret"?" secret":""}" style="--c:${COLORS[n.type] || COLORS.ok}"><time>${n.date}</time>${n.text.map(t => `<p>${t}</p>`).join("")}</div>`).join("");
 
 function setTheme(t){
   document.documentElement.dataset.theme = t;
