@@ -150,6 +150,30 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 
 .core:hover{cursor:crosshair}
 /*.core:hover{cursor:not-allowed}*/
+
+/* Верхнее меню на телефонах и планшетах */
+@media (max-width:900px){
+  #side.side{position:static;transform:none;width:100%;height:auto;overflow:visible;
+    padding:8px 10px 10px;border:0;border-bottom:1px solid var(--line);gap:8px}
+  #side .brand{width:max-content;height:42px;padding:0 6px;gap:8px;font-size:17px}
+  #side .brand img{width:36px;height:36px;object-fit:contain}
+  #burger,.main .top .crumb,#side .group,#side .classic{display:none}
+  .main .top{position:absolute;inset:8px 12px auto auto;gap:6px;padding:0;border:0;background:none}
+  .main .top .btn-i{width:42px;height:42px}
+  #side #nav{display:grid;grid-template-columns:1.1fr .9fr .9fr 1fr 1.5fr;gap:4px}
+  #side #nav a{min-width:0;min-height:48px;justify-content:center;align-items:center;
+    padding:6px 2px;gap:6px;white-space:normal;text-align:center;line-height:1.15;
+    font-size:16px;color:var(--text);background:var(--panel2);border:1px solid var(--line)}
+  #side #nav a img.ic{display:block;width:26px;height:26px;flex:0 0 26px;object-fit:contain}
+  #side #nav a.on,#side #nav a:active{color:var(--accent);border-color:var(--accent);
+    box-shadow:inset 0 -2px var(--accent)}
+}
+@media (max-width:660px){
+  #side.side{padding:7px 6px 8px;gap:6px}
+  #side #nav{gap:3px;grid-template-columns:1.1fr .84fr .84fr 1fr 1.62fr}
+  #side #nav a{flex-direction:column;justify-content:flex-start;gap:3px;
+    font-size:clamp(12px,3.55vw,15px);padding:6px 1px 8px}
+}
 </style>
 </head>
 <body>
