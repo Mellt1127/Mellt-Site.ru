@@ -108,7 +108,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 @keyframes shake{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% - 4px),calc(-50% + 4px))}50%{transform:translate(calc(-50% + 4px),calc(-50% - 4px))}75%{transform:translate(calc(-50% + 4px),calc(-50% + 4px))}}
 .shake-active{animation:shake .15s infinite}
 
-/* помощник: большая голова */
+/* помощник */
 #mellt-assistant{position:fixed;right:20px;bottom:20px;width:110px;height:auto;cursor:pointer;z-index:22;transition:transform .2s;image-rendering:pixelated}
 #mellt-assistant:hover{transform:scale(1.08)}
 #mellt-chatbox{position:fixed;right:136px;bottom:20px;width:min(340px,calc(100vw - 40px));height:420px;background:var(--panel);border:1px solid var(--line);
@@ -245,7 +245,6 @@ body:has(.wiki-page dialog[open]){overflow:hidden}
 @media(max-width:900px){#mellt-assistant{width:53px;right:9px;bottom:9px}.main .top{background:transparent}}
 
 
-/* Верхнее меню на телефонах и планшетах */
 @media (max-width:900px){
   #side.side{position:static;transform:none;width:100%;height:auto;overflow:visible;
     padding:8px 10px 10px;border:0;border-bottom:1px solid var(--line);gap:8px}

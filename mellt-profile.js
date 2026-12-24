@@ -105,7 +105,7 @@ const btn=document.createElement('button');btn.id='passportBtn';btn.title='Пр�
 btn.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>';
 header.append(btn);
 const box=document.createElement('dialog');box.id='passport';box.setAttribute('aria-label','Профиль');
-box.innerHTML='<div class="ppTop"><div><small>МЕЛЛТ &nbsp; / &nbsp; '+(demo?'ПРИМЕР ПРОФИЛЯ':'МОЙ ПРОФИЛЬ')+'</small><h2></h2></div><button id="ppEdit">Ник</button><button aria-label="Закрыть" id="ppClose">×</button></div><form hidden><input aria-label="Псевдоним" placeholder="Путник" maxlength="24"> <button>Сохранить</button></form><br><small id="ppCount"></small><progress></progress><div class="ppGrid"></div><small id="ppInfo"></small>';
+box.innerHTML='<div class="ppTop"><div><small>'+(demo?'ПРИМЕР ПРОФИЛЯ':'МОЙ ПРОФИЛЬ')+'</small><h2></h2></div><button id="ppEdit">Ник</button><button aria-label="Закрыть" id="ppClose">×</button></div><form hidden><input aria-label="Псевдоним" placeholder="Путник" maxlength="24"> <button>Сохранить</button></form><br><small id="ppCount"></small><progress></progress><div class="ppGrid"></div><small id="ppInfo"></small>';
 document.body.append(box);
 const q=s=>box.querySelector(s);
 function draw(){

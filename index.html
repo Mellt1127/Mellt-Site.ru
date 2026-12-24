@@ -111,7 +111,7 @@ h2{font-size:24px;font-weight:600;margin:56px 0 4px}
 .n p{margin-top:8px;font-size:15px}.n p+p{color:var(--muted)}
 footer{margin-top:60px;color:var(--muted);font-size:13px}
 
-/* инфо-окно и секретный глаз */
+/* инфо-окно ... секретный глаз */
 .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:25}
 .modal{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--panel);color:var(--text);
   border:1px solid var(--line);padding:24px;width:min(320px,90vw);border-radius:16px;z-index:30;text-align:center;font-size:19px;box-shadow:0 0 30px rgba(0,0,0,.5)}
@@ -122,7 +122,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 @keyframes shake{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% - 4px),calc(-50% + 4px))}50%{transform:translate(calc(-50% + 4px),calc(-50% - 4px))}75%{transform:translate(calc(-50% + 4px),calc(-50% + 4px))}}
 .shake-active{animation:shake .15s infinite}
 
-/* помощник: большая голова */
+/* помощник */
 #mellt-assistant{position:fixed;right:20px;bottom:20px;width:110px;height:auto;cursor:pointer;z-index:22;transition:transform .2s;image-rendering:pixelated}
 #mellt-assistant:hover{transform:scale(1.08)}
 #mellt-chatbox{position:fixed;right:136px;bottom:20px;width:min(340px,calc(100vw - 40px));height:420px;background:var(--panel);border:1px solid var(--line);
@@ -149,9 +149,6 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 }
 
 .core:hover{cursor:crosshair}
-/*.core:hover{cursor:not-allowed}*/
-
-/* Верхнее меню на телефонах и планшетах */
 @media (max-width:900px){
   #side.side{position:static;transform:none;width:100%;height:auto;overflow:visible;
     padding:8px 10px 10px;border:0;border-bottom:1px solid var(--line);gap:8px}
@@ -175,7 +172,8 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
     font-size:clamp(12px,3.55vw,15px);padding:6px 1px 8px}
 }
 
-/* Красная новость. В NEWS укажи type: "secret". */
+
+
 .n.secret{
  position:relative;isolation:isolate;overflow:hidden;
  background:repeating-linear-gradient(0deg,#0002 0 1px,transparent 1px 4px),
@@ -291,7 +289,7 @@ const SECTIONS = [
 const NEWS = [
   {date: "Дата неизвестна", type: "secret", text: [
     "Секретная страница",
-    "Теперь Священное Око наблюдает за всеми. <b>Оно стало больше и сильнее...</b> (Обновлена секретная страница сайта, глаз сталее реалистичнее и страшнее, <b>Он видит всё и всех...</b>)"
+    "Теперь Священное Око наблюдает за всеми. <b>Оно стало больше и сильнее...</b> (Обновлена секретная страница сайта, глаз сталее реалистичнее и страшнее, <b>Оно видит всё и всех...</b>)"
   ]},
   {date: "24.12.2026",type: "ok",text: [
   "Улучшения Вики и сайта!",
