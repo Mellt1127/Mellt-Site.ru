@@ -268,6 +268,16 @@ body:has(.wiki-page dialog[open]){overflow:hidden}
     font-size:clamp(12px,3.55vw,15px);padding:6px 1px 8px}
 }
 </style>
+<style id="gallery-style">
+.wiki-flex.no-gallery{grid-template-columns:minmax(0,1fr)}
+#wiki-article .wiki-image figure img{max-width:220px}
+#body .wiki-flex.no-gallery .wiki-text{flex:1}
+.wiki-flex>.wiki-image{display:grid;gap:24px;min-width:0;justify-items:center}
+.wiki-image figure{margin:0;width:100%;min-width:0}
+.wiki-image figcaption{text-align:center;font:14px/1.45 "Segoe UI",sans-serif;color:var(--muted,#adbfaf);margin-top:9px;overflow-wrap:anywhere}
+.wiki-flex>.wiki-image img{margin:auto;object-fit:contain}
+@media(max-width:900px){.wiki-flex>.wiki-image{width:100%;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));align-items:center;gap:16px}}
+</style>
 </head>
 <body>
 
@@ -348,9 +358,7 @@ body:has(.wiki-page dialog[open]){overflow:hidden}
 <p>Число <strong>1127</strong> - главная загадка в жизни путника. Оно преследует его повсюду: появляется в координатах миров и кодах доступа к его памяти. Меллт не помнит своего детства и семьи и всё чаще подозревает, что он не просто случайный странник, а <strong>Эксперимент №1127</strong>.</p>
 
 <p>Иногда во снах к нему является «<em><span class="eyetxt">Зелёный Глаз</span></em>» - загадочный Создатель, чей взгляд будто видит Меллта насквозь. Был ли он рождён или стал попыткой создать «идеального ангела» в мире людей? Ответа пока нет. Но даже сомневаясь в собственной природе, Меллт продолжает выбирать добро и помогать тем, кому нужна надежда.</p> </div>
-                <div class="wiki-image">
-                    <img src="texture/Site/mellt.png" alt="Mellt" class="wiki-img-frame">
-                </div>
+                <div class="wiki-image"><figure><img src="texture/Site/mellt.png" alt="Mellt" class="wiki-img-frame"></figure><figure><img alt="Меллт" src="texture/Site/art.png"></figure><figure><img src="texture/Site/chibi.png" alt="Меллт в стиле чиби"></figure></div>
             </div>
 </section>
 
