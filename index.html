@@ -208,7 +208,13 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 @keyframes eyeShut{0%,79%,84%,100%{transform:none}81%{transform:scaleY(.06)}}
 @keyframes eyeScan{0%,73%{transform:translateY(-65%)}91%,100%{transform:translateY(65%)}}
 </style>
-</head>
+<style>
+#assistantLauncher{position:fixed;right:20px;bottom:20px;z-index:22;display:grid;justify-items:center;gap:6px;border:0;padding:0;background:none;color:var(--text);cursor:pointer}
+#assistantLauncher span{font:600 13px "Segoe UI",sans-serif;border:1px solid var(--line);border-radius:20px;background:var(--panel);padding:5px 11px;color:var(--accent)}
+#assistantLauncher #mellt-assistant{position:static}
+#assistantLauncher:hover span{border-color:var(--accent)}
+@media(max-width:900px){#assistantLauncher{right:10px;bottom:10px}#assistantLauncher span{font-size:12px;padding:4px 8px}#mellt-chatbox{bottom:128px;max-height:calc(100dvh - 144px)}}
+</style></head>
 <body>
 
 <aside class="side" id="side">
@@ -260,7 +266,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 </div>
 <div id="screen-darken"></div>
 
-<img src="texture/Site/mellt_icon.png" alt="Помощник Меллта" id="mellt-assistant">
+<button id="assistantLauncher" aria-controls="mellt-chatbox" aria-expanded="false"><span>Ассистент</span><img src="texture/Site/mellt_icon.png" alt="Помощник Меллта" id="mellt-assistant"></button>
 <div id="mellt-chatbox">
   <div class="chat-header"><span>Меллт</span><button class="close-chat" onclick="toggleChatbox()" aria-label="Закрыть">✕</button></div>
   <div class="chat-messages" id="chat-messages"><p class="mellt-message">Привет, я Меллт! Что тебя интересует?</p></div>
@@ -407,11 +413,11 @@ eye.addEventListener("mouseleave", () => {
 });
 
 function toggleChatbox(){
-  const c = $("#mellt-chatbox");
+  const c = $("#mellt-chatbox");queueMicrotask(()=>$("#assistantLauncher").setAttribute("aria-expanded",String(getComputedStyle(c).display!=="none")));
   c.style.display = c.style.display === "flex" ? "none" : "flex";
   if (c.style.display === "flex") $("#user-input").focus();
 }
-$("#mellt-assistant").onclick = toggleChatbox;
+$("#assistantLauncher").onclick = toggleChatbox;
 
 const input = $("#user-input"), box = $("#chat-messages");
 function add(cls, text){

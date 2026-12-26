@@ -108,30 +108,14 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 @keyframes shake{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% - 4px),calc(-50% + 4px))}50%{transform:translate(calc(-50% + 4px),calc(-50% - 4px))}75%{transform:translate(calc(-50% + 4px),calc(-50% + 4px))}}
 .shake-active{animation:shake .15s infinite}
 
-/* помощник: большая голова */
-#mellt-assistant{position:fixed;right:20px;bottom:20px;width:110px;height:auto;cursor:pointer;z-index:22;transition:transform .2s;image-rendering:pixelated}
-#mellt-assistant:hover{transform:scale(1.08)}
-#mellt-chatbox{position:fixed;right:136px;bottom:20px;width:min(340px,calc(100vw - 40px));height:420px;background:var(--panel);border:1px solid var(--line);
-  border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);z-index:22;display:none;flex-direction:column;overflow:hidden}
-.chat-header{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);font-weight:700;color:var(--accent)}
-.close-chat{background:none;border:0;color:var(--text);font-size:18px;cursor:pointer}
-.chat-messages{flex:1;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:15px}
-.mellt-message,.user-message{padding:8px 12px;border-radius:14px;max-width:85%;word-wrap:break-word}
-.mellt-message{background:var(--panel2);border-bottom-left-radius:3px}
-.user-message{background:var(--accent);color:var(--ink);align-self:flex-end;border-bottom-right-radius:3px}
-.chat-input-area{padding:10px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
-#user-input{flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font:inherit}
-#send-button{padding:8px 12px;background:var(--accent);color:var(--ink);border:0;border-radius:6px;cursor:pointer;font-weight:700}
-.popular-commands{width:100%;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.command-bubble{border:1px solid var(--line);padding:5px 12px;border-radius:20px;cursor:pointer;font-size:13px}
-.command-bubble:hover{border-color:var(--accent)}
+
 
 @media (max-width:900px){
   .side{transform:translateX(-100%)}.side.open{transform:none}
   .main{margin-left:0}.burger{display:block}
   .top,.wrap{padding-left:18px;padding-right:18px}
   .hero{grid-template-columns:1fr;padding-top:40px}.orbit{max-width:240px}
-  #mellt-assistant{width:76px}#mellt-chatbox{right:20px;bottom:110px}
+  
 }
 
 /* ===== Игры ===== */
@@ -216,22 +200,6 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 </div>
 <div id="screen-darken"></div>
 
-<img src="texture/Site/mellt_icon.png" alt="Помощник Меллта" id="mellt-assistant">
-<div id="mellt-chatbox">
-  <div class="chat-header"><span>Меллт</span><button class="close-chat" onclick="toggleChatbox()" aria-label="Закрыть">✕</button></div>
-  <div class="chat-messages" id="chat-messages"><p class="mellt-message">Привет, я Меллт! Что тебя интересует?</p></div>
-  <div class="chat-input-area">
-    <input type="text" id="user-input" placeholder="Спроси меня о чём-нибудь...">
-    <button id="send-button">Отправить</button>
-    <div class="popular-commands" id="popular-commands">
-      <span class="command-bubble" data-command="Кто ты такой?">Кто ты?</span>
-      <span class="command-bubble" data-command="Игры">Игры</span>
-      <span class="command-bubble" data-command="Расскажи о сайте">О сайте</span>
-      <span class="command-bubble" data-command="Пока!">Пока!</span>
-    </div>
-  </div>
-</div>
-
 <script>
   
 const SECTIONS = [
@@ -241,23 +209,6 @@ const SECTIONS = [
   { group:"Контент", icon:"texture/Site/thinks.png", title:"Мысли", href:"thinks.html" },
   { group:"Архив", icon:"texture/Site/old.png", title:"Старый дизайн", href:"old_index.html" },
 ];
-
-const melltKnowledge = {
-  "привет":"Привет! Рад тебя видеть на моем сайте.",
-  "как дела":"У меня все отлично, особенно когда ты тут. Чем могу помочь?",
-  "как дела?":"У меня все отлично, особенно когда ты тут. Чем могу помочь?",
-  "что делаешь":"Я пишу код, чтобы тебе было интереснее тут находиться!",
-  "что делаешь?":"Я пишу код, чтобы тебе было интереснее тут находиться!",
-  "кто ты такой?":"Я - Меллт, создатель этого мира, хранитель лора и твой помощник. Моя история находится на странице (Wiki) - отдел: 'Меллт и его сюжет'.",
-  "игры":"У меня есть 2 игры - 'Adventure of Spark' и 'Океания' ты можешь их найти на странице Games!",
-  "расскажи о сайте":"Этот сайт - мой портал в мир, который я строю. Здесь ты найдешь мои игры, сюжеты и планы на будущее, читать подробнее ты можешь на странице Wiki в отделе 'Про сайт'!",
-  "пока":"До встречи! Заходи ещё!","пока!":"До встречи! Заходи ещё!",
-  "спасибо":"Не за что! Обращайся!","спасибо!":"Не за что! Обращайся!",
-  "1127":"Оу.. Это моя любимая цифра как ты ее угадал?",
-  "зеленый":"О! Это же мой любимый цвет!",  "зеленыи":"О! Это же мой любимый цвет!",
-  "зеленыи глаз":"Зачем ты написал это...","зеленый глаз":"Зачем ты написал это...","зелёный глаз":"Зачем ты написал это...",
-  "Mellt":"Да, это я! Меллт, через две л это важно!",  "Меллт":"Да, это я! Меллт, через две л это важно!",
-};
 
 const $ = s => document.querySelector(s);
 const here = location.pathname.split("/").pop() || "index.html";
@@ -292,29 +243,7 @@ eye.addEventListener("mouseleave", () => {
 });
 
 /* помощник */
-function toggleChatbox(){
-  const c = $("#mellt-chatbox");
-  c.style.display = c.style.display === "flex" ? "none" : "flex";
-  if (c.style.display === "flex") $("#user-input").focus();
-}
-$("#mellt-assistant").onclick = toggleChatbox;
 
-const input = $("#user-input"), box = $("#chat-messages");
-function add(cls, text){
-  const p = document.createElement("p"); p.className = cls; p.innerText = text;
-  box.appendChild(p); box.scrollTop = box.scrollHeight;
-}
-function sendMessage(){
-  const t = input.value.trim(); if (!t) return;
-  add("user-message", t); input.value = "";
-  setTimeout(() => add("mellt-message",
-    melltKnowledge[t.toLowerCase()] || "Извини, но пока что я не могу ответить на это. Спроси меня о чем-то другом!"), 800);
-}
-$("#send-button").onclick = sendMessage;
-input.addEventListener("keypress", e => { if (e.key === "Enter") sendMessage(); });
-$("#popular-commands").addEventListener("click", e => {
-  if (e.target.classList.contains("command-bubble")){ input.value = e.target.dataset.command; sendMessage(); }
-});
 
 /* ===== ИГРЫ ===== НОВАЯ ИГРА: скопируй блок { ... } ниже и поменяй значения.
    href - страница игры, img - превью, wiki - id раздела в Вики (или "" если раздела нет). */
