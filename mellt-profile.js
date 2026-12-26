@@ -11,7 +11,7 @@ const now=new Date(),winter=now.getFullYear()===2026&&now.getMonth()===11;
 const awards=[
  ['hello','Первый шаг','Зайти на сайт.','icon_logo'],
  ['winter','Первый снег','Заглянуть на сайт в декабре 2026 года.','Logo'],
- ['wiki','Знаток','Дойти до конца каждой из шести статей Вики.','wiki'],
+ ['wiki','Знаток','Дойти до конца каждой статьи Вики.','wiki'],
  ['eye','Встречный взгляд','Найти тайную страницу Глаза.','eye_open'],
  ['seven','Семь шёпотов','Услышать все семь шёпотов.','eye_close'],
  ['rage','Незваный гость','Добиться, чтобы Глаз выставил тебя за дверь.','eye_open'],
@@ -19,7 +19,9 @@ const awards=[
  ['book','Чужие записи','Прочитать первую книгу в «Приключениях Искры».','spark'],
  ['library','Память ангелов','Собрать шесть книг в одном мире Искры.','spark']
 ];
-const articles=['lore','angel','eye','spark','oceania','site'];
+const defaults=['lore','angel','eye','universe','soul','spark','oceania','site'];
+const currentIds=Array.from(document.querySelectorAll('#wiki-article > section'),el=>el.id);
+const articles=currentIds.length?currentIds:defaults;
 const have=id=>get(key+id);
 function earn(id){
  if(!have(id))put(key+id,new Date().toISOString())
@@ -115,7 +117,7 @@ function draw(){
  q('#ppCount').textContent='Достижения · '+done+' из '+awards.length;
  q('progress').max=awards.length;q('progress').value=done;
  const grid=q('.ppGrid');grid.replaceChildren();
- const counts={wiki:articles.filter(id=>have('read.'+id)).length+' / 6',seven:(have('heard')||0)+' / 7',library:(have('books')||0)+' / 6'};
+ const counts={wiki:articles.filter(id=>have('read.'+id)).length+' / '+articles.length,seven:(have('heard')||0)+' / 7',library:(have('books')||0)+' / 6'};
  for(const [id,title,desc,img] of awards){
   const got=have(id),hidden=['eye','seven','rage'].includes(id)&&!have('eye');
   const el=document.createElement('div');el.className='ppCard'+(got?' got':'');
