@@ -92,16 +92,35 @@ h1 em{font-style:normal;color:var(--accent)}
 .link:hover{letter-spacing:.03em;text-shadow:0 0 12px var(--accent)}
 @media (prefers-reduced-motion:reduce){.btn::after{animation:none}}
 .link{border-bottom:1px solid var(--accent);color:var(--accent);padding-bottom:2px}
-.orbit{position:relative;aspect-ratio:1;max-width:320px;width:100%;margin-inline:auto}
-.orbit svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.ring{fill:none;stroke:var(--line);stroke-width:1}
-.spin{transform-origin:160px 160px;animation:spin 40s linear infinite}
-.spin2{transform-origin:160px 160px;animation:spin 26s linear infinite reverse}
-@keyframes spin{to{transform:rotate(360deg)}}
-.core{position:absolute;left:50%;top:50%;width:44%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;border:1px solid var(--accent);animation:pulse 4s ease-in-out infinite}
-.core img{display:block;width:100%;height:100%;object-fit:cover}
-@keyframes pulse{0%,100%{box-shadow:0 0 30px var(--glow)}50%{box-shadow:0 0 64px var(--accent)}}
-@media (prefers-reduced-motion:reduce){.spin,.spin2,.core{animation:none}}
+/* Миниатюра Вселенной */
+.orbit{display:grid;place-items:center;position:relative;isolation:isolate;width:100%;aspect-ratio:1.16;max-width:418px;margin:auto;border-radius:48%;outline-offset:0;touch-action:manipulation}
+.orbit canvas{position:absolute;width:116%;height:123%;pointer-events:none}
+.orbit:before{content:"";position:absolute;inset:-9%;background:radial-gradient(ellipse,#003d2eb8,transparent 69%);pointer-events:none}
+[data-theme=light] .orbit:before{background:radial-gradient(ellipse 50% 43%,#021512 22%,#00352bde 53%,transparent 100%)}
+.orbit img{width:24%;height:auto;aspect-ratio:1;object-fit:contain;position:relative;filter:drop-shadow(0 0 7px #65ffcc88);transition:transform .5s,filter .5s}
+.orbit:hover img,.orbit:focus-visible img{transform:scale(1.09);filter:drop-shadow(0 0 13px #86ffce)}
+.orbit span{position:absolute;bottom:0;color:var(--accent);font:15px Georgia,serif;letter-spacing:.07em;opacity:0;transition:opacity .35s}
+.orbit:is(:hover,:focus-visible) span{opacity:1}
+@media(max-width:900px){.hero .orbit{max-width:min(320px,91%)}}
+@media(min-width:901px) and (max-width:1110px){.hero{grid-template-columns:1.16fr 1fr;gap:12px}.hero h1{font-size:clamp(38px,4.4vw,48px)}}
+#modal{max-height:93dvh;overflow:auto}
+#replay1127{display:block;width:100%;margin:16px auto 4px;padding:10px 7px;border-radius:9px;font:14px/1.35 system-ui;color:var(--accent);background:var(--panel2);border:1px solid var(--line);cursor:pointer}
+#replay1127:hover{border-color:var(--accent)}
+/* Вступление перекрывает в том числе зимний снег */
+html.first1127::after{content:"";position:fixed;inset:0;background:#000;z-index:2147483647;pointer-events:none;animation:open1127 0s 6s forwards}
+@keyframes open1127{to{visibility:hidden}}
+html:has(#film1127[open]){overflow:hidden;padding-right:var(--scrollbar1127,0px)}
+#film1127{position:fixed;margin:0;padding:0;inset:0;max-width:none;max-height:none;width:100%;height:100%;border:0;background:black;overflow:hidden;color:#f4d493;user-select:none;touch-action:manipulation}
+#film1127::backdrop{background:transparent}
+#sky1127{position:absolute;inset:0;width:100%;height:100%}
+#name1127{position:absolute;left:0;right:0;top:76%;translate:0 -50%;text-align:center;pointer-events:none;white-space:nowrap;filter:drop-shadow(0 2px 6px #000) drop-shadow(0 0 16px #92610855)}
+#name1127 strong{font:normal min(6.7vw,8.4vh,105px)/1.2 Georgia,'Times New Roman',serif;letter-spacing:.105em;text-transform:uppercase;background:linear-gradient(#b98c44 4%,#ffe8a6 23%,#fff5cd 38%,#e0ad5b 63%,#fff3b4 80%,#ca9746);background-clip:text;-webkit-background-clip:text;color:transparent}
+#name1127 svg{display:block;width:min(51vw,50vh,600px);margin:clamp(4px,1vh,18px) auto 0;overflow:visible}
+@media(max-aspect-ratio:3/4){#name1127{top:calc(44% + 50vw)}#name1127 strong{font-size:7.6vw}}
+#skip1127{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));right:max(15px,env(safe-area-inset-right));background:#02130e85;border:1px solid #e3e3bb42;color:#efefd9d9;padding:10px 16px;border-radius:25px;font:14px/1.4 system-ui;cursor:pointer}
+#skip1127:hover{border-color:#ffe7aa;color:#ffe7aa}
+@media(prefers-reduced-motion:reduce){.orbit img,.orbit span{transition:none}}
+
 
 h2{font-size:24px;font-weight:600;margin:56px 0 4px}
 .sub{color:var(--muted);font-size:14px;margin-bottom:22px}
@@ -144,11 +163,11 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
   .side{transform:translateX(-100%)}.side.open{transform:none}
   .main{margin-left:0}.burger{display:block}
   .top,.wrap{padding-left:18px;padding-right:18px}
-  .hero{grid-template-columns:1fr;padding-top:40px}.orbit{max-width:240px}
+  .hero{grid-template-columns:1fr;padding-top:40px}
   #mellt-assistant{width:76px}#mellt-chatbox{right:20px;bottom:110px}
 }
 
-.core:hover{cursor:crosshair}
+
 @media (max-width:900px){
   #side.side{position:static;transform:none;width:100%;height:auto;overflow:visible;
     padding:8px 10px 10px;border:0;border-bottom:1px solid var(--line);gap:8px}
@@ -217,8 +236,36 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 </style><style>
 @media(max-width:900px){#side #nav,.side .nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}#side #nav a,.side .nav a{flex-direction:column;justify-content:center;gap:3px;font-size:14px}}
 @media(max-width:660px){#side #nav,.side .nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}#side #nav a,.side .nav a{flex-direction:row;min-height:40px;padding:4px 1px;font-size:clamp(12px,3.55vw,15px)}#side #nav a img.ic,.side .nav a img{width:20px;height:20px;flex:0 0 20px}}
-</style></head>
+</style><script>
+// Запоминаем только автоматический показ. Повтор доступен через кнопку i.
+(() => {
+  const key = 'mellt.intro.1127.seen';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const storage of ['localStorage','sessionStorage']) {
+    try {
+      if (window[storage].getItem(key)) return;
+      window[storage].setItem(key,'1');
+      document.documentElement.classList.add('first1127');
+      return;
+    } catch {}
+  }
+})();
+</script>
+</head>
 <body>
+<dialog id="film1127" aria-label="Вступление. Вселенная 1127">
+  <canvas id="sky1127" aria-hidden="true"></canvas>
+  <div id="name1127" aria-hidden="true">
+    <strong>Вселенная 1127</strong>
+    <svg viewBox="0 0 500 24" fill="#ffdf92">
+      <path d="M0 12L220 11V13ZM500 12L280 11V13Z"/>
+      <path d="M250 0Q251 11 267 12Q251 13 250 24Q249 13 233 12Q249 11 250 0M223 12l4-3 4 3-4 3zM277 12l-4-3-4 3 4 3z"/>
+      <path d="M237 12l13-10 13 10-13 10z" fill="none" stroke="#ffdf92" stroke-width=".8"/>
+    </svg>
+  </div>
+  <button type="button" id="skip1127" autofocus>Пропустить ›</button>
+</dialog>
+
 
 <aside class="side" id="side">
   <a class="brand" href="index.html"><img src="texture/Site/Logo.png" alt="" onerror="this.style.visibility='hidden'"><span>Mellt Site</span></a>
@@ -241,15 +288,12 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
         <p class="lead">Это мой личный уголок, где я собираю свои проекты и делюсь прогрессом разработки.</p>
         <div class="cta"><a class="btn" href="games_index.html">Играть</a><a class="link" href="wiki.html">Открыть Вики</a></div>
       </div>
-      <div class="orbit">
-        <svg viewBox="0 0 320 320" aria-hidden="true">
-          <g class="spin"><ellipse class="ring" cx="160" cy="160" rx="160" ry="90" transform="rotate(-18 160 160)"/>
-           <circle cx="30" cy="112" r="4" fill="var(--accent)"/><circle cx="292" cy="205" r="3" fill="var(--accent)"/></g>
-          <g class="spin"><ellipse class="ring" cx="160" cy="160" rx="90" ry="160" transform="rotate(-18 160 160)"/>
-            <circle cx="30" cy="112" r="4" fill="var(--accent)"/><circle cx="292" cy="205" r="3" fill="var(--accent)"/></g>
-        </svg>
-        <a href="thinks.html"> <div class="core"><img src="texture/Site/sparky.png" alt="Spark" href="thinks.html"></div></a>
-      </div>
+      <a class="orbit" href="universe.html" aria-label="Открыть Вселенную 1127">
+        <canvas id="galaxy1127" aria-hidden="true"></canvas>
+        <!-- ЦЕНТР ГАЛАКТИКИ: sparky.png = снежинка, sparky2.png = Искра. Меняй только src ниже. -->
+        <img id="galaxy-emblem" src="texture/Site/sparky.png" alt="">
+        <span aria-hidden="true">Вселенная 1127 ↗</span>
+      </a>
     </section>
 
     <h2>Последние обновления</h2>
@@ -265,6 +309,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
   <h2>Информация:</h2>
   <p>Создатель: <b>Mellt</b></p>
   <p>Создано: <b>26.11.2025✨</b></p>
+  <button type="button" id="replay1127">▷ Воспроизвести анимацию заново</button>
   <a href="secret.html"><img src="texture/Site/eye_close.png" id="eye-sprite" alt="???"></a>
 </div>
 <div id="screen-darken"></div>
@@ -448,6 +493,389 @@ input.addEventListener("keypress", e => { if (e.key === "Enter") sendMessage(); 
 $("#popular-commands").addEventListener("click", e => {
   if (e.target.classList.contains("command-bubble")){ input.value = e.target.dataset.command; sendMessage(); }
 });
+</script>
+<script>
+// Вселенная 1127. Две сцены с общей процедурной графикой.
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const film = byId('film1127'), sky = byId('sky1127'), title = byId('name1127');
+  const mini = byId('galaxy1127'), portal = mini.parentElement;
+  const skip = byId('skip1127'), replay = byId('replay1127');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const tau = 2*Math.PI, {sin,cos,sqrt,pow,abs,exp,min,max} = Math;
+  const unit = n => min(1,max(0,n));
+  function ease(t,start,end){
+    const u = unit((t-start)/(end-start));
+    return u*u*(3-2*u);
+  }
+  let seed = 1127;
+  function random(){ seed = seed*16807%2147483647; return seed/2147483647 }
+  const scatter = ()=>random()+random()+random()-1.5;
+  function buffer(n){
+    const el = document.createElement('canvas');
+    el.width = el.height = n;
+    return el.getContext('2d');
+  }
+  function dot(ctx,x,y,r,fill){
+    ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill();
+  }
+  function glow(ctx,x,y,r,color){
+    const gradient = ctx.createRadialGradient(x,y,0,x,y,r);
+    gradient.addColorStop(0,color);gradient.addColorStop(1,color.slice(0,7)+'00');
+    ctx.fillStyle=gradient;ctx.fillRect(x-r,y-r,2*r,2*r);
+  }
+  function glint(ctx,x,y,r,color){
+    glow(ctx,x,y,r*1.6,color+'52');
+    ctx.fillStyle=color;ctx.beginPath();
+    ctx.moveTo(x,y-r);ctx.quadraticCurveTo(x,y,x+r*.78,y);
+    ctx.quadraticCurveTo(x,y,x,y+r);ctx.quadraticCurveTo(x,y,x-r*.78,y);
+    ctx.quadraticCurveTo(x,y,x,y-r);ctx.fill();
+  }
+
+  // Шум для рельефа планет и межзвёздной пыли. Рассчитывается только при создании текстур.
+  const table=Float32Array.from({length:65536},()=>random()*2-1);
+  function noise(x,y){
+    const i=Math.floor(x),j=Math.floor(y),a=(j&255)<<8,b=((j+1)&255)<<8,l=i&255,r=(i+1)&255;
+    let u=x-i,v=y-j;u*=u*(3-2*u);v*=v*(3-2*v);
+    return (table[a+l]*(1-u)+table[a+r]*u)*(1-v)+(table[b+l]*(1-u)+table[b+r]*u)*v;
+  }
+  function clouds(x,y){
+    return noise(x,y)*.55+noise(x*2.15,y*2.15)*.29+noise(x*4.4,y*4.4)*.17+
+      noise(x*9,y*9)*.11+noise(x*19,y*19)*.064+noise(x*38,y*38)*.037;
+  }
+
+  function makeSpiral(n){
+    const g=buffer(n),pic=g.createImageData(n,n),d=pic.data;
+    let k=0;
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++,k+=4){
+      const x=2*i/n-1,y=2*j/n-1,r=sqrt(x*x+y*y);
+      if(r>=1)continue;
+      const dust=clouds(x*6+39,y*6),fine=clouds(x*21,y*21+54);
+      const phase=Math.atan2(y,x)+4.65*Math.log(.27+r)+dust*.52+fine*.22;
+      const arms=.5+.5*cos(phase*3+.68*sin(phase*2+1.6));
+      const cloud=max(0,.68+dust+fine*.46);
+      const edge=1-ease(r,.51,1);
+      const band=(.088+.38*arms*arms+.5*pow(arms,9))*cloud*cloud;
+      const a=edge*(band+.24*exp(-r*r*12))*(.8+random()*.42);
+      d[k]=a*(12+55*a);
+      d[k+1]=a*190;
+      d[k+2]=a*(110+64*r+66*fine);
+      d[k+3]=255;
+    }
+    g.putImageData(pic,0,0);
+    // Рассеянные скопления вдоль спиральных рукавов
+    g.globalCompositeOperation='lighter';
+    const palette=['#9dffd6','#6affb7','#d1fffc','#ffe49a','#59e7c7'];
+    const count=n>700?57000:11500;
+    for(let i=0;i<count;i++){
+      const r=.035+random()*.91,t=tau*(i%3)/3-4.65*Math.log(r+.27)+scatter()*.43;
+      const x=(1+r*cos(t))*n/2,y=(1+r*sin(t))*n/2;
+      const s=random()**7, color=palette[i%5];
+      g.globalAlpha=(1-ease(r,.45,.95))*(.25+random()*.7);
+      if(i%53===0)glow(g,x,y,2+random()*n*.012,color+'35');
+      g.fillStyle=color;g.fillRect(x,y,.5+1.2*s,.5+1.2*s);
+    }
+    // Растворяем края диска в фоне страницы, в том числе в светлой теме.
+    const edge=g.createRadialGradient(n/2,n/2,n*.21,n/2,n/2,n*.5);
+    edge.addColorStop(0,'#000');edge.addColorStop(.58,'#0007');edge.addColorStop(1,'#0000');
+    g.globalAlpha=1;g.globalCompositeOperation='destination-in';
+    g.fillStyle=edge;g.fillRect(0,0,n,n);
+    return g.canvas;
+  }
+
+  // Свет падает со стороны ядра. Видны море, острова, облака и тонкая атмосфера.
+  function makePlanet(type){
+    const n=176,g=buffer(n),pic=g.createImageData(n,n),p=pic.data;
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      const u=(x+.5)*2/n-1,v=(y+.5)*2/n-1,k=(y*n+x)*4,r=u*u+v*v;
+      if(r>1)continue;
+      const z=sqrt(1-r),a=u/(z+1)*6,b=v/(z+1)*6;
+      const land=clouds(a+type*35,b+6),haze=clouds(a*1.75+11,b*3.1+16);
+      const level=type===1?.36:.015;
+      const isSea=land<level;
+      let rgb;
+      if(type===2)rgb=[164+35*land,119+30*land,79+30*land];
+      else if(isSea)rgb=type===1?[4,90+65*land,168+90*land]:[6,76+62*land,68+50*land];
+      else if(land<level+.047)rgb=[211,195,123];
+      else rgb=[74+land*75,159+land*41,67+land*23];
+      const cloud=type===2?0:unit((haze-.12)*2.1)*.92;
+      const light=max(0,-u*.89-v*.24+z*.15),rim=pow(1-z,3)*(.26+light);
+      for(let h=0;h<3;h++){
+        const color=rgb[h]*(1-cloud)+cloud*240;
+        p[k+h]=color*(.045+1.26*light)+rim*([102,230,212][h])+[1,6,9][h];
+      }
+      p[k+3]=255;
+    }
+    g.putImageData(pic,0,0);
+    return g.canvas;
+  }
+  const planets=[];
+  function planet(c,x,y,r,type){
+    planets[type] ||= makePlanet(type);
+    c.save();c.translate(x,y);c.rotate(Math.atan2(y,x));
+    glow(c,0,0,r*1.45,['#4affbb72','#53bfff78','#ffbd5850'][type]);
+    c.drawImage(planets[type],-r,-r,r*2,r*2);
+    c.restore();
+  }
+
+  function makeHole(){
+    const n=660,g=buffer(n),R=94;
+    g.translate(n/2,n/2);
+    glow(g,0,0,R*3.5,'#59ffb799');
+    glow(g,0,0,R*1.8,'#d3ff9dbb');
+    g.globalCompositeOperation='lighter';
+    // Дальняя сторона диска видна над горизонтом событий.
+    for(let i=0;i<350;i++){
+      const q=random()**2;
+      g.beginPath();g.ellipse(0,0,R*(1.025+q*.5),R*(1.015+q*.28),0,0,tau);
+      g.strokeStyle=i%4?'#52ffae0a':'#ffe3950d';g.lineWidth=.4+random()*1.7;g.stroke();
+    }
+    g.globalCompositeOperation='source-over';
+    dot(g,0,0,R*1.02,'#00150e');
+    dot(g,0,0,R,'#000102');
+    return g.canvas;
+  }
+  function accretion(){
+    const g=buffer(768);
+    g.translate(384,384);
+    g.globalCompositeOperation='lighter';
+    for(let i=0;i<1700;i++){
+      const r=96+random()**1.8*268,t=random()*tau;
+      g.beginPath();g.arc(0,0,r,t,t+.06+random()*1.8);
+      g.lineWidth=.55+random()*2.2;
+      g.globalAlpha=(1-ease(r,120,364))*(.04+random()*.16);
+      g.strokeStyle=['#86ffbf','#efffbc','#17af83','#0aba7c','#dbb566'][i%5];
+      g.stroke();
+    }
+    return g.canvas;
+  }
+  let hole,disc,smallArms,largeArms;
+  function nucleus(c,R,t,little){
+    hole ||= makeHole();disc ||= accretion();
+    c.save();c.scale(R,R);
+    c.drawImage(hole,-3.51,-3.51,7.02,7.02);
+    c.globalCompositeOperation='lighter';
+    // И диск, и его блики остаются за границей чёрной дыры.
+    c.beginPath();c.rect(-5,-5,10,10);
+    c.arc(0,0,little ? 1.04 : 1,0,tau);
+    c.clip('evenodd');
+    c.save();
+    c.scale(1,little?.32:.17);
+    c.rotate(t*.87);c.drawImage(disc,-3.9,-3.9,7.8,7.8);c.restore();
+    if(!little){
+      c.scale(1,.038);glow(c,0,0,4.9,'#94ffca9a');glow(c,0,0,2.4,'#ffeeb9b0');
+    }
+    c.restore();
+  }
+
+
+  const stars=Array.from({length:3900},()=>({
+    x:random()-.5,y:random()-.5,z:random(),phase:random()*tau,
+    color:['#c5f6e8','#eaffea','#6cefc2','#ffe5b9','#addafb'][Math.floor(random()*5)]
+  }));
+  function background(c,w,h,t,dive){
+    c.fillStyle='#010708';c.fillRect(0,0,w,h);
+    const d=max(w,h);
+    glow(c,w*.43,h*.39,d*.56,'#07312ad9');
+    glow(c,w*.84,h*.25,d*.36,'#07313790');
+    c.save();c.translate(w/2,h*.425);
+    c.rotate(.012*t);c.globalCompositeOperation='lighter';
+    for(let i=0;i<stars.length;i++){
+      const s=stars[i],q=s.z**3,m=1.35+.016*t*q+dive*(.1+q);
+      const x=s.x*w*m,y=s.y*h*m;
+      if(abs(x)>w*.66||abs(y)>h*.68)continue;
+      c.globalAlpha=(.28+.18*sin(s.phase+t*1.6)+.52*q)*.88;
+      const r=.4+.94*q;
+      if(i%69===0)glint(c,x,y,2+5*s.z,s.color);
+      else if(dive>.05){
+        c.lineWidth=r;c.strokeStyle=s.color;c.beginPath();c.moveTo(x,y);c.lineTo(x*(1+dive*.12),y*(1+dive*.12));c.stroke();
+      }else{c.fillStyle=s.color;c.fillRect(x,y,r,r)}
+    }
+    c.restore();
+  }
+
+  function galaxy(c,D,t,little,tilt,drift,narrow=0){
+    // D задаёт видимый радиус диска. Движение проецируется на наклонную плоскость.
+    const R=D*(little?.255:.137);
+    const spin=t*(little?.044:.09);
+    c.save();c.rotate((little?-.38:-.205)+drift*.1);
+    c.save();c.scale(1,tilt);
+    c.globalCompositeOperation='lighter';
+    const tex=little?smallArms:largeArms;
+    c.rotate(spin);
+    c.drawImage(tex,-D,-D,D*2,D*2);
+    c.rotate(spin*.76+2.06);
+    c.globalAlpha=.46;
+    c.drawImage(tex,-D*.79,-D*.79,D*1.58,D*1.58);
+    c.restore();
+
+    const bodies=(little?
+      [[.8,3.54,.070,.087,0],[.89,.32,.052,.065,1],[.58,2.07,.116,.041,2]]:
+      [[.72-.116*narrow,2.83-.45*narrow,.184,.078,0],
+       [.77-.144*narrow,-.80-.23*narrow,.237,.061,1],
+       [.57,3.84,.26,.024,2]]
+    ).map(([a,b,s,r,type])=>{
+      const angle=b+t*s,depth=sin(angle),perspective=1/(1-.19*depth*a);
+      return {x:a*D*cos(angle)*perspective,y:a*D*depth*tilt*perspective,
+        radius:D*r*perspective,depth,type};
+    });
+    if(little){
+      c.save();c.scale(1,tilt);
+      for(const a of [.58,.8,.89]){
+        c.lineWidth=1.1;c.strokeStyle='rgba(185,255,215,.24)';
+        c.beginPath();c.ellipse(0,D*.19*a*a,D*a,D*a,0,0,tau);c.stroke();
+      }
+      c.restore()
+    }
+    for(const p of bodies)if(p.depth<0)planet(c,p.x,p.y,p.radius,p.type);
+    c.save();c.globalCompositeOperation='lighter';
+    const count=little?275:1490;
+    for(let i=0;i<count;i++){
+      const s=stars[i],r=.16+.81*s.z;
+      const phi=s.phase+spin*(.78+.48/r),k=1/(1-.18*r*sin(phi));
+      const x=D*r*cos(phi)*k,y=D*(r*sin(phi)*tilt+s.y*.19)*k;
+      const v=.5+.46*sin(i+t*(1+s.z));
+      c.globalAlpha=(1-ease(r,.74,.995))*(.44+.56*v);
+      if(i%(little?18:54)===0)glint(c,x,y,(little?2:3)+v*(little?3:6),s.color);
+      else {c.fillStyle=s.color;c.fillRect(x,y,.5+v,.5+v)}
+    }
+    c.restore();
+    nucleus(c,R,t,little);
+    for(const p of bodies)if(p.depth>=0)planet(c,p.x,p.y,p.radius,p.type);
+    c.restore();
+  }
+
+  function fit(el,limit){
+    const w=el.clientWidth,h=el.clientHeight;
+    if(!w||!h)return;
+    const d=min(devicePixelRatio||1,2,limit/max(w,h));
+    const W=Math.round(w*d),H=Math.round(h*d);
+    if(el.width!==W||el.height!==H){el.width=W;el.height=H}
+  }
+
+  let pan=0,aim=0,hot=0,hover=false,last=-100,miniTime=0,miniFrame=0,visible=true;
+  const mc=mini.getContext('2d');
+  function still(){
+    if(!mc||!mini.width)return;
+    smallArms ||= makeSpiral(520);
+    const w=mini.width,h=mini.height;
+    mc.clearRect(0,0,w,h);mc.save();mc.translate(w*.5,h*.5);
+    galaxy(mc,w*(.464+hot*.014),miniTime,true,.63+pan*.035,pan);
+    mc.restore();
+  }
+  function frame(now){
+    if(!visible||document.hidden||film.open||motion.matches){miniFrame=0;return}
+    if(now-last>38){
+      miniTime+=min(.1,(now-last)/1000);last=now;
+      pan+=(aim-pan)*.15;hot+=(Number(hover)-hot)*.12;
+      still();
+    }
+    miniFrame=requestAnimationFrame(frame);
+  }
+  function resume(){
+    if(!mc||film.open||document.hidden||!visible)return;
+    fit(mini,780);still();
+    if(!miniFrame&&!motion.matches)miniFrame=requestAnimationFrame(frame);
+  }
+  portal.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch')return;
+    const b=portal.getBoundingClientRect();hover=true;aim=2*(e.clientX-b.left)/b.width-1;
+  });
+  portal.addEventListener('pointerleave',()=>{aim=0;hover=false});
+  if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;resume()
+  }).observe(portal);
+
+  // Вступление длится пять секунд. Камера движется по таймеру при любой частоте кадров.
+  const scene=sky.getContext('2d',{alpha:false});
+  let raf=0,safety=0,epoch=0,manual=false,previous=-100;
+  // Пасхалка слева над Забытой Искрой. Глаз растворяется до подлёта планеты.
+  const watcher=new Image();
+  function drawWatcher(w,h,t,narrow){
+    const presence=ease(t,.45,1.05)*(1-ease(t,1.48,2.03));
+    if(!presence||!watcher.naturalWidth)return;
+    const size=min(w*.105,h*.11,max(w*.054,min(w,h)*.085));
+    scene.save();
+    scene.translate(w*(.221-.01*t-.07*narrow),h*(.481-.022*t-.105*narrow));
+    scene.rotate(-.16);
+    scene.globalAlpha=.24*presence;
+    scene.drawImage(watcher,-size/2,-size*.42,size,size*.84);
+    scene.restore();
+  }
+  function paintIntro(t){
+    const w=sky.width,h=sky.height,narrow=1-ease(w/h,.73,1.22);
+    const fadeIn=ease(t,.04,.94),dive=unit((t-2.85)/1.44);
+    const push=1/(1-.995*pow(dive,3.5));
+    const showName=ease(t,.7,1.52)*(1-ease(t,2.84,3.52));
+    title.style.opacity=showName;
+    title.style.transform='scale('+(.925+.075*ease(t,.6,3.22))+')';
+    sky.style.opacity=fadeIn*(1-ease(t,4.14,4.36));
+    film.style.opacity=1-ease(t,4.38,5);
+    skip.style.opacity=1-ease(t,3.3,4);
+    if(t>4.33)return;
+    const base=min(w*(.565+.125*narrow),h*.856);
+    const radius=base*(.87+.065*t)*push;
+    const y=h*(.422+.078*ease(t,2.8,4.23));
+    if(radius*.135>Math.hypot(w/2,h-y)){
+      scene.fillStyle='#000';scene.fillRect(0,0,w,h);return;
+    }
+    background(scene,w,h,t,(push-1)*.84);
+    scene.save();scene.translate(w*.5,y);
+    scene.rotate(-.048+t*.024+.19*dive*dive);
+    galaxy(scene,radius,t,false,.46+.26*narrow-t*.014,0,narrow);
+    scene.restore();
+    drawWatcher(w,h,t,narrow);
+    const shade=scene.createLinearGradient(0,h*.53,0,h);
+    shade.addColorStop(0,'#00000000');shade.addColorStop(.52,'#000607b0');shade.addColorStop(1,'#00030645');
+    scene.fillStyle=shade;scene.fillRect(0,0,w,h);
+  }
+  function finish(){
+    clearTimeout(safety);cancelAnimationFrame(raf);
+    document.documentElement.classList.remove('first1127');
+    if(film.open)film.close();
+    document.documentElement.style.removeProperty('--scrollbar1127');
+    sky.width=sky.height=1;
+    largeArms=null;
+    if(manual)document.querySelector('[aria-label="Информация"]')?.focus({preventScroll:true});
+    resume();
+  }
+  function tick(now){
+    const t=(now-epoch)/1000;
+    if(t>=5){finish();return}
+    if(now-previous>=15){paintIntro(t);previous=now}
+    if(t>4.16&&!smallArms){fit(mini,780);still()}
+    raf=requestAnimationFrame(tick);
+  }
+  function launch(again){
+    if(film.open)return;
+    manual=again;
+    try{
+      if(!scene||!film.showModal){finish();return}
+      if(!watcher.src)watcher.src='texture/Site/eye_open.png';
+      const start=performance.now();
+      const bar=window.innerWidth-document.documentElement.clientWidth;
+      document.documentElement.style.setProperty('--scrollbar1127',bar+'px');
+      film.style.opacity=1;title.style.opacity=0;sky.style.opacity=0;skip.style.opacity=0;
+      film.showModal();document.documentElement.classList.remove('first1127');
+      fit(sky,1800);
+      safety=setTimeout(finish,6400);
+      largeArms=makeSpiral(min(1024,max(760,sky.width)));
+      epoch=max(start,performance.now()-240);previous=-100;
+      raf=requestAnimationFrame(tick);
+    }catch(error){finish();console.warn('Вселенная 1127',error)}
+  }
+  skip.onclick=finish;
+  film.oncancel=e=>{e.preventDefault();finish()};
+  replay.onclick=()=>{closeModal();launch(true)};
+  window.addEventListener('resize',()=>{if(film.open)fit(sky,1800);else resume()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume()});
+  window.addEventListener('pagehide',()=>{if(film.open)finish()});
+  motion.addEventListener?.('change',()=>{if(motion.matches&&film.open)finish();else resume()});
+  if(document.documentElement.classList.contains('first1127'))launch(false);
+  else resume();
+})();
+
 </script>
 <script src="winter.js"></script>
 <script src="mellt-profile.js"></script>
