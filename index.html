@@ -214,6 +214,9 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 #assistantLauncher #mellt-assistant{position:static}
 #assistantLauncher:hover span{border-color:var(--accent)}
 @media(max-width:900px){#assistantLauncher{right:10px;bottom:10px}#assistantLauncher span{font-size:12px;padding:4px 8px}#mellt-chatbox{bottom:128px;max-height:calc(100dvh - 144px)}}
+</style><style>
+@media(max-width:900px){#side #nav,.side .nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}#side #nav a,.side .nav a{flex-direction:column;justify-content:center;gap:3px;font-size:14px}}
+@media(max-width:660px){#side #nav,.side .nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}#side #nav a,.side .nav a{flex-direction:row;min-height:40px;padding:4px 1px;font-size:clamp(12px,3.55vw,15px)}#side #nav a img.ic,.side .nav a img{width:20px;height:20px;flex:0 0 20px}}
 </style></head>
 <body>
 
@@ -288,11 +291,17 @@ const SECTIONS = [
   { group:"Контент", icon:"texture/Site/wiki.png", title:"Вики", href:"wiki.html" },
   { group:"Контент", icon:"texture/Site/games.png", title:"Игры", href:"games_index.html" },
   { group:"Контент", icon:"texture/Site/thinks.png", title:"Мысли", href:"thinks.html" },
+  { group:"Контент", icon:"texture/Site/universe.png", title:"Вселенная", href:"universe.html" },
+
   { group:"Архив", icon:"texture/Site/old.png", title:"Старый дизайн", href:"old_index.html" },
 ];
 
 // ok (зелёный), big (жёлтый), start (фиолетовый), secret (красный глюк)
 const NEWS = [
+  {date: "27.12.2026",type: "ok",text: [
+    "Новая вкладка «Вселенная»!",
+    "Сегодня больше думал, чем делал. Вчера написал в Вики про Вселенную сайта, а сегодня уже захотелось её показать. Пока во вкладке можно заглянуть в чёрную дыру :)"
+  ]},
   {date: "26.12.2026",type: "ok",text: [
   "Обновление и пополнение Вики",
   "На удивление вики приходится обновлять чаще чем игры, потому что там болше важного контента. Сегодня я добавил новые статьи, которые расказывают о Вселенной сайта!"

@@ -301,7 +301,10 @@ body:has(.wiki-page dialog[open]){overflow:hidden}
 #wiki-article .illustration img:focus-visible{outline:2px solid var(--accent)}
 
 </style>
-</head>
+<style>
+@media(max-width:900px){#side #nav,.side .nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}#side #nav a,.side .nav a{flex-direction:column;justify-content:center;gap:3px;font-size:14px}}
+@media(max-width:660px){#side #nav,.side .nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}#side #nav a,.side .nav a{flex-direction:row;min-height:40px;padding:4px 1px;font-size:clamp(12px,3.55vw,15px)}#side #nav a img.ic,.side .nav a img{width:20px;height:20px;flex:0 0 20px}}
+</style></head>
 <body>
 
 <aside class="side" id="side">
@@ -437,7 +440,7 @@ body:has(.wiki-page dialog[open]){overflow:hidden}
 <div class="quote-box">А если хочешь узнать, что об этом думает сам Меллт, попробуй написать ему «1127» <a href="index.html">на главной странице</a>.</div><div class="quote-box">Только не говорите, что это я вам подсказал.</div>
 </section>
 
-<section id="universe" data-story="20" data-category="Законы вселенной" data-summary="Что общего у Энитуса и Забытой Искры, куда ведут страницы сайта и почему на карте 1127 столько пустых мест." data-icon="texture/Site/universe-1127.png" data-terms="вселенная 1127|вселенной 1127|вселенную 1127|мультивселенная|мультивселенной">
+<section id="universe" data-story="20" data-category="Законы вселенной" data-summary="Что общего у Энитуса и Забытой Искры, куда ведут страницы сайта и почему на карте 1127 столько пустых мест." data-icon="texture/Site/universe.png" data-terms="вселенная 1127|вселенной 1127|вселенную 1127|мультивселенная|мультивселенной">
 <h1>Вселенная 1127</h1>
 <p>Если в «Океании» сесть в лодку и очень долго плыть в одну сторону, можно ли в итоге добраться до дома Меллта на Забытой Искре?</p>
 <p>Боюсь, что на лодке придётся плыть довольно долго. Особенно когда закончится океан.</p>
@@ -626,6 +629,8 @@ const SECTIONS = [
   { group:"Контент", icon:"texture/Site/wiki.png", title:"Вики", href:"wiki.html" },
   { group:"Контент", icon:"texture/Site/games.png", title:"Игры", href:"games_index.html" },
   { group:"Контент", icon:"texture/Site/thinks.png", title:"Мысли", href:"thinks.html" },
+  { group:"Контент", icon:"texture/Site/universe.png", title:"Вселенная", href:"universe.html" },
+
   { group:"Архив", icon:"texture/Site/old.png", title:"Старый дизайн", href:"old_index.html" },
 ];
 

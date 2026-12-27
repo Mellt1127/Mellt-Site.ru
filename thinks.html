@@ -52,7 +52,10 @@ iframe.form-frame{display:block;width:100%;height:min(72vh,760px);border:0;borde
     font-size:clamp(12px,3.55vw,15px);padding:6px 1px 8px}
 }
 </style>
-</head>
+<style>
+@media(max-width:900px){#side #nav,.side .nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}#side #nav a,.side .nav a{flex-direction:column;justify-content:center;gap:3px;font-size:14px}}
+@media(max-width:660px){#side #nav,.side .nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}#side #nav a,.side .nav a{flex-direction:row;min-height:40px;padding:4px 1px;font-size:clamp(12px,3.55vw,15px)}#side #nav a img.ic,.side .nav a img{width:20px;height:20px;flex:0 0 20px}}
+</style></head>
 <body>
 <div class="layout">
 <aside class="side">
@@ -64,8 +67,12 @@ iframe.form-frame{display:block;width:100%;height:min(72vh,760px);border:0;borde
     <a href="wiki.html"><img src="texture/Site/wiki.png" alt="">Вики</a>
     <a href="games_index.html"><img src="texture/Site/games.png" alt="">Игры</a>
     <a class="active" aria-current="page" href="thinks.html"><img src="texture/Site/thinks.png" alt="">Мысли</a>
+<a href="universe.html"><img src="texture/Site/universe.png" alt="">Вселенная</a>
+
     <div class="nav-label">Архив</div>
     <a href="old_index.html"><img src="texture/Site/old.png" alt="">Старый дизайн</a>
+    <div class="nav-label">Вселенная</div>
+    
   </nav>
  
 </aside>
