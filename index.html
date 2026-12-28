@@ -108,6 +108,10 @@ html.first1127::after{content:"";position:fixed;inset:0;background:#000;z-index:
 @keyframes open1127{to{visibility:hidden}}
 html:has(#film1127[open]){overflow:hidden;padding-right:var(--scrollbar1127,0px)}
 #film1127{position:fixed;margin:0;padding:0;inset:0;max-width:none;max-height:none;width:100%;height:100%;border:0;background:black;overflow:hidden;color:#f4d493;user-select:none;touch-action:manipulation}
+#load1127{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;color:#c6ebd9;text-align:center;font:15px system-ui;animation:showLoad .2s .15s both}
+#load1127::before{content:"✦";display:block;color:#a6ffd4;font:36px Georgia;text-shadow:0 0 22px #45fcb4;margin-bottom:10px}
+#load1127::after{content:"";display:block;height:2px;background:#a6ffd4;transform:scaleX(var(--progress,0));transition:transform .1s;margin-top:14px}
+@keyframes showLoad{from{opacity:0}to{opacity:1}}
 #film1127::backdrop{background:transparent}
 #sky1127{position:absolute;inset:0;width:100%;height:100%}
 #name1127{position:absolute;left:0;right:0;top:76%;translate:0 -50%;text-align:center;pointer-events:none;white-space:nowrap;filter:drop-shadow(0 2px 6px #000) drop-shadow(0 0 16px #92610855)}
@@ -363,6 +367,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
       <path d="M237 12l13-10 13 10-13 10z" fill="none" stroke="#ffdf92" stroke-width=".8"/>
     </svg>
   </div>
+  <div id="load1127" role="status" hidden>Загрузка Вселенной…</div>
   <button type="button" id="skip1127" autofocus>Пропустить ›</button>
 </dialog>
 
@@ -913,7 +918,9 @@ eye.addEventListener("mouseleave", () => {
 
   // Вступление длится пять секунд. Камера движется по таймеру при любой частоте кадров.
   const scene=sky.getContext('2d',{alpha:false});
-  let raf=0,safety=0,epoch=0,manual=false,previous=-100;
+  let raf=0,elapsed=0,manual=false,previous=null;
+  const loader=byId('load1127');
+  const fitIntro=()=>fit(sky,innerWidth<800?1280:1800);
   // Зелёный Глаз. У звёзд созвездия свой генератор, чтобы не менять галактику.
   const constellation=(()=>{
     let seed=1127;
@@ -966,7 +973,7 @@ eye.addEventListener("mouseleave", () => {
     title.style.opacity=showName;
     title.style.transform='scale('+(.925+.075*ease(t,.6,3.22))+')';
     sky.style.opacity=fadeIn*(1-ease(t,4.14,4.36));
-    film.style.opacity=1-ease(t,4.38,5);
+    film.style.opacity=1-ease(t,4.38,5.58);
     skip.style.opacity=1-ease(t,3.3,4);
     if(t>4.33)return;
     const base=min(w*(.565+.125*narrow),h*.856);
@@ -986,7 +993,7 @@ eye.addEventListener("mouseleave", () => {
     scene.fillStyle=shade;scene.fillRect(0,0,w,h);
   }
   function finish(){
-    clearTimeout(safety);cancelAnimationFrame(raf);
+    cancelAnimationFrame(raf);loader.hidden=true;
     document.documentElement.classList.remove('first1127');
     if(film.open)film.close();window.MelltMix?.finish();
     document.documentElement.style.removeProperty('--scrollbar1127');
@@ -995,28 +1002,59 @@ eye.addEventListener("mouseleave", () => {
     if(manual)document.querySelector('[aria-label="Информация"]')?.focus({preventScroll:true});
     resume();
   }
+  function nextFrame(fn){
+    raf=requestAnimationFrame(now=>{
+      if(!film.open)return;
+      try{fn(now)}catch(error){finish();console.warn('Вселенная 1127',error)}
+    });
+  }
   function tick(now){
-    const t=(now-epoch)/1000;
-    if(t>=5){finish();return}
-    if(now-previous>=15){paintIntro(t);previous=now}
-    if(t>4.16&&!smallArms){fit(mini,780);still()}
-    raf=requestAnimationFrame(tick);
+    if(previous===null)previous=now;
+    const dt=now-previous;
+    if(dt>=15){
+      elapsed+=min(dt,66)/1000;
+      previous=now;
+      paintIntro(elapsed);
+      if(elapsed>=5.58){finish();return}
+    }
+    nextFrame(tick);
   }
   function launch(again){
     if(film.open)return;
     manual=again;
     try{
       if(!scene||!film.showModal){finish();return}
-      const start=performance.now();
       const bar=window.innerWidth-document.documentElement.clientWidth;
       document.documentElement.style.setProperty('--scrollbar1127',bar+'px');
-      film.style.opacity=1;title.style.opacity=0;sky.style.opacity=0;skip.style.opacity=0;
+      film.style.opacity=skip.style.opacity=1;
+      title.style.opacity=sky.style.opacity=0;
+      loader.style.setProperty('--progress',0);
+      loader.hidden=false;
       film.showModal();document.documentElement.classList.remove('first1127');
-      fit(sky,1800);
-      safety=setTimeout(finish,6400);
-      largeArms=makeSpiral(min(1024,max(760,sky.width)));
-      epoch=max(start,performance.now()-240);window.MelltMix?.intro(epoch);previous=-100;
-      raf=requestAnimationFrame(tick);
+      fitIntro();
+      // Готовим обе галактики до запуска звука и отсчёта времени.
+      const jobs=[
+        ()=>{largeArms ||= makeSpiral(min(1024,max(700,sky.width)))},
+        ()=>{hole ||= makeHole()},
+        ()=>{disc ||= accretion()},
+        ...[0,1,2].map(type=>()=>{planets[type] ||= makePlanet(type)}),
+        ()=>{fit(mini,780);still()},
+        ()=>paintIntro(0)
+      ];
+      let i=0;
+      function prepare(){
+        if(i<jobs.length){
+          jobs[i++]();
+          loader.style.setProperty('--progress',i/jobs.length);
+          nextFrame(prepare);
+          return;
+        }
+        loader.hidden=true;
+        elapsed=0;previous=null;
+        window.MelltMix?.intro(performance.now());
+        nextFrame(tick);
+      }
+      nextFrame(()=>nextFrame(prepare));
     }catch(error){finish();console.warn('Вселенная 1127',error)}
   }
   function prepareFlight(rect){
@@ -1035,8 +1073,8 @@ eye.addEventListener("mouseleave", () => {
   skip.onclick=finish;
   film.oncancel=e=>{e.preventDefault();finish()};
   replay.onclick=()=>{closeModal();launch(true)};
-  window.addEventListener('resize',()=>{if(film.open)fit(sky,1800);else resume()});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume()});
+  window.addEventListener('resize',()=>{if(film.open)fitIntro();else resume()});
+  document.addEventListener('visibilitychange',()=>{previous=null;if(!document.hidden)resume()});
   window.addEventListener('pagehide',()=>{if(film.open)finish()});
   motion.addEventListener?.('change',()=>{if(motion.matches&&film.open)finish();else resume()});
   if(document.documentElement.classList.contains('first1127'))launch(false);
@@ -1044,7 +1082,7 @@ eye.addEventListener("mouseleave", () => {
 })();
 
 </script>
-<script src="winter.js"></script>
+<script src="winter.js?v=soft1"></script>
 <script src="mellt-profile.js?v=chat1"></script>
 <script src="mellt-assistant.js"></script>
 </body>
