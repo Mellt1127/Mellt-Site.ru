@@ -8,6 +8,19 @@ function get(k){try{return localStorage.getItem(k)??mem.get(k)}catch{local=false
 function put(k,v){mem.set(k,v);try{localStorage.setItem(k,v)}catch{local=false}}
 function json(k){try{return JSON.parse(get(k))||{}}catch{return {}}}
 const now=new Date(),winter=now.getFullYear()===2026&&now.getMonth()===11;
+if(!demo){
+  const inbox='mellt.inbox.v1.';
+  const visit=({'AoS.html':'spark','oceania.html':'ocean','secret.html':'eye'})[file];
+  if(visit && !(visit==='eye' && Number(get('mellt.eye.until'))>Date.now())){
+    if(!get(inbox+visit))put(inbox+visit,'new');
+    if(!get(inbox+'site')||get(inbox+'site')==='new')put(inbox+'site','skip');
+  }else if(['wiki.html','games_index.html','thinks.html'].includes(file)&&!get(inbox+'site')){
+    const first=get(inbox+'first');
+    if(!first)put(inbox+'first',file);
+    else if(first!==file)put(inbox+'site','new');
+  }
+}
+
 const awards=[
  ['hello','Первый шаг','Зайти на сайт.','icon_logo'],
  ['winter','Первый снег','Заглянуть на сайт в декабре 2026 года.','Logo'],
