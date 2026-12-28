@@ -169,6 +169,21 @@ function draw(){
 }
 btn.onclick=()=>{draw();box.showModal()};
 q('#ppClose').onclick=()=>box.close();
+if('closedBy' in box){
+ box.closedBy='any';
+}else{
+ // Older browsers report clicks on the backdrop as clicks on the dialog.
+ const outside=e=>{
+  const r=box.getBoundingClientRect();
+  return e.target===box&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);
+ };
+ let startedOutside=false;
+ box.addEventListener('pointerdown',e=>{startedOutside=outside(e)});
+ box.addEventListener('click',e=>{
+  if(startedOutside&&outside(e))box.close();
+  startedOutside=false;
+ });
+}
 q('#ppEdit').onclick=()=>{q('form').hidden=!q('form').hidden;q('input').value=have('nick')||'';q('input').focus()};
 q('form').onsubmit=e=>{e.preventDefault();put(key+'nick',q('input').value.trim());q('form').hidden=true;draw()};
 if(demo)btn.click()
