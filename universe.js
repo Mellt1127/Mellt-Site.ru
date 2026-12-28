@@ -360,6 +360,35 @@ function watcher(t,w,h){
  }
  c.restore();
 }
+
+const titleButton=byId('history'), story=byId('chronicle'), hint=byId('beyond');
+let pinned=false,hideTimer,questionTimer,exitTimer;
+function dismiss(){
+ clearTimeout(hideTimer);clearTimeout(questionTimer);clearTimeout(exitTimer);
+ story.hidden=hint.hidden=true;pinned=false;
+ titleButton.setAttribute('aria-expanded','false');
+}
+function readStory(stick){
+ if(!story.hidden){clearTimeout(hideTimer);pinned=stick;return}
+ dismiss();pinned=stick;story.hidden=false;story.scrollTop=0;
+ titleButton.setAttribute('aria-expanded','true');
+}
+titleButton.onpointerenter=e=>{if(e.pointerType==='mouse')readStory(false)};
+titleButton.onclick=()=>pinned?dismiss():readStory(true);
+for(const el of [story,titleButton]){
+ el.addEventListener('pointerleave',()=>{if(!pinned&&!story.hidden)hideTimer=setTimeout(dismiss,350)});
+ el.addEventListener('pointerenter',()=>clearTimeout(hideTimer));
+}
+byId('shut').onclick=()=>{dismiss();titleButton.focus({preventScroll:true})};
+document.addEventListener('pointerdown',e=>{if(!story.contains(e.target)&&!titleButton.contains(e.target))dismiss()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()});
+document.addEventListener('focusin',e=>{if(!story.contains(e.target)&&!titleButton.contains(e.target))dismiss()});
+for(const button of map.querySelectorAll('.arrow'))button.onclick=()=>{
+ dismiss();hint.hidden=false;
+ const question=hint.querySelector('em');question.hidden=true;
+ questionTimer=setTimeout(()=>question.hidden=false,1450);
+ exitTimer=setTimeout(dismiss,4800);
+};
 const core=byId('core');
 function place(el,x,y,size){
  el.style.left=x+'px';el.style.top=y+'px';el.style.width=size+'px';

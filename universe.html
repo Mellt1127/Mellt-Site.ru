@@ -103,8 +103,8 @@ button,input{font-family:inherit}
 .top{z-index:21}
 #map{position:relative;isolation:isolate;overflow:hidden;flex:1;min-height:530px;background:#010708;container-type:inline-size}
 #sky{position:absolute;width:100%;height:100%;inset:0}
-#map h1{position:absolute;bottom:6%;width:100%;text-align:center;pointer-events:none;color:#f7dea4;letter-spacing:.11em;text-transform:uppercase;font:normal clamp(21px,4.6cqw,66px)/1.1 Georgia,serif;letter-spacing:.11em;text-shadow:0 2px 18px #ffcb643b}
-#map h1:after{content:"✦";display:block;width:40%;margin:12px auto 0;font:18px/1 Georgia;color:#e3c88a;background:linear-gradient(90deg,transparent,#c6b47a 42%,transparent 42% 58%,#c6b47a 58%,transparent) center/100% 1px no-repeat}
+#map .caption{position:absolute;bottom:6%;width:100%;text-align:center;pointer-events:none;color:#f7dea4;letter-spacing:.11em;text-transform:uppercase;font:normal clamp(21px,4.6cqw,66px)/1.1 Georgia,serif;letter-spacing:.11em;text-shadow:0 2px 18px #ffcb643b}
+#map .caption:after{content:"✦";display:block;width:40%;margin:12px auto 0;font:18px/1 Georgia;color:#e3c88a;background:linear-gradient(90deg,transparent,#c6b47a 42%,transparent 42% 58%,#c6b47a 58%,transparent) center/100% 1px no-repeat}
 .world{position:absolute;left:0;top:0;display:grid;place-items:center;min-width:44px;min-height:44px;aspect-ratio:1;border:0;border-radius:100%;padding:0;background:none;color:white;cursor:pointer;transform:translate(-50%,-50%);text-align:center;touch-action:manipulation}
 .world canvas{width:190%;height:190%;position:absolute;pointer-events:none;transition:transform .35s}
 .world span{position:absolute;top:calc(100% + 9px);width:max-content;max-width:min(32cqw,210px);color:#e6fff6;font:normal clamp(14px,1.6cqw,22px)/1.15 Georgia;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000,0 0 7px #000,0 0 14px #000;transition:transform .25s}
@@ -112,8 +112,8 @@ button,input{font-family:inherit}
 #spark:is(:hover,:focus-visible) span::before,#ocean:is(:hover,:focus-visible) span::before{display:block;content:"ПЛАНЕТА";letter-spacing:.18em;font:600 10px/1.6 system-ui;letter-spacing:.18em}
 #map:fullscreen{height:100dvh;width:100vw;min-height:0}
 @media(max-height:460px) and (orientation:landscape){
- #map:fullscreen h1{font-size:21px;bottom:2%}
- #map:fullscreen h1:after{display:none}
+ #map:fullscreen .caption{font-size:21px;bottom:2%}
+ #map:fullscreen .caption:after{display:none}
  #map:fullscreen .world span{font-size:13px;top:100%}
 }
 .world small{display:block;color:#ffdf9a;font:600 10px/1.6 system-ui;letter-spacing:.17em;text-transform:uppercase}
@@ -143,8 +143,29 @@ button,input{font-family:inherit}
 #detail small{display:block;font:13px system-ui;color:#a6cbb8;margin:14px 0 0}
 #detail form div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 @media(max-width:900px){body{display:flex;flex-direction:column;min-height:100dvh}.main{min-height:0;flex:1}#map{min-height:510px}}
-@media(max-width:600px){.tools{top:10px;right:10px;bottom:auto}.tools button{width:36px;height:36px}#map h1{bottom:5%}#core{font-size:13px}#detail canvas{width:135px;height:135px}}
+@media(max-width:600px){.tools{top:10px;right:10px;bottom:auto}.tools button{width:36px;height:36px}#map .caption{bottom:5%}#core{font-size:13px}#detail canvas{width:135px;height:135px}}
 @media(prefers-reduced-motion:reduce){.world *{transition:none!important}}
+
+.caption .row{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.8cqw,26px)}
+.caption h1{font:inherit;letter-spacing:inherit}
+.caption button{pointer-events:auto;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-shadow:inherit;min-height:44px;white-space:nowrap;transition:transform .23s,color .23s}
+.caption .arrow{display:grid;place-items:center;width:44px;color:#e3c88a}
+.caption .arrow:first-child svg{transform:rotate(180deg)}
+.caption button:is(:hover,:focus-visible),#history[aria-expanded=true]{transform:scale(1.055);color:#fff3c9;filter:drop-shadow(0 0 8px #f4c57877)}
+#chronicle,#beyond{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(6% + clamp(44px,5.1cqw,74px) + 42px);width:min(510px,94%);max-height:calc(88% - 115px);overflow:auto;z-index:5;border:1px solid #517965;border-radius:20px;padding:24px;background:radial-gradient(ellipse at top,#163e35,#061712 82%);box-shadow:0 12px 60px #000b;color:#e5eee3;font:17px/1.42 Georgia,serif}
+#chronicle h2{color:#f7dea4;font:normal 25px Georgia;margin-right:28px}
+#chronicle p{margin-top:12px}
+#chronicle p:last-child{color:#b4edce}
+#shut{position:absolute;top:10px;right:10px;width:38px;height:38px;border:1px solid #487262;border-radius:50%;background:#102921;color:#ffeab9;cursor:pointer;font-size:21px}
+#beyond{width:max-content;max-width:92%;padding:13px 22px;text-align:center;color:#ffebba}
+#beyond em{display:block;color:#a6e5bb;margin-top:5px}
+@container(max-width:600px){
+ #map .caption{font-size:min(5.2cqw,24px)}
+ .caption .row{gap:4px}
+ .caption .arrow svg{width:26px}
+ #chronicle{font-size:16px;padding:18px}
+}
+@media(prefers-reduced-motion:reduce){.caption button{transition:none}}
 </style></head>
 <body>
 
@@ -165,7 +186,21 @@ button,input{font-family:inherit}
 
 <main id="map" aria-label="Интерактивная карта">
 <canvas id="sky" aria-hidden="true"></canvas>
-<h1>Вселенная 1127</h1>
+<div class="caption"><div class="row">
+<button class="arrow" aria-label="Предыдущая вселенная"><svg width="35" height="22" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 11h29m-9-8 9 8-9 8"/><path fill="currentColor" stroke="none" d="M1 11l5-3 5 3-5 3z"/></svg></button>
+<h1><button id="history" aria-expanded="false" aria-controls="chronicle">Вселенная 1127</button></h1>
+<button class="arrow" aria-label="Следующая вселенная"><svg width="35" height="22" viewBox="0 0 36 22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 11h29m-9-8 9 8-9 8"/><path fill="currentColor" stroke="none" d="M1 11l5-3 5 3-5 3z"/></svg></button>
+</div></div>
+<section id="chronicle" hidden aria-labelledby="chronicleTitle">
+<button id="shut" aria-label="Закрыть историю">×</button>
+<h2 id="chronicleTitle">Вселенная 1127</h2>
+<p>Этой Вселенной уже миллионы лет. А если посчитать все миры, которые нам удалось найти, хватит пальцев одной руки.</p>
+<p>Когда-то здесь случилась катастрофа. Целые народы покинули родные планеты. Говорят, некоторые ушли так далеко, что оказались за пределами самой Вселенной.</p>
+<p>Сколько миров уцелело? Может, мы просто ещё не знаем, где их искать.</p>
+<p>У Вселенной был свой хранитель. Вместе с ангелами он должен был оберегать её. Куда он исчез, никто не знает.</p>
+<p>Посмотри чуть выше чёрной дыры. За этой Вселенной до сих пор кто-то наблюдает. Только не тот, кому положено.</p>
+</section>
+<div id="beyond" role="status" hidden>Пока что это единственная вселенная.<em hidden>Пока что?</em></div>
 <a class="world" id="core" href="index.html" aria-label="Mellt Site, на главную">Mellt Site</a>
 <button class="world" id="spark" aria-label="Планета Забытая Искра"><canvas></canvas><span>Забытая Искра</span></button>
 <button class="world" id="ocean" aria-label="Планета Океания"><canvas></canvas><span>Океания</span></button>
@@ -242,5 +277,5 @@ eye.addEventListener("mouseleave", () => {
 
 </script>
 <script src="mellt-profile.js?v=1127map2"></script>
-<script src="universe.js?v=2"></script>
+<script src="universe.js?v=3"></script>
 </body></html>
