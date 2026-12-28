@@ -283,6 +283,44 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 .mellt-feedback{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
 .mellt-feedback button{background:var(--panel);color:var(--accent);border:1px solid var(--line);border-radius:16px;padding:6px 9px;cursor:pointer;font:13px system-ui}
 .mellt-feedback button:hover{border-color:var(--accent)}
+</style><style>
+/* Миниатюры журнала */
+.n.ok,.n.feature,.n.first{position:relative;overflow:hidden;isolation:isolate}
+.n.ok{background:radial-gradient(ellipse at 100% 0,#23543666,transparent 70%),linear-gradient(125deg,#102b1c,#0b1c14);border-color:#29533b;border-left-color:var(--c)}
+.news .n.ok p+p{color:#b6cdbd}
+.n.ok time{color:#7bda96}
+.n.ok::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 30%,#a7ffd51a,transparent 70%);transform:translateX(-110%)}
+.n.feature{border-color:#856936;border-left-color:var(--c);background:radial-gradient(ellipse 96% 120px at 85% 0,var(--sky),transparent),linear-gradient(145deg,#222218,#141914)}
+.n.feature time{display:block;height:43px;letter-spacing:.04em}
+.news .n.feature p:first-of-type{color:#ffe7a9;font-size:17px}
+.news .n.feature p+p{color:#d4ceba}
+.feature a{color:inherit;text-decoration:none}
+.feature a::after{content:"";position:absolute;inset:0}
+.feature:has(a):hover{border-color:#ffdc88}
+.feature a::before{content:"↗";float:right;margin-left:4px;color:#dab76f;font:16px Georgia}
+.n.cosmos{--sky:#145d51}
+.n.isles{--sky:#164f62}
+.n.network{--sky:#493858}
+.n.ruins{--sky:#31563e}
+.scenery{position:absolute;right:0;top:0;width:min(205px,65%);height:68px;pointer-events:none;z-index:-1}
+.scenery .lit{filter:drop-shadow(0 0 3px currentColor)}
+.n.first:not(.original){background:radial-gradient(ellipse at 90% 0,#58367070,transparent 67%),linear-gradient(140deg,#20192d,#14161f)}
+.news .n.first p+p{color:#c6bbd2}
+.n.first time{color:#d1a7ff}
+.clockface{position:absolute;bottom:-37px;right:-30px;width:146px;color:#c595fa;opacity:.105;z-index:-1}
+.n.first .ribbon{max-width:100%;text-align:center;line-height:1.55}
+@media(prefers-reduced-motion:no-preference){
+ .n.ok:hover::after{animation:skim 1.25s ease-out}
+ .scenery .lit{animation:shinePoint 3s ease-in-out infinite alternate}
+ .feature:nth-child(even) .lit{animation-delay:-2s}
+ .feature .float{transition:transform .65s ease}
+ .feature:hover .float{transform:translateY(-3px)}
+ .first:hover .hand{transform-origin:60px 60px;animation:tickOnce 2.4s ease-in-out}
+ @keyframes skim{to{transform:translateX(110%)}}
+ @keyframes shinePoint{from{opacity:.64}to{opacity:1}}
+ @keyframes tickOnce{to{transform:rotate(360deg)}}
+}
+
 </style></head>
 <body>
 <dialog id="film1127" aria-label="Вступление. Вселенная 1127">
@@ -377,6 +415,10 @@ const SECTIONS = [
 
 // ok (зелёный), big (жёлтый), start (фиолетовый), secret (красный глюк)
 const NEWS = [
+  {date:"28.12.2026",type:"big",scene:"cosmos",href:"universe.html",text:[
+    "Вселенная 1127 доступна!",
+    "Наконец-то доделал карту Вселенной! Делал её больше для красоты, но теперь можно увидеть, как устроен мой мир, и даже дать имя своей планете."
+  ]},
   {date: "28.12.2026",type: "life",text: [
     "Оживил сайт!",
     "Сегодня добавил музыку и звуки достижений. Громкость можно настроить отдельно. А у «Приключений Искры» появилась заставка в виде комикса!"
@@ -401,15 +443,15 @@ const NEWS = [
   "Улучшения Вики и сайта!",
   "Сегодня обновил Вики и подготовил её к будущим пополнениям. А ещё поработал над мобильной версией сайта - теперь с телефона заходить и играть стало намного удобнее!"
 ]},
-{date: "20.12.2026",type: "big",text: [
+{date: "20.12.2026",scene:"ruins",href:"AoS.html",type: "big",text: [
   "Приключения Искры 2.0!",
   "Практически полностью переработал игру! Теперь есть сохранения, новые предметы, биомы и сюжет, раскрывающий тайны прошлого Меллта. Уже можно играть! ✨"
 ]},
-{date: "19.12.2026",type: "big",text: [
+{date: "19.12.2026",scene:"network",href:"thinks.html",type: "big",text: [
   "Пространство мыслей открыто!",
     "Совершенно новый раздел, который я придумал и собрал с нуля именно сегодня. Идеи, персонажи и сюжеты на одной карте. Заходите первыми и присылайте свои вопросы и идеи!"
 ]},
-{date: "18.12.2026",type: "big",text: [
+{date: "18.12.2026",scene:"isles",href:"oceania.html",type: "big",text: [
   "Океания: первая глава завершена!",
   "В Океанию уже можно играть: первая глава готова, а остров ждёт исследователей. А также обновил интерфейс и добавил иконки - теперь играть стало удобнее и приятнее!"
 ]},
@@ -421,11 +463,11 @@ const NEWS = [
   "Зимние обновления и улучшения!",
   "Добавлены тематические декорации, улучшен сайт и анонсирован будущий контент, проводится ряд технических работ для оптимизации всего сайта. (Тематический дизайн временный)"
 ]},
-{date: "15.12.2026",type: "start",text: [
+{date: "15.12.2026",ribbon:"Конец года",type: "start",text: [
   "Конец года!",
   "В конце года, в последний месяц, я провожу небольшие обновления и технические работы: улучшаю работу сайта, исправляю ошибки и дорабатываю новый дизайн. ✨"
 ]},
-{date: "05.12.2026",type: "start",text: [
+{date: "05.12.2026",ribbon:"Долгое отсутствие",type: "start",text: [
   "Я вернулся!",
   "Выкатил большое обновление интерфейса: новый дизайн, боковое меню и две темы. Это большое обновление спустя долгое время. Дальше - больше!"
 ]},
@@ -474,8 +516,50 @@ const decorations = {
   certificate: '<svg class="seal" viewBox="0 0 48 56" aria-hidden="true"><path fill="#ba853c" d="M12 28 8 53l10-6 5 7 3-23 6 22 3-8 9 4-9-24Z"/><circle cx="24" cy="21" r="19" fill="#58411c" stroke="#fdd88a" stroke-width="2.5" stroke-dasharray="2 1"/><circle cx="24" cy="21" r="15" fill="#a16b20" stroke="#ffe6a7"/><path fill="#fff3ba" d="M24 7Q25 20 36 21Q25 22 24 35Q23 22 12 21Q23 20 24 7"/></svg>',
   first: '<span class="ribbon">Первая запись</span>'
 };
-$("#news").innerHTML = NEWS.map(n =>
-  `<div class="n${n.type==="secret"?" secret":n.type==="life"?" life":n.special?" "+n.special:""}" style="--c:${COLORS[n.type] || COLORS.ok}">${decorations[n.special]||""}<time>${n.date}</time>${n.text.map(t => `<p>${t}</p>`).join("")}</div>`).join("");
+const star=(x,y,r,color='#ffeca7')=>`<path class="lit" style="color:${color}" fill="currentColor" transform="translate(${x} ${y}) scale(${r/10})" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>`;
+const scenes={
+ cosmos:`<g transform="translate(113 33) rotate(-13)">
+ <g fill="none" stroke="#77ffda" stroke-width=".8">
+ ${Array.from({length:13},(_,i)=>`<ellipse rx="${33+i*3.4}" ry="${5+i*1.25}" opacity="${.5-i*.036}" stroke-dasharray="${i+1} 2 3 2"/>`).join('')}
+ <ellipse rx="65" ry="5" stroke="#d7ffec"/><ellipse rx="54" ry="3" stroke-width="2"/>
+ </g><circle r="17" fill="#010506" stroke="#acffda" stroke-width="2.4" class="lit" style="color:#6bffd3"/>
+ <circle r="19.5" fill="none" stroke="#57ebaa"/></g>
+ <circle cx="57" cy="45" r="5" fill="#83d8aa"/><circle cx="55" cy="44" r="4.3" fill="#18504c"/>
+ <circle cx="164" cy="13" r="4" fill="#76ceff"/><circle cx="165" cy="12" r="3.3" fill="#234a67"/>
+ ${star(74,14,4)}${star(151,50,5)}${star(22,33,3)}`,
+ ruins:`<path fill="#294e44" d="M8 57 39 40 56 48 90 23 122 44 156 29 178 42 204 23V62H8Z"/>
+ <path fill="#18372f" d="M0 64 45 52 72 56 113 40 153 53 198 30 205 32V65Z"/>
+ <g class="float"><path fill="#102c2c" d="M72 38H148L141 47H133V51H126L121 57H115L110 65 104 54H96L92 49H82Z"/>
+ <path stroke="#a9e3b7" stroke-width="4" d="M81 38V28M91 38V20M100 38V12M120 38V12M129 38V20M139 38V28"/>
+ <path stroke="#dbffce" stroke-width="2" d="M76 28h10m0-8h10m-1-8h30m-1 8h10m0 8h10M71 38h78"/>
+ ${star(110,25,9,'#94ffdf')}</g>
+ <path fill="#fbe8b6" d="M166 10a12 12 0 1 0 10 17A13 13 0 0 1 166 10"/>${star(55,24,5)}`,
+ network:`<g stroke="#c8b3fb" stroke-width=".85" fill="none" opacity=".8"><path d="M19 48 57 17 106 35 134 8 180 22 161 55 106 35 71 56 19 48M57 17 71 56M134 8 161 55M180 22 106 35M57 17 38 0M180 22 205 8"/></g>
+ ${[[19,48],[57,17],[134,8],[180,22],[161,55],[71,56]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.4" fill="#352744" stroke="#e1c2ff"/>`).join('')}
+ <circle cx="106" cy="35" r="13" stroke="#fddaa5" fill="#382943"/>${star(106,35,11)}${star(84,11,4)}${star(190,44,4)}`,
+ isles:`<circle cx="139" cy="28" r="17" fill="#ffd495"/>
+ <path fill="#23768a" d="M4 42Q28 34 56 40T106 40T157 40T205 36V55Q149 63 72 54Z"/>
+ <path fill="#f6ce81" d="M65 45Q108 25 153 45Q119 54 65 45"/>
+ <path fill="#4a9569" d="M77 42Q91 32 102 37Q120 28 139 42Z"/>
+ <path d="M104 40Q108 27 99 17M118 39Q117 30 123 25" stroke="#653e21" stroke-width="3" fill="none"/>
+ <path fill="#95de91" d="M99 18Q86 5 78 22L96 19Q83 22 88 31L100 19 113 25Q114 18 103 16L117 13Q107 6 99 15Q98 8 89 6ZM123 25Q115 15 109 26L121 25 114 32Q120 32 124 26L135 32Q133 25 126 24L136 23Q129 17 123 25"/>
+ <path stroke="#8ddccf" fill="none" d="M27 48h29m34 6h37m15-3h30m-11-8h34M51 58h22M8 43h14"/>
+ ${star(55,29,5)}${star(172,18,3)}`
+};
+function panorama(kind){
+ const dust=Array.from({length:34},(_,i)=>`<circle cx="${(i*73)%202}" cy="${4+(i*i*3+i*7)%51}" r="${i%4===0?1:.55}" fill="#ffefbb" opacity=".65"/>`).join('');
+ return `<svg class="scenery" aria-hidden="true" viewBox="0 0 205 68">${dust}${scenes[kind]}</svg>`;
+}
+const clockArt='<svg class="clockface" aria-hidden="true" viewBox="0 0 120 120" stroke="currentColor" fill="none"><circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="48" stroke-width="7" stroke-dasharray="1 5.283"/><path stroke-width="3" d="M60 60 39 45"/><path class="hand" stroke-width="2" d="M60 65V19"/></svg>';
+$("#news").innerHTML=NEWS.map(n=>{
+ const classes={ok:'ok',big:'feature',start:'first',life:'life',secret:'secret'};
+ const theme=n.special==='certificate'?'certificate':classes[n.type];
+ let art=decorations[n.special]||'';
+ if(n.scene)art=panorama(n.scene);
+ if(n.ribbon)art=clockArt+'<span class="ribbon">'+n.ribbon+'</span>';
+ const [title,...body]=n.text;
+ return `<div class="n ${theme} ${n.scene||''} ${n.special==='first'?'original':''}" style="--c:${COLORS[n.type]}">${art}<time>${n.date}</time><p>${n.href?`<a href="${n.href}">${title}</a>`:title}</p>${body.map(t=>`<p>${t}</p>`).join('')}</div>`;
+}).join("");
 
 $("#burger").onclick = () => $("#side").classList.toggle("open");
 
