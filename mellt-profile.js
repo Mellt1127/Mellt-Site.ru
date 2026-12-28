@@ -25,12 +25,15 @@ const awards=[
  ['hello','Первый шаг','Зайти на сайт.','icon_logo'],
  ['winter','Первый снег','Заглянуть на сайт в декабре 2026 года.','Logo'],
  ['wiki','Знаток','Дойти до конца каждой статьи Вики.','wiki'],
- ['eye','Встречный взгляд','Найти тайную страницу Глаза.','eye_open'],
- ['seven','Семь шёпотов','Услышать все семь шёпотов.','eye_close'],
- ['rage','Незваный гость','Добиться, чтобы Глаз выставил тебя за дверь.','eye_open'],
+ ['eye','Тайный взгляд','Найти тайную страницу с Зелёным Глазом.','eye_open'],
+ ['rage','Незваный гость','Добиться, чтобы Зелёный Глаз тебя выгнал.','eye_open'],
+ ['seven','Семь шёпотов','Услышать все семь шёпотов Зелёного Глаза.','eye_close'],
  ['ocean','Прибывший','Завершить первую главу «Океании».','oceania'],
  ['book','Чужие записи','Прочитать первую книгу в «Приключениях Искры».','spark'],
- ['library','Память ангелов','Собрать шесть книг в одном мире Искры.','spark']
+ ['library','Память ангелов','Собрать все шесть книг в «Приключениях Искры».','spark'],
+ ['orbit','На орбите','Открыть карту Вселенной 1127.','universe'],
+ ['atlas','Два берега','Изучить Забытую Искру и Океанию на карте.','altar'],
+ ['creator','Мой уголок','Дать имя своей планете.','soul-mellt']
 ];
 const defaults=['lore','angel','eye','universe','soul','spark','oceania','site'];
 const currentIds=Array.from(document.querySelectorAll('#wiki-article > section'),el=>el.id);
@@ -87,8 +90,26 @@ if(!demo){
   }
  }
 }
+if(file==='universe.html'&&!demo){
+  earn('orbit');
+  window.MelltWorld={
+    load:()=>({nick:have('nick')||'',...json(key+'world')}),
+    visit(id){
+      if(!['spark','ocean'].includes(id))return;
+      put(key+'map.'+id,'1');
+      if(have('map.spark')&&have('map.ocean'))earn('atlas');
+    },
+    save({nick,name,water,land,note}){
+      put(key+'nick',nick);
+      put(key+'world',JSON.stringify({name,water,land,note}));
+      if(name)earn('creator');
+      return local;
+    },
+    progress:()=>awards.filter(([id])=>have(id)).length+' из '+awards.length
+  };
+}
 const header=document.querySelector('header.top .top-actions')||document.querySelector('header.top');
-if(!demo&&!['index.html','wiki.html','games_index.html','thinks.html'].includes(file))return;
+if(!demo&&!['index.html','wiki.html','games_index.html','thinks.html','universe.html'].includes(file))return;
 if(!header)return;
 sync();
 const style=document.createElement('style');

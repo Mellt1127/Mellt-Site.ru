@@ -1,53 +1,246 @@
-<!doctype html>
-<html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Вселенная 1127 · Mellt Site</title>
-<link rel="icon" href="texture/Site/universe.png" type="image/png">
+<link rel="icon" type="image/png" href="texture/Site/universe.png">
 <style>
-*{box-sizing:border-box}body{margin:0;color:#eaffef;background:#020a09;font:17px/1.5 system-ui,sans-serif;text-align:center}
-main{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;position:relative;overflow:hidden}
-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-header{display:flex;gap:10px;align-items:center;font: bold 20px Georgia;color:#d9ffe2}
-.space{height:clamp(190px,42svh,490px)}
-small{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#9be7ba}
-h1{font:normal clamp(40px,7vw,78px)/1.08 Georgia;margin:9px 0 12px;letter-spacing:-.04em}
-p{max-width:480px;margin:0 auto 24px;color:#bed3cb;text-wrap:balance}
-a,button{font:inherit;cursor:pointer}a{display:inline-block;background:#baf5bd;color:#082317;text-decoration:none;padding:11px 24px;border-radius:30px;font-weight:600}a:hover{background:#eaffde}
-footer{font-size:13px;margin:19px 0;color:#a6c1b6}button{background:none;border:none;color:#b9f1c8;text-decoration:underline;text-underline-offset:4px;padding:6px}
-</style></head>
-<body><main><canvas aria-hidden="true"></canvas><header><img src="texture/Site/universe.png" width="38" alt="">Mellt Site</header>
-<div class="space"></div><small>Раздел в разработке</small><h1>Вселенная 1127</h1>
-<p>Скоро здесь появится карта моих миров. В центре я оставил место для сайта. Да, прямо в чёрной дыре.</p>
-<a href="index.html">Вернуться на главную</a>
-<footer><span id="timer">Возврат на главную через 12 с</span> <button id="stay">Остаться</button></footer></main>
-<script>
-let left=12;
-const timer=document.querySelector('#timer'),stay=document.querySelector('#stay');
-const countdown=setInterval(()=>{if(document.hidden)return;if(--left<=0){clearInterval(countdown);location.replace('index.html')}else timer.textContent='Возврат на главную через '+left+' с'},1000);
-stay.onclick=()=>{clearInterval(countdown);timer.textContent='Автовозврат отключён';stay.hidden=true};
-const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),space=document.querySelector('.space');
-function paint(){
- const W=canvas.clientWidth,H=canvas.clientHeight,d=Math.min(devicePixelRatio,2),Y=space.offsetTop+space.clientHeight/2,S=Math.min(W*.48,space.clientHeight*1.14);
- canvas.width=W*d;canvas.height=H*d;ctx.scale(d,d);
- let seed=1127;function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
- function dot(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
- for(let i=0;i<W*H/950;i++)dot(rnd()*W,rnd()*H,rnd()*1.1,'rgba(201,255,234,'+rnd()*.45+')');
- ctx.translate(W/2,Y);ctx.rotate(-.16);
- const halo=ctx.createRadialGradient(0,0,0,0,0,S);
- halo.addColorStop(0,'#1da470');halo.addColorStop(.33,'#00513e99');halo.addColorStop(1,'#01372900');
- ctx.save();ctx.scale(1,.51);dot(0,0,S,halo);ctx.restore();
- ctx.globalCompositeOperation='lighter';
- for(let i=0;i<19500;i++){
- const r=.1+rnd()**1.5*.91,t=r*5.7+i%3*2.0944+(rnd()+rnd()-1)*(.5+r),x=S*r*Math.cos(t),y=S*(r*.39*Math.sin(t)+(rnd()+rnd()-1)*.116);
- ctx.globalAlpha=(1-r)*rnd()*.85;dot(x,y,(.3+rnd()**5*1.35)*S/380,['#75ffb5','#10bb90','#dcffd7','#35ad94'][i%4])
- }
- ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
- const R=S*.135;
- ctx.shadowColor='#45ff94';ctx.shadowBlur=R*.65;dot(0,0,R,'#b5ffbd');ctx.shadowBlur=0;dot(0,0,R*.94,'#000403');
- ctx.beginPath();ctx.ellipse(0,0,S*.43,R*.31,0,0,Math.PI);ctx.strokeStyle='#a5ffbe';ctx.lineWidth=R*.068;ctx.stroke();
- for(const [x,y,r,c] of [[-.62,.11,.056,'#80f3a5'],[.56,-.19,.042,'#70daff'],[.82,.12,.021,'#deb88d']]){
- const g=ctx.createRadialGradient(x*S-Math.sign(x)*r*S*.85,y*S,r*S*.02,x*S,y*S,r*S*1.1);g.addColorStop(0,'#edffd6');g.addColorStop(.31,c);g.addColorStop(1,'#021114');dot(x*S,y*S,r*S,g)}
+:root{
+  --bg:#060e09; --panel:#0b1a11; --panel2:#11251a; --line:#1d3a2a;
+  --text:#eaf3ec; --muted:#8aa595; --accent:#a8d8a8; --ink:#0a1f12; --glow:#1b4a2e;
+  --yellow:#e3c870; --violet:#b97fe0;
+  --font:"Times New Roman",Times,serif;
+  color-scheme:dark;
 }
-paint();window.addEventListener('resize',paint);document.fonts.ready.then(paint);
-</script></body></html>
 
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:18px;line-height:1.6;min-height:100vh;
+  background-image:radial-gradient(900px 520px at 68% -8%,var(--glow),transparent 70%);background-repeat:no-repeat}
+a{color:inherit;text-decoration:none}
+button,input{font-family:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+.side{position:fixed;inset:0 auto 0 0;width:260px;background:var(--panel);border-right:1px solid var(--line);
+  padding:20px 14px;display:flex;flex-direction:column;overflow-y:auto;z-index:20;transition:transform .25s}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 10px 14px;font-weight:700;font-size:18px;letter-spacing:.04em}
+.brand img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}
+.group{font-size:12px;color:var(--muted);padding:18px 12px 6px}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--muted);transition:background .15s,color .15s}
+.nav a:hover{background:var(--panel2);color:var(--text)}
+.nav a.on{background:var(--panel2);color:var(--text);box-shadow:inset 3px 0 0 var(--accent)}
+.nav .ic{
+  width:24px;
+  height:24px;
+  flex:0 0 24px;
+  object-fit:contain;
+}
+.classic{margin-top:auto;padding:12px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:14px}
+.classic:hover{color:var(--text);border-color:var(--accent)}
+
+.main{margin-left:260px}
+.top{display:flex;align-items:center;gap:12px;padding:14px 40px;border-bottom:1px solid var(--line)}
+.crumb{color:var(--muted);font-size:14px;margin-right:auto}
+.crumb b{color:var(--accent);font-weight:600}
+.btn-i{background:none;border:1px solid var(--line);color:var(--text);border-radius:50%;width:40px;height:40px;cursor:pointer;font-size:17px;font-family:serif;font-weight:700}
+.btn-i:hover{border-color:var(--accent);color:var(--accent)}
+.burger{display:none;font-family:inherit;border-radius:10px}
+.nav a{position:relative;overflow:hidden}
+.nav a::after{background:linear-gradient(110deg,transparent 35%,rgba(168,216,168,.2) 50%,transparent 65%)}
+.nav a:hover::after{transform:translateX(130%);transition:transform .8s}
+/* инфо-окно и секретный глаз */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:25}
+.modal{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--panel);color:var(--text);
+  border:1px solid var(--line);padding:24px;width:min(320px,90vw);border-radius:16px;z-index:30;text-align:center;font-size:19px;box-shadow:0 0 30px rgba(0,0,0,.5)}
+.modal h2{margin:0 0 12px;font-size:26px}.modal p{margin:8px 0}
+#eye-sprite{width:120px;height:auto;cursor:help;margin-top:10px;filter:drop-shadow(0 0 12px rgba(46,204,113,.5));transition:filter .3s}
+#eye-sprite:hover{filter:drop-shadow(0 0 18px rgba(46,204,113,1))}
+#screen-darken{position:fixed;inset:0;background:radial-gradient(circle,transparent 10%,#000 90%);opacity:0;pointer-events:none;transition:opacity 1s;z-index:29}
+@keyframes shake{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% - 4px),calc(-50% + 4px))}50%{transform:translate(calc(-50% + 4px),calc(-50% - 4px))}75%{transform:translate(calc(-50% + 4px),calc(-50% + 4px))}}
+.shake-active{animation:shake .15s infinite}
+
+
+
+@media (max-width:900px){
+  .side{transform:translateX(-100%)}.side.open{transform:none}
+  .main{margin-left:0}.burger{display:block}
+  .top,.wrap{padding-left:18px;padding-right:18px}
+}
+/* Верхнее меню на телефонах и планшетах */
+@media (max-width:900px){
+  #side.side{position:static;transform:none;width:100%;height:auto;overflow:visible;
+    padding:8px 10px 10px;border:0;border-bottom:1px solid var(--line);gap:8px}
+  #side .brand{width:max-content;height:42px;padding:0 6px;gap:8px;font-size:17px}
+  #side .brand img{width:36px;height:36px;object-fit:contain}
+  #burger,.main .top .crumb,#side .group,#side .classic{display:none}
+  .main .top{position:absolute;inset:8px 12px auto auto;gap:6px;padding:0;border:0;background:none}
+  .main .top .btn-i{width:42px;height:42px}
+  #side #nav{display:grid;grid-template-columns:1.1fr .9fr .9fr 1fr 1.5fr;gap:4px}
+  #side #nav a{min-width:0;min-height:48px;justify-content:center;align-items:center;
+    padding:6px 2px;gap:6px;white-space:normal;text-align:center;line-height:1.15;
+    font-size:16px;color:var(--text);background:var(--panel2);border:1px solid var(--line)}
+  #side #nav a img.ic{display:block;width:26px;height:26px;flex:0 0 26px;object-fit:contain}
+  #side #nav a.on,#side #nav a:active{color:var(--accent);border-color:var(--accent);
+    box-shadow:inset 0 -2px var(--accent)}
+}
+@media (max-width:660px){
+  #side.side{padding:7px 6px 8px;gap:6px}
+  #side #nav{gap:3px;grid-template-columns:1.1fr .84fr .84fr 1fr 1.62fr}
+  #side #nav a{flex-direction:column;justify-content:flex-start;gap:3px;
+    font-size:clamp(12px,3.55vw,15px);padding:6px 1px 8px}
+}
+</style>
+<style>
+@media(max-width:900px){#side #nav,.side .nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}#side #nav a,.side .nav a{flex-direction:column;justify-content:center;gap:3px;font-size:14px}}
+@media(max-width:660px){#side #nav,.side .nav{grid-template-columns:repeat(3,minmax(0,1fr))!important}#side #nav a,.side .nav a{flex-direction:row;min-height:40px;padding:4px 1px;font-size:clamp(12px,3.55vw,15px)}#side #nav a img.ic,.side .nav a img{width:20px;height:20px;flex:0 0 20px}}
+</style><style>
+#siteAudio{display:inline-grid;place-items:center;color:var(--accent);padding:0;vertical-align:middle}
+#siteAudio svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#siteAudio:not(.silent) .cross,#siteAudio.silent .waves{display:none}
+</style>
+<style>
+.main{display:flex;flex-direction:column;min-height:100dvh}
+.top{z-index:21}
+#map{position:relative;isolation:isolate;overflow:hidden;flex:1;min-height:530px;background:#010708;container-type:inline-size}
+#sky{position:absolute;width:100%;height:100%;inset:0}
+#map h1{position:absolute;bottom:6%;width:100%;text-align:center;pointer-events:none;color:#f7dea4;letter-spacing:.11em;text-transform:uppercase;font:normal clamp(21px,4.6cqw,66px)/1.1 Georgia,serif;letter-spacing:.11em;text-shadow:0 2px 18px #ffcb643b}
+#map h1:after{content:"✦";display:block;width:40%;margin:12px auto 0;font:18px/1 Georgia;color:#e3c88a;background:linear-gradient(90deg,transparent,#c6b47a 42%,transparent 42% 58%,#c6b47a 58%,transparent) center/100% 1px no-repeat}
+.world{position:absolute;left:0;top:0;display:grid;place-items:center;min-width:44px;min-height:44px;aspect-ratio:1;border:0;border-radius:100%;padding:0;background:none;color:white;cursor:pointer;transform:translate(-50%,-50%);text-align:center;touch-action:manipulation}
+.world canvas{width:190%;height:190%;position:absolute;pointer-events:none;transition:transform .35s}
+.world span{position:absolute;top:calc(100% + 9px);width:max-content;max-width:min(32cqw,210px);color:#e6fff6;font:normal clamp(14px,1.6cqw,22px)/1.15 Georgia;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000,0 0 7px #000,0 0 14px #000;transition:transform .25s}
+
+#spark:is(:hover,:focus-visible) span::before,#ocean:is(:hover,:focus-visible) span::before{display:block;content:"ПЛАНЕТА";letter-spacing:.18em;font:600 10px/1.6 system-ui;letter-spacing:.18em}
+#map:fullscreen{height:100dvh;width:100vw;min-height:0}
+@media(max-height:460px) and (orientation:landscape){
+ #map:fullscreen h1{font-size:21px;bottom:2%}
+ #map:fullscreen h1:after{display:none}
+ #map:fullscreen .world span{font-size:13px;top:100%}
+}
+.world small{display:block;color:#ffdf9a;font:600 10px/1.6 system-ui;letter-spacing:.17em;text-transform:uppercase}
+.world:is(:hover,:focus-visible){z-index:3}
+.world:is(:hover,:focus-visible) canvas{transform:scale(1.19)}
+.world:is(:hover,:focus-visible) span{color:#ffe7b0;transform:translateY(7px)}
+#core{color:#f5e1b0;font-size:clamp(13px,1.6cqw,24px);letter-spacing:.025em;line-height:1.2}
+#core:hover{color:white;text-shadow:0 0 10px #9affcf}
+.unknown{font:normal clamp(20px,2.4cqw,36px) Georgia;color:#dae6ef;background:radial-gradient(circle at 65% 64%,#010306 38%,#122232 77%,#577780 98%);border:1px solid #9dbfc069;box-shadow:0 0 16px #52969266,inset 2px 1px 4px #b1dbfc4d;transition:scale .3s}
+.unknown:hover{box-shadow:0 0 22px #99ffff80}
+.tools{position:absolute;right:16px;bottom:16px;display:flex;gap:8px}
+.tools button,#detail button,#detail a{background:#0b211ee6;color:#c5eadc;font:15px system-ui;border:1px solid #376459;border-radius:12px;cursor:pointer;padding:9px 14px}
+.tools button{display:grid;place-items:center;border-radius:50%;width:40px;height:40px;padding:0}
+.tools button:hover,#detail button:hover,#detail a:hover{border-color:#bdecc9}
+#detail{color:#f3fff5;background:radial-gradient(ellipse at 50% 0,#15463f,transparent 58%),#061713;border:1px solid #477664;border-radius:23px;margin:auto;padding:20px clamp(18px,4vw,36px) 28px;width:min(460px,94vw);max-height:92dvh;text-align:center;box-shadow:0 20px 70px #000a}
+#detail::backdrop{background:#010809b8;backdrop-filter:blur(5px)}
+#detail #closeWorld{position:absolute;right:14px;top:14px;font-size:21px;padding:2px 10px}
+#detail canvas{display:block;width:180px;height:180px;margin:-16px auto -12px}
+#detail h2{color:#ffebba;font:normal 32px Georgia;overflow-wrap:anywhere}
+#detail p{margin:16px auto 22px;text-align:left;font:18px/1.45 Georgia;color:#d4e4dd}
+#detail a{display:inline-block}
+#detail .go{background:#afe0bc;color:#0d281d;font-weight:600}
+#detail label{display:block;text-align:left;font:14px system-ui;color:#b1ccbc;margin:10px 0}
+#detail :is(input,textarea){display:block;font:16px system-ui;width:100%;padding:7px 10px;background:#071714;border:1px solid #395c4f;color:white;border-radius:8px;margin-top:4px;resize:vertical}
+#editor .palette{display:grid;grid-template-columns:1fr 1fr}#editor .palette label{margin:0}
+#detail input[type=color]{height:38px;cursor:pointer;padding:3px}
+#detail small{display:block;font:13px system-ui;color:#a6cbb8;margin:14px 0 0}
+#detail form div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media(max-width:900px){body{display:flex;flex-direction:column;min-height:100dvh}.main{min-height:0;flex:1}#map{min-height:510px}}
+@media(max-width:600px){.tools{top:10px;right:10px;bottom:auto}.tools button{width:36px;height:36px}#map h1{bottom:5%}#core{font-size:13px}#detail canvas{width:135px;height:135px}}
+@media(prefers-reduced-motion:reduce){.world *{transition:none!important}}
+</style></head>
+<body>
+
+<aside class="side" id="side">
+  <a class="brand" href="index.html"><img src="texture/Site/Logo.png" alt="" onerror="this.style.visibility='hidden'"><span>Mellt Site</span></a>
+  <nav class="nav" id="nav" aria-label="Разделы"></nav>
+  <a class="classic" href="old_index.html">↩ Старый дизайн сайта</a>
+</aside>
+
+<div class="main">
+  <header class="top">
+    <button class="btn-i burger" id="burger" aria-label="Меню">☰</button>
+    <div class="crumb">Mellt / <b>Вселенная</b></div>
+    <button class="btn-i" id="siteAudio" type="button" aria-label="Настройки звука" title="Звук" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5Z"/><path class="waves" d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/><path class="cross" d="m16 9 6 6m-6 0 6-6"/></svg></button>
+    <button class="btn-i" onclick="openModal()" aria-label="Информация">i</button>
+  </header>
+
+
+<main id="map" aria-label="Интерактивная карта">
+<canvas id="sky" aria-hidden="true"></canvas>
+<h1>Вселенная 1127</h1>
+<a class="world" id="core" href="index.html" aria-label="Mellt Site, на главную">Mellt Site</a>
+<button class="world" id="spark" aria-label="Планета Забытая Искра"><canvas></canvas><span>Забытая Искра</span></button>
+<button class="world" id="ocean" aria-label="Планета Океания"><canvas></canvas><span>Океания</span></button>
+<button class="world" id="home"><canvas></canvas><span>Мой мир</span></button>
+<button class="world unknown" id="dark1" aria-label="Неизвестный мир 1">?</button>
+<button class="world unknown" id="dark2" aria-label="Неизвестный мир 2">?</button>
+<div class="tools">
+<button id="pause" aria-label="Пауза" title="Пауза">Ⅱ</button>
+<button id="expand" aria-label="На весь экран" title="На весь экран"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7V2H7M11 2H16V7M16 11V16H11M7 16H2V11"/></svg></button>
+</div>
+<dialog id="detail" aria-labelledby="worldTitle">
+<button id="closeWorld" aria-label="Закрыть">×</button>
+<canvas id="portrait" aria-hidden="true"></canvas>
+<h2 id="worldTitle"></h2>
+<section id="lore"><p></p><div><a class="go">Играть</a> <a>Читать Вики</a></div></section>
+<form id="editor" hidden>
+<label>Твой ник<input id="nickname" maxlength="24" placeholder="Путник"></label>
+<label>Название планеты<input id="planetName" maxlength="24" placeholder="Мой мир"></label>
+<div class="palette"><label>Цвет воды<input type="color" id="water"></label><label>Цвет суши<input type="color" id="ground"></label></div>
+<label>О себе или заметка<textarea id="note" rows="2" maxlength="300"></textarea></label>
+<div><button class="go">Сохранить</button><button type="button" id="awards"></button></div>
+<small role="status" id="status"></small>
+</form>
+</dialog>
+</main>
+
+</div>
+
+<div class="overlay" id="overlay" onclick="closeModal()"></div>
+<div class="modal" id="modal">
+  <h2>Информация:</h2>
+  <p>Создатель: <b>Mellt</b></p>
+  <p>Создано: <b>26.11.2025✨</b></p>
+  <a href="secret.html"><img src="texture/Site/eye_close.png" id="eye-sprite" alt="???"></a>
+</div>
+<div id="screen-darken"></div>
+
+<script src="mellt-audio.js?v=life"></script>
+<script>
+  
+const SECTIONS = [
+  { group:"Главное", icon:"texture/Site/icon_logo.png", title:"Главная", href:"index.html" },
+  { group:"Контент", icon:"texture/Site/wiki.png", title:"Вики", href:"wiki.html" },
+  { group:"Контент", icon:"texture/Site/games.png", title:"Игры", href:"games_index.html" },
+  { group:"Контент", icon:"texture/Site/thinks.png", title:"Мысли", href:"thinks.html" },
+  { group:"Контент", icon:"texture/Site/universe.png", title:"Вселенная", href:"universe.html" },
+
+  { group:"Архив", icon:"texture/Site/old.png", title:"Старый дизайн", href:"old_index.html" },
+];
+
+const $ = s => document.querySelector(s);
+const here = location.pathname.split("/").pop() || "index.html";
+
+let nav = "", last = "";
+SECTIONS.forEach(s => {
+  if (s.group !== last){ nav += `<div class="group">${s.group}</div>`; last = s.group; }
+ nav += `<a class="${s.href === here ? "on" : ""}" href="${s.href}"><img class="ic" src="${s.icon}" alt="">${s.title}</a>`;});
+$("#nav").innerHTML = nav;
+
+
+$("#burger").onclick = () => $("#side").classList.toggle("open");
+
+/* инфо-окно и секретный глаз */
+function openModal(){ $("#overlay").style.display = "block"; $("#modal").style.display = "block"; }
+function closeModal(){ $("#overlay").style.display = "none"; $("#modal").style.display = "none"; }
+const eye = $("#eye-sprite"), dark = $("#screen-darken"), modal = $("#modal");
+eye.addEventListener("mouseenter", () => {
+  eye.src = "texture/Site/eye_open.png"; dark.style.opacity = "0.8";
+  setTimeout(() => { if (dark.style.opacity === "0.8") modal.classList.add("shake-active"); }, 1200);
+});
+eye.addEventListener("mouseleave", () => {
+  eye.src = "texture/Site/eye_close.png"; dark.style.opacity = "0"; modal.classList.remove("shake-active");
+});
+
+</script>
+<script src="mellt-profile.js?v=1127map2"></script>
+<script src="universe.js?v=2"></script>
+</body></html>
