@@ -24,7 +24,10 @@ const currentIds=Array.from(document.querySelectorAll('#wiki-article > section')
 const articles=currentIds.length?currentIds:defaults;
 const have=id=>get(key+id);
 function earn(id){
- if(!have(id))put(key+id,new Date().toISOString())
+ if(have(id))return;
+ put(key+id,new Date().toISOString());
+ const entry=awards.find(row=>row[0]===id);
+ if(entry&&!demo)window.MelltMix?.award(entry[1]);
 }
 function best(id,n){
  if(n>Number(have(id)||0))put(key+id,String(n));

@@ -203,6 +203,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 </div>
 <div id="screen-darken"></div>
 
+<script src="mellt-audio.js"></script>
 <script>
   
 const SECTIONS = [
@@ -264,6 +265,6 @@ $("#games").innerHTML = GAMES.map(g =>
    <div class="g-actions"><a class="btn" href="${g.href}">Играть</a>${g.wiki ? `<a class="link" href="wiki.html#${g.wiki}">В Вики</a>` : ""}</div></div></article>`).join("");
 </script>
 <script src="winter.js"></script>
-<script src="mellt-profile.js"></script>
+<script src="mellt-profile.js?v=audio1"></script>
 </body>
 </html>

@@ -72,9 +72,10 @@ aside{min-height:0;max-height:100%;overflow-y:auto;padding-right:6px;scrollbar-c
   </aside>
 </main>
 <button id="musicButton" class="music-button" type="button">♫ Выключить музыку</button>
-<audio id="backgroundMusic" src="sound/Oceania/oceania_bg.mp3" loop preload="auto" autoplay></audio>
+<audio id="backgroundMusic" src="sound/Oceania/oceania_bg.mp3" loop preload="auto"></audio>
 <div class="modal" id="modal"><div class="mbox"><h2 id="mt"></h2><div id="mx"></div><button id="mc">Закрыть</button></div></div>
 
+<script src="mellt-audio.js"></script>
 <script>
 "use strict";
 const W=24,H=16,TS=40,KEY="oceania_save_v3";
@@ -167,11 +168,11 @@ let sfxContext;
 function playSfx(kind){
   try{
     sfxContext ||= new (window.AudioContext||window.webkitAudioContext)();
-    if(sfxContext.state==="suspended")sfxContext.resume();
+    if(!MelltMix.gain("fx"))return; if(sfxContext.state==="suspended")sfxContext.resume();
     const now=sfxContext.currentTime,osc=sfxContext.createOscillator(),gain=sfxContext.createGain();
     const settings={hit:[150,75,.09,"triangle"],collect:[620,920,.16,"sine"],dig:[110,65,.14,"triangle"],build:[260,520,.22,"sine"]}[kind];
     osc.type=settings[3];osc.frequency.setValueAtTime(settings[0],now);osc.frequency.exponentialRampToValueAtTime(settings[1],now+settings[2]);
-    gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.12,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+settings[2]);
+    gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.12*MelltMix.gain("fx"),now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+settings[2]);
     osc.connect(gain);gain.connect(sfxContext.destination);osc.start(now);osc.stop(now+settings[2]+.01);
   }catch(e){}
 }
@@ -420,29 +421,7 @@ function respawn(){
     if((T===1||T===2)&&!S.o[idx(x,y)]&&!S.plots[x+","+y]&&!S.bl[x+","+y]&&Math.abs(x-S.p.x)+Math.abs(y-S.p.y)>3){S.o[idx(x,y)]=t;return}}
 }
 const music=$("backgroundMusic"),musicButton=$("musicButton");
-const MUSIC_VOLUME=0.18;
-let musicDisabled=false;
-music.volume=MUSIC_VOLUME;
-async function startMusic(){
-  try{
-    await music.play();
-    musicButton.textContent="♫ Выключить музыку";
-    return true;
-  }catch(e){
-    musicButton.textContent="♫ Включить музыку";
-    return false;
-  }
-}
-musicButton.addEventListener("click",async()=>{
-  if(music.paused){musicDisabled=false;await startMusic()}
-  else{musicDisabled=true;music.pause();music.currentTime=0;musicButton.textContent="♫ Включить музыку"}
-});
-// Пробуем запустить при загрузке. Если браузер запретит автозапуск со звуком,
-// запускаем после первого действия игрока.
-startMusic();
-const retryMusic=e=>{if(e.target.closest&&e.target.closest("#musicButton"))return;if(music.paused&&!musicDisabled)startMusic()};
-window.addEventListener("pointerdown",retryMusic,{once:true});
-window.addEventListener("keydown",retryMusic,{once:true});
+musicButton.textContent='♫ Звук'; musicButton.onclick=MelltMix.open; MelltMix.music('ocean');
 
 const fullscreenButton=$("fullscreenButton");
 fullscreenButton.addEventListener("click",async()=>{
@@ -465,6 +444,6 @@ setInterval(save,4000);
 addEventListener("beforeunload",save);
 requestAnimationFrame(frame);
 </script>
-<script src="mellt-profile.js"></script>
+<script src="mellt-profile.js?v=audio1"></script>
 </body>
 </html>

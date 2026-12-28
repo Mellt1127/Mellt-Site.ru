@@ -114,6 +114,7 @@ iframe.form-frame{display:block;width:100%;height:min(72vh,760px);border:0;borde
 <div class="modal" id="modal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><h2 id="dialogTitle"></h2><div id="dialogContent"></div></div></div>
 <div class="eye-modal" id="eyeModal"><div class="eye-box"><h2>Информация:</h2>  <p>Создатель: <b>Mellt</b></p>
   <p>Создано: <b>17.12.2026✨</b></p><a href="secret.html"><img id="eyeIcon" src="texture/Site/eye_close.png" alt="Открыть секретную страницу"></a><button id="closeEye">Закрыть</button></div></div>
+<script src="mellt-audio.js"></script>
 <script>
 "use strict";
 const STORE="mellt-thoughts-drafts-v1", FORM_URL="https://docs.google.com/forms/d/e/1FAIpQLScjl6DFu2d8ckREYWt6mjXA8FSDRacE3TPe7sY_33O6mcvwqA/viewform?embedded=true", TYPES=["Мысль","Персонаж","Сюжет","Мир","Вопрос","Идея игры"], STATUSES=["Идея","В работе","Канон","Слух"], CELL=24, PAD=48;
@@ -166,6 +167,6 @@ $("#addBtn").onclick=()=>openForm();$("#exportBtn").onclick=()=>{const blob=new 
 init();
 </script>
 <script src="winter.js"></script>
-<script src="mellt-profile.js"></script>
+<script src="mellt-profile.js?v=audio1"></script>
 </body>
 </html>

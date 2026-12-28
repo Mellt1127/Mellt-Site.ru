@@ -329,6 +329,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
     </div>
   </div>
 </div>
+<script src="mellt-audio.js"></script>
 <script>
 
 const SECTIONS = [
@@ -867,7 +868,7 @@ $("#popular-commands").addEventListener("click", e => {
   function finish(){
     clearTimeout(safety);cancelAnimationFrame(raf);
     document.documentElement.classList.remove('first1127');
-    if(film.open)film.close();
+    if(film.open)film.close();window.MelltMix?.finish();
     document.documentElement.style.removeProperty('--scrollbar1127');
     sky.width=sky.height=1;
     largeArms=null;
@@ -894,7 +895,7 @@ $("#popular-commands").addEventListener("click", e => {
       fit(sky,1800);
       safety=setTimeout(finish,6400);
       largeArms=makeSpiral(min(1024,max(760,sky.width)));
-      epoch=max(start,performance.now()-240);previous=-100;
+      epoch=max(start,performance.now()-240);window.MelltMix?.intro(epoch);previous=-100;
       raf=requestAnimationFrame(tick);
     }catch(error){finish();console.warn('Вселенная 1127',error)}
   }
@@ -911,6 +912,6 @@ $("#popular-commands").addEventListener("click", e => {
 
 </script>
 <script src="winter.js"></script>
-<script src="mellt-profile.js"></script>
+<script src="mellt-profile.js?v=audio1"></script>
 </body>
 </html>
