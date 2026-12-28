@@ -2,6 +2,7 @@
 <html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
+<script src="mellt-load.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Пространство Мыслей</title>
 <link rel="icon" type="image/png" href="texture/Site/thinks.png">
@@ -23,7 +24,7 @@
 
 
 .map-hint{font-size:12px}
-iframe.form-frame{display:block;width:100%;height:min(72vh,760px);border:0;border-radius:9px;background:#fff;margin-top:12px}
+
 
 .eye-modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:20}.eye-modal.open{display:flex}.eye-box{background:var(--panel);border:1px solid var(--accent);padding:24px;border-radius:14px;text-align:center;width:min(340px,90vw)}.eye-box img{display:block;width:120px;margin:12px auto;cursor:pointer}.eye-box button{border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:8px 14px;cursor:pointer}
 [data-edit-only][hidden]{display:none!important}.suggest-note{font-size:14px;color:var(--muted)}
@@ -121,7 +122,7 @@ iframe.form-frame{display:block;width:100%;height:min(72vh,760px);border:0;borde
  
 </aside>
 <main class="main">
-  <header class="top"><span class="crumb">Mellt / <b>&nbsp;Мысли</b></span><div class="top-actions"><button class="top-icon" id="siteAudio" type="button" aria-label="Настройки звука" title="Звук" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5Z"/><path class="waves" d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/><path class="cross" d="m16 9 6 6m-6 0 6-6"/></svg></button><button class="top-icon" id="infoToggle" aria-label="Информация">i</button></div></header>
+  <header class="top"><span class="crumb">Mellt / <b>&nbsp;Мысли</b></span><div class="top-actions"><button class="top-icon" id="siteAudio" type="button" aria-label="Настройки звука" title="Звук" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5Z"/><path class="waves" d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/><path class="cross" d="m16 9 6 6m-6 0 6-6"/></svg></button><button class="top-icon" id="infoToggle" aria-label="Информация" title="Информация">i</button></div></header>
   <div class="content">
   <section class="intro">
   <div>
@@ -163,7 +164,7 @@ iframe.form-frame{display:block;width:100%;height:min(72vh,760px);border:0;borde
 <script src="mellt-audio.js?v=life"></script>
 <script>
 "use strict";
-const STORE="mellt-thoughts-drafts-v1", FORM_URL="https://docs.google.com/forms/d/e/1FAIpQLScjl6DFu2d8ckREYWt6mjXA8FSDRacE3TPe7sY_33O6mcvwqA/viewform?embedded=true", TYPES=["Мысль","Персонаж","Сюжет","Мир","Вопрос","Идея игры"], STATUSES=["Идея","В работе","Канон","Слух"], CELL=24, PAD=48;
+const STORE="mellt-thoughts-drafts-v1", TYPES=["Мысль","Персонаж","Сюжет","Мир","Вопрос","Идея игры"], STATUSES=["Идея","В работе","Канон","Слух"], CELL=24, PAD=48;
 const COLORS={"Мысль":"#a8d8a8","Персонаж":"#65c88b","Сюжет":"#b97fe0","Мир":"#e3c870","Вопрос":"#76bde5","Идея игры":"#f29a70"};
 const DEFAULTS=[
  {id:"mellt",type:"Персонаж",title:"Меллт",text:"Путник между мирами. Добрый, чувствительный и стойкий; помогает тем, кому нужна надежда.",tags:["персонажи","1127"],status:"Канон",x:18,y:25,links:["green-angel","oceania"]},
@@ -217,15 +218,16 @@ function connectCard(id){if(!linkStart){linkStart=id;$("#linkBtn").textContent="
 $("#linkBtn").onclick=()=>{linkMode=!linkMode;linkStart=null;$("#linkBtn").textContent=linkMode?"Выбери первую карточку":"Связать карточки";render()};
 $("#authorBtn").onclick=()=>{location.href=location.pathname+(editMode?"":"?author=1")};
 $("#infoToggle").onclick=()=>$("#eyeModal").classList.add("open");$("#closeEye").onclick=()=>$("#eyeModal").classList.remove("open");$("#eyeModal").onclick=e=>{if(e.target.id==="eyeModal")e.currentTarget.classList.remove("open")};$("#eyeIcon").onmouseenter=e=>e.currentTarget.src="texture/Site/eye_open.png";$("#eyeIcon").onmouseleave=e=>e.currentTarget.src="texture/Site/eye_close.png";
-$("#suggestBtn").onclick=()=>{$("#dialogTitle").textContent="Отправить вопрос или идею автору";$("#dialogContent").innerHTML=`<p class="suggest-note">Отправка идёт через Google Формы. Ответы видны владельцу формы; на публичной карте они не появятся, пока автор сам не добавит их как запись.</p><iframe class="form-frame" title="Форма вопросов и идей" src="${FORM_URL}" loading="lazy" allow="clipboard-write"></iframe><p><a class="button" href="${FORM_URL.replace("?embedded=true","")}" target="_blank" rel="noopener">Если форма не загрузилась - открыть отдельно</a> <button class="button" id="closeSuggest">Закрыть</button></p>`;modal.classList.add("open");$("#closeSuggest").onclick=closeModal};
+$("#suggestBtn").onclick=()=>openMelltNote("Мысли · Идея или вопрос");
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{view=b.dataset.view;render()});["#search","#typeFilter","#statusFilter"].forEach(s=>$(s).addEventListener("input",render));
 function openForm(id=null){if(!editMode)return;const old=records.find(r=>r.id===id),r=old||{type:"Мысль",title:"",text:"",tags:[],status:"Идея",x:gridSize/2,y:gridSize/2,links:[]};$("#dialogTitle").textContent=old?"Изменить запись":"Новая запись";$("#dialogContent").innerHTML=`<form id="recordForm"><div class="form-grid"><label class="field">Тип<select name="type">${TYPES.map(x=>`<option ${r.type===x?"selected":""}>${x}</option>`).join("")}</select></label><label class="field">Статус<select name="status">${STATUSES.map(x=>`<option ${r.status===x?"selected":""}>${x}</option>`).join("")}</select></label><label class="field full">Название<input name="title" maxlength="90" required value="${esc(r.title)}" placeholder="Например: Тайна Энитуса"></label><label class="field full">Запись<textarea name="text" maxlength="5000" required placeholder="Запиши мысль, сюжет, описание или вопрос…">${esc(r.text)}</textarea></label><label class="field full">Теги через запятую<input name="tags" value="${esc((r.tags||[]).join(", "))}" placeholder="персонажи, Океания"></label><label class="field">Координата X (0–${gridSize})<input name="x" type="number" min="0" max="${gridSize}" value="${Math.min(gridSize,Number(r.x)||0)}"></label><label class="field">Координата Y (0–${gridSize})<input name="y" type="number" min="0" max="${gridSize}" value="${Math.min(gridSize,Number(r.y)||0)}"></label><label class="field full">Связать с записями<input name="links" value="${esc((r.links||[]).map(k=>records.find(a=>a.id===k)?.title||k).join(", "))}" placeholder="Названия других карточек"></label></div><div class="form-actions">${old?'<button type="button" class="button warn" id="deleteRecord">Удалить</button>':'<span></span>'}<div><button type="button" class="button" id="cancelForm">Отмена</button><button class="button primary" type="submit">Сохранить</button></div></div><p class="small">Координаты задают место карточки на карте. Связи можно ввести по названиям через запятую.</p></form>`;modal.classList.add("open");$("#cancelForm").onclick=closeModal;const form=$("#recordForm");form.onsubmit=e=>{e.preventDefault();const fd=new FormData(form),title=fd.get("title").trim();const links=String(fd.get("links")).split(",").map(x=>x.trim()).filter(Boolean).map(name=>records.find(a=>a.title.toLowerCase()===name.toLowerCase())?.id||name);const next={id:old?.id||"note-"+Date.now().toString(36),type:fd.get("type"),title,text:fd.get("text").trim(),tags:String(fd.get("tags")).split(",").map(x=>x.trim()).filter(Boolean),status:fd.get("status"),x:Math.max(0,Math.min(gridSize,Number(fd.get("x"))||0)),y:Math.max(0,Math.min(gridSize,Number(fd.get("y"))||0)),links};if(old)records[records.findIndex(q=>q.id===id)]=next;else records.push(next);save();closeModal();render()};if(old)$("#deleteRecord").onclick=()=>{if(confirm("Удалить эту запись?")){records=records.filter(q=>q.id!==id);records.forEach(q=>q.links=(q.links||[]).filter(k=>k!==id));save();closeModal();render()}}}
 function openDetail(id){const r=records.find(q=>q.id===id);if(!r)return;$("#dialogTitle").textContent=r.title;const linked=(r.links||[]).map(k=>records.find(q=>q.id===k)?.title||k);$("#dialogContent").innerHTML=`<p><span class="badge" style="--card-color:${COLORS[r.type]||COLORS["Мысль"]}">${esc(r.type)}</span> &nbsp; ${esc(r.status)} · X ${r.x}, Y ${r.y}</p><p class="detail-text">${esc(r.text)}</p>${linked.length?`<p><b>Связи:</b> ${linked.map(esc).join(" · ")}</p>`:""}<div class="detail-tags">${(r.tags||[]).map(t=>`<span>#${esc(t)}</span>`).join("")}</div><div class="form-actions"><span></span><div><button class="button" id="closeDetail">Закрыть</button>${editMode?'<button class="button primary" id="editDetail">Изменить</button>':''}</div></div>`;modal.classList.add("open");$("#closeDetail").onclick=closeModal;if(editMode)$("#editDetail").onclick=()=>openForm(id)}
 function closeModal(){modal.classList.remove("open")}modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
-$("#addBtn").onclick=()=>openForm();$("#exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify({version:2,size:gridSize,records},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="thoughts.json";a.click();URL.revokeObjectURL(a.href)};$("#importBtn").onclick=()=>$("#importFile").click();$("#importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const imported=Array.isArray(data)?data:data.records;if(!Array.isArray(imported)||imported.some(r=>!r.title||!r.type))throw Error();records=imported;gridSize=Math.max(100,Number(data.size)||100);centerMap();save();render();alert("Записи загружены") }catch(err){alert("Не удалось прочитать файл. Нужен JSON, экспортированный из раздела «Мысли».")}e.target.value=""};
-init();
+$("#addBtn").onclick=()=>openForm();$("#exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify({version:2,size:gridSize,records},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="thoughts.json";a.click();URL.revokeObjectURL(a.href)};$("#importBtn").onclick=()=>$("#importFile").click();$("#importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const imported=Array.isArray(data)?data:data.records;if(!Array.isArray(imported)||imported.some(r=>!r.title||!r.type))throw Error();records=imported;gridSize=Math.max(100,Number(data.size)||100);centerMap();save();render();alert("Записи загружены") }catch(err){alert("Не удалось прочитать файл. Нужен JSON, экспортированный из раздела 'Мысли'.")}e.target.value=""};
+const thoughtsReady=init();window.melltWaitFor?.(thoughtsReady);
 </script>
 <script src="winter.js"></script>
-<script src="mellt-profile.js?v=audio1"></script>
+<script src="mellt-profile.js?v=toolbar3"></script>
+<script src="mellt-feedback.js"></script>
 </body>
 </html>

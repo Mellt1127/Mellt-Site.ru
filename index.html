@@ -2,9 +2,10 @@
 <html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
+<script src="mellt-load.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home</title>
-<script src="portal.js?v=2"></script>
+<script src="portal.js?v=ready3"></script>
 <link rel="icon" type="image/png" href="texture/Site/icon_logo.png">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TLX2BDDYH4"></script>
 <script>
@@ -215,9 +216,9 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
  transform:translateY(-65%)
 }
 @media(prefers-reduced-motion:no-preference){
- .n.secret p:first-of-type{animation:eyeBreak 6s steps(1) infinite}
- .n.secret::before{animation:eyeShut 6s infinite}
- .n.secret::after{animation:eyeScan 6s linear infinite}
+ .n.secret:hover p:first-of-type{animation:eyeBreak 6s steps(1) infinite}
+ .n.secret:hover::before{animation:eyeShut 6s infinite}
+ .n.secret:hover::after{animation:eyeScan 6s linear infinite}
  .n.secret:hover time{animation:eyeBreak 1.8s steps(1) infinite}
 }
 @keyframes eyeBreak{
@@ -225,7 +226,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
  80%,84%{transform:translateX(-2px);text-shadow:3px 0 #f01436,-1px 1px #5effa6}
  82%{transform:translateX(2px);text-shadow:-3px 1px #e71b32}
 }
-@keyframes eyeShut{0%,79%,84%,100%{transform:none}81%{transform:scaleY(.06)}}
+@keyframes eyeShut{0%,9%,14%,100%{transform:none}11%{transform:scaleY(.06)}}
 @keyframes eyeScan{0%,73%{transform:translateY(-65%)}91%,100%{transform:translateY(65%)}}
 </style>
 <style>
@@ -256,21 +257,16 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 #siteAudio{display:inline-grid;place-items:center;color:var(--accent);padding:0;vertical-align:middle}
 #siteAudio svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #siteAudio:not(.silent) .cross,#siteAudio.silent .waves{display:none}
-.n.life{position:relative;overflow:hidden;padding-right:37px;background:radial-gradient(ellipse at 94% 0%,#33623a88,transparent 58%),linear-gradient(135deg,#123622,#0b2017);border-color:#376c47;border-left-color:var(--c)}
-.n.life time{color:#95eba2}.n.life p:first-of-type{color:#e2ffcf;font-weight:bold}.n.life p+p{color:#bbdabe}
-.ivy{position:absolute;right:0;top:0;width:112px;pointer-events:none}
-.pollen{filter:drop-shadow(0 0 3px #dbff74)}
-@media(prefers-reduced-motion:no-preference){.pollen{animation:leafglow 3.6s ease-in-out infinite alternate}@keyframes leafglow{from{opacity:.42}to{opacity:1}}}
 </style><style>
 /* Журнал разработки */
 .news-key{display:flex;flex-wrap:wrap;gap:6px 21px;margin:9px 0 21px;padding:0;list-style:none;color:#b9cbbf;font-size:15px}
 .news-key li{display:flex;align-items:center;gap:8px}
 .news-key li::before{content:"";width:8px;height:8px;background:var(--tone);border-radius:50%;box-shadow:0 0 9px color-mix(in srgb,var(--tone) 35%,transparent)}
-.n:not(.secret,.life){border-left-width:4px}
-.n:not(.secret,.life) p:first-of-type{font-weight:bold;font-size:16px;line-height:1.35}
-.n:not(.secret,.life) p+p{color:#a7bcad;line-height:1.5}
+.n:not(.secret){border-left-width:4px}
+.n:not(.secret) p:first-of-type{font-weight:bold;font-size:16px;line-height:1.35}
+.n:not(.secret) p+p{color:#a7bcad;line-height:1.5}
 .n.certificate,.n.first{position:relative;isolation:isolate}
-.n.certificate:not(.secret){text-align:center;padding:16px 21px 19px;border:1px solid #d5ad5b;background:radial-gradient(ellipse at 50% -20%,#57432488,transparent 71%),linear-gradient(130deg,#171b12,#171810);box-shadow:inset 0 0 0 5px #171a11,inset 0 0 0 6px #b397535e}
+.n.certificate:not(.secret){position:relative;overflow:hidden;text-align:center;padding:16px 21px 19px;border:1px solid #d5ad5b;background:radial-gradient(ellipse at 50% -20%,#57432488,transparent 71%),linear-gradient(130deg,#171b12,#171810);box-shadow:inset 0 0 0 5px #171a11,inset 0 0 0 6px #b397535e}
 .certificate::before{position:absolute;content:"";inset:5px;pointer-events:none;--etch:#e6bf74 0 3px,transparent 4px 10px,#af8b46 11px,transparent 12px;background:radial-gradient(circle at 0 0,var(--etch)),radial-gradient(circle at 100% 0,var(--etch)),radial-gradient(circle at 0 100%,var(--etch)),radial-gradient(circle at 100% 100%,var(--etch))}
 .certificate .seal{position:absolute;right:13px;top:8px;width:42px}
 .certificate time{display:inline-block;letter-spacing:.08em;padding-bottom:5px}
@@ -316,11 +312,19 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 .n.first .ribbon{max-width:100%;text-align:center;line-height:1.55}
 @media(prefers-reduced-motion:no-preference){
  .n.ok:hover::after{animation:skim 1.25s ease-out}
- .scenery .lit{animation:shinePoint 3s ease-in-out infinite alternate}
+ .n:hover .scenery .lit{animation:shinePoint 3s ease-in-out infinite alternate}
  .feature:nth-child(even) .lit{animation-delay:-2s}
  .feature .float{transition:transform .65s ease}
  .feature:hover .float{transform:translateY(-3px)}
  .first:hover .hand{transform-origin:60px 60px;animation:tickOnce 2.4s ease-in-out}
+ .isles:hover .scenery path[stroke="#8ddccf"]{animation:ripples 1.8s ease-in-out infinite alternate}
+ .network:hover .scenery g path{stroke-dasharray:6 3;animation:linksFlow 1.6s linear infinite}
+ .network:hover .scenery circle[stroke="#fddaa5"]{animation:shinePoint .9s infinite alternate}
+ .certificate:hover .seal{transform-origin:50% 12%;animation:swingMedal 1.3s ease-in-out}
+ .feature:hover::after,.certificate:hover::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 30%,#ffda8126,transparent 70%);transform:translateX(-110%);animation:skim 1.3s ease-out}
+ @keyframes ripples{to{transform:translate(7px,2px);opacity:.5}}
+ @keyframes linksFlow{to{stroke-dashoffset:-36}}
+ @keyframes swingMedal{20%{transform:rotate(13deg)}50%{transform:rotate(-9deg)}80%{transform:rotate(4deg)}}
  @keyframes skim{to{transform:translateX(110%)}}
  @keyframes shinePoint{from{opacity:.64}to{opacity:1}}
  @keyframes tickOnce{to{transform:rotate(360deg)}}
@@ -383,7 +387,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
     <button class="btn-i burger" id="burger" aria-label="Меню">☰</button>
     <div class="crumb">Mellt / <b>Главная</b></div>
     <button class="btn-i" id="siteAudio" type="button" aria-label="Настройки звука" title="Звук" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5Z"/><path class="waves" d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/><path class="cross" d="m16 9 6 6m-6 0 6-6"/></svg></button>
-    <button class="btn-i" onclick="openModal()" aria-label="Информация">i</button>
+    <button class="btn-i" onclick="openModal()" aria-label="Информация" title="Информация">i</button>
   </header>
 
   <div class="wrap">
@@ -431,7 +435,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
       <span class="command-bubble" data-command="Кто ты такой?">Кто ты?</span>
       <span class="command-bubble" data-command="Игры">Игры</span>
       <span class="command-bubble" data-command="Расскажи о сайте">О сайте</span>
-      <span class="command-bubble" data-command="Пока!">Пока!</span>
+      <button type="button" class="command-bubble" id="siteNote">Отзыв</button>
     </div>
   </div>
 </div>
@@ -458,13 +462,13 @@ const NEWS = [
     "Вселенная 1127 доступна!",
     "Наконец-то доделал карту Вселенной! Делал её больше для красоты, но теперь можно увидеть, как устроен мой мир, и даже дать имя своей планете."
   ]},
-  {date: "28.12.2026",type: "life",text: [
+  {date: "28.12.2026",type: "ok",text: [
     "Оживил сайт!",
-    "Сегодня добавил музыку и звуки достижений. Громкость можно настроить отдельно. А у «Приключений Искры» появилась заставка в виде комикса!"
+    "Сегодня добавил музыку и звуки достижений. Громкость можно настроить отдельно. А у Приключений Искры появилась заставка в виде комикса!"
   ]},
   {date: "27.12.2026",type: "ok",text: [
-    "Новая вкладка «<strong>Вселенная</strong>»!",
-    "Сегодня больше думал, чем делал, но всё же добавил вкладку «Вселенная». Ещё её дорабатываю. А на главной появилась короткая заставка, чтобы погрузиться во <strong>Вселенную</strong> сайта."
+    "Новая вкладка Вселенная!",
+    "Сегодня больше думал, чем делал, но всё же добавил вкладку Вселенная. Ещё её дорабатываю. А на главной появилась короткая заставка, чтобы погрузиться во Вселенную сайта."
   ]},
   {date: "26.12.2026",type: "ok",text: [
   "Обновление и пополнение Вики",
@@ -520,14 +524,14 @@ const NEWS = [
 ]},
 { date:"26.02.2026", type:"ok", text:[
   "Вики пополнилась новыми материалами!",
-  "Добавлен раздел «Про сайт» с технической информацией, а в «Океании» появились сюжет и подробности игрового мира."
+  "Добавлен раздел Про сайт с технической информацией, а в Океании появились сюжет и подробности игрового мира."
 ]},
 { date:"25.02.2026", type:"big", special:"certificate", text:[
   "Сайт вышел в интернет!",
-  "Наконец-то могу скинуть вам ссылку на свой сайт! А ещё сегодня начал работу над «Океанией»."
+  "Наконец-то могу скинуть вам ссылку на свой сайт! А ещё сегодня начал работу над Океанией."
 ]},
 { date:"24.02.2026", type:"ok", text:[
-  "Вики пополнилась новым разделом «Приключения Искры»!",
+  "Вики пополнилась новым разделом Приключения Искры!",
   "Добавлены новые материалы, подробности и множество небольших деталей, которые делают раздел интереснее и содержательнее."
 ]},
 { date:"23.02.2026", type:"ok", text:[
@@ -540,7 +544,7 @@ const NEWS = [
 ]},
 ];
 const $ = s => document.querySelector(s);
-const COLORS = { life:"#77d78c", secret:"#690511", ok:"#59c480", big:"#efc467", start:"#bf94ed" };
+const COLORS = { secret:"#690511", ok:"#59c480", big:"#efc467", start:"#bf94ed" };
 const here = location.pathname.split("/").pop() || "index.html";
 
 let nav = "", last = "";
@@ -591,10 +595,11 @@ function panorama(kind){
 }
 const clockArt='<svg class="clockface" aria-hidden="true" viewBox="0 0 120 120" stroke="currentColor" fill="none"><circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="48" stroke-width="7" stroke-dasharray="1 5.283"/><path stroke-width="3" d="M60 60 39 45"/><path class="hand" stroke-width="2" d="M60 65V19"/></svg>';
 $("#news").innerHTML=NEWS.map(n=>{
- const classes={ok:'ok',big:'feature',start:'first',life:'life',secret:'secret'};
+ const classes={ok:'ok',big:'feature',start:'first',secret:'secret'};
  const theme=n.special==='certificate'?'certificate':classes[n.type];
  let art=decorations[n.special]||'';
  if(n.scene)art=panorama(n.scene);
+ if(n.special==='first')art=clockArt+art;
  if(n.ribbon)art=clockArt+'<span class="ribbon">'+n.ribbon+'</span>';
  const [title,...body]=n.text;
  return `<div class="n ${theme} ${n.scene||''} ${n.special==='first'?'original':''}" style="--c:${COLORS[n.type]}">${art}<time>${n.date}</time><p>${n.href?`<a href="${n.href}">${title}</a>`:title}</p>${body.map(t=>`<p>${t}</p>`).join('')}</div>`;
@@ -602,15 +607,6 @@ $("#news").innerHTML=NEWS.map(n=>{
 
 $("#burger").onclick = () => $("#side").classList.toggle("open");
 
-document.querySelectorAll(".n.life").forEach(card=>card.insertAdjacentHTML("beforeend",`<svg class="ivy" viewBox="0 0 124 148" aria-hidden="true">
-<defs><linearGradient id="lgreen" x2="1" y2="1"><stop stop-color="#b5ec83"/><stop offset="1" stop-color="#29855a"/></linearGradient>
-<g id="leaf"><path fill="url(#lgreen)" d="M0 0Q-6 14 8 21Q18 4 0 0"/><path d="M0 0Q5 7 8 19" fill="none" stroke="#154d34" opacity=".55"/></g></defs>
-<path d="M123 4C93 7 100 19 68 13S28 26 3 19M113 -3C85 23 119 35 108 62S91 91 110 117" fill="none" stroke="#70b66c" stroke-width="1.5"/>
-<use href="#leaf" transform="translate(101 12) rotate(65)"/><use href="#leaf" transform="translate(82 14) rotate(7) scale(.8)"/>
-<use href="#leaf" transform="translate(65 13) rotate(80) scale(.94)"/><use href="#leaf" transform="translate(48 14) rotate(16) scale(.65)"/>
-<use href="#leaf" transform="translate(32 19) rotate(87) scale(.76)"/><use href="#leaf" transform="translate(104 31) rotate(52)"/><use href="#leaf" transform="translate(109 49) rotate(-17) scale(.75)"/>
-<use href="#leaf" transform="translate(105 69) rotate(43) scale(.8)"/><use href="#leaf" transform="translate(100 88) rotate(-16) scale(.83)"/><use href="#leaf" transform="translate(104 107) rotate(38) scale(.65)"/>
-<path class="pollen" fill="#edffb1" d="M65 30q1 10 8 10-7 0-8 10-1-10-8-10 7 0 8-10M90 55l1 5 4 1-4 1-1 5-1-5-4-1 4-1zM34 28l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/></svg>`));
 function openModal(){ $("#overlay").style.display = "block"; $("#modal").style.display = "block"; }
 function closeModal(){ $("#overlay").style.display = "none"; $("#modal").style.display = "none"; }
 const eye = $("#eye-sprite"), dark = $("#screen-darken"), modal = $("#modal");
@@ -1083,7 +1079,8 @@ eye.addEventListener("mouseleave", () => {
 
 </script>
 <script src="winter.js?v=soft1"></script>
-<script src="mellt-profile.js?v=chat1"></script>
-<script src="mellt-assistant.js"></script>
+<script src="mellt-profile.js?v=toolbar3"></script>
+<script src="mellt-feedback.js"></script>
+<script src="mellt-assistant.js?v=notes1"></script>
 </body>
 </html>

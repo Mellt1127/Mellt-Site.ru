@@ -5,7 +5,7 @@
   if(location.hash==='#via-1127'){
     try{history.replaceState(history.state,'',location.href.split('#')[0])}catch{}
     root.dataset.portalArrival='true';
-    if(!reduce.matches){
+    if(!reduce.matches&&!window.melltWaitFor){
       const style=document.createElement('style');
       style.textContent='html[data-portal-arrival]::after{content:"";position:fixed;inset:0;background:#000;z-index:2147483647;pointer-events:none;animation:portalReveal .78s ease-in-out both;animation-play-state:paused}@keyframes portalReveal{to{opacity:0}}';
       document.head.append(style);setTimeout(()=>style.remove(),5000);

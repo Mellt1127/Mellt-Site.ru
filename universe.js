@@ -455,11 +455,17 @@ document.addEventListener('fullscreenchange',()=>{
  expand.title=document.fullscreenElement?'Выйти из полноэкранного режима':'На весь экран';
  expand.setAttribute('aria-label',expand.title);
 });
-largeArms=makeSpiral(1024);
+function startMap(){
+ largeArms=makeSpiral(1024);
 new ResizeObserver(resize).observe(map);
 document.addEventListener('visibilitychange',resume);
 document.addEventListener('close',resume,true);
 window.addEventListener('pageshow',()=>{refreshHome();resume()});
 resize();resume();
+}
+if(window.melltWaitFor){
+ const paint=new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+ window.melltWaitFor(paint.then(startMap));
+}else startMap();
 })();
 

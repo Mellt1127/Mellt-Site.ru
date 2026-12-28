@@ -2,6 +2,7 @@
 <html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
+<script src="mellt-load.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Хаб Игр</title>
 <link rel="icon" type="image/png" href="texture/Site/games.png">
@@ -127,6 +128,8 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 .g-card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .35s cubic-bezier(.175,.885,.32,1.275),border-color .2s,box-shadow .3s}
 .g-card:hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 14px 40px color-mix(in srgb,var(--accent) 22%,transparent)}
 .g-img{display:block;aspect-ratio:16/9;background:var(--panel2);overflow:hidden}
+.g-img{position:relative}
+.g-img.pending::after{content:"✦  Загрузка…";position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse,#163f30,#061510);color:var(--accent)}
 .g-img img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s}
 .g-card:hover .g-img img{transform:scale(1.06)}
 .g-body{display:flex;flex-direction:column;gap:10px;flex:1;padding:20px 22px 24px}
@@ -207,7 +210,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
     <button class="btn-i burger" id="burger" aria-label="Меню">☰</button>
     <div class="crumb">Mellt / <b>Игры</b></div>
     <button class="btn-i" id="siteAudio" type="button" aria-label="Настройки звука" title="Звук" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5Z"/><path class="waves" d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/><path class="cross" d="m16 9 6 6m-6 0 6-6"/></svg></button>
-    <button class="btn-i" onclick="openModal()" aria-label="Информация">i</button>
+    <button class="btn-i" onclick="openModal()" aria-label="Информация" title="Информация">i</button>
   </header>
 
   <div class="wrap games-page">
@@ -281,8 +284,13 @@ $("#games").innerHTML = GAMES.map(g =>
   `<article class="g-card"><a class="g-img" href="${g.href}"><img src="${g.img}" alt="${g.title}"></a>
    <div class="g-body"><h3>${g.title}</h3><p>${g.desc}</p>
    <div class="g-actions"><a class="btn" href="${g.href}">Играть</a>${g.wiki ? `<a class="link" href="wiki.html#${g.wiki}">В Вики</a>` : ""}</div></div></article>`).join("");
+for(const image of document.querySelectorAll('.g-img img')){
+  const link=image.parentElement;
+  link.classList.add('pending');
+  image.decode().catch(()=>{}).finally(()=>link.classList.remove('pending'));
+}
 </script>
 <script src="winter.js"></script>
-<script src="mellt-profile.js?v=audio1"></script>
+<script src="mellt-profile.js?v=toolbar3"></script>
 </body>
 </html>

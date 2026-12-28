@@ -46,12 +46,12 @@
     <button id="craftBtn" class="btn">🧰Крафт🧰</button>
   </div>
   <div id="help">
-  WASD/Стрелки — Ходьба/Прыжок<br>
-    ЛКМ — ставить блок • ПКМ — ломать блок (дистанция ≤ 5 блоков)<br>
-    1–9 — быстрый выбор слота • R — открыть/закрыть крафт<br>
-    Рядом с верстаком — крафт печи • Рядом с печью — переплавка железа<br>
+  WASD/Стрелки - Ходьба/Прыжок<br>
+    ЛКМ - ставить блок • ПКМ - ломать блок (дистанция ≤ 5 блоков)<br>
+    1–9 - быстрый выбор слота • R - открыть/закрыть крафт<br>
+    Рядом с верстаком - крафт печи • Рядом с печью - переплавка железа<br>
     Факелы и печь светят ночью <br>
-    В воздухе блок не ставится — только рядом с существующим! 
+    В воздухе блок не ставится - только рядом с существующим! 
   </div>
   <div id="tooltip"></div>
   <div id="warn"></div>
@@ -65,23 +65,18 @@
   <audio id="bgm" loop><source src="sound/AoS/background.mp3" type="audio/mp3"></audio>
 
 <script>
-/* =================== КОНСТАНТЫ =================== */
 const TILE = 42;
 const WORLD_W = 1000;
 const WORLD_H = 100;
-
 const PLAYER_W = TILE*0.8, PLAYER_H = TILE*1.8;
-// CAMERA_SMOOTH = 1 -> камера центрируется прямо на игроке
 const CAMERA_SMOOTH = 1.0;
-const DAY_LEN = 180;      // сек
-const NIGHT_LEN = 60;      // сек
-const TRANSITION = 3;    // сек
+const DAY_LEN = 180;     
+const NIGHT_LEN = 60;   
+const TRANSITION = 3;   
 const BLEND = 4;
 const PLACE_DIST = TILE*5;
 const BREAK_DIST = TILE*5;
-const WALK_SOUND_COOLDOWN = 3000; // мс
-
-/* =================== БЛОКИ =================== */
+const WALK_SOUND_COOLDOWN = 3000;
 const BLOCKS = {
   GRASS:0, DIRT:1, STONE:2, WOOD:3, LEAVES:4, FLOWER:5, PLANKS:6, BEDROCK:7, AIR:8, TALL_GRASS:9,
   MOON_ROCK:10, MOON_FLOWER:11, COAL:12, IRON:13, CAVE_AIR:14, WORKBENCH:15, COAL_ITEM:16,
@@ -89,7 +84,6 @@ const BLOCKS = {
   SAND:22, DEAD_BUSH:23, CACTUS:24, FURNACE_OFF:25, FURNACE_ON:26, TORCH:27, IRON_INGOT:28,
   SNOW_TALL_GRASS:29, SNOW_FLOWER:30, HARD_SAND:31
 };
-
 const BLOCK_NAMES = {
   [BLOCKS.GRASS]:"Травяной блок",[BLOCKS.DIRT]:"Земля",[BLOCKS.STONE]:"Камень",
   [BLOCKS.WOOD]:"Бревно",[BLOCKS.LEAVES]:"Листва",[BLOCKS.FLOWER]:"Цветок",
@@ -104,8 +98,6 @@ const BLOCK_NAMES = {
   [BLOCKS.IRON_INGOT]:"Железный слиток",[BLOCKS.SNOW_TALL_GRASS]:"Снежная травинка",
   [BLOCKS.SNOW_FLOWER]:"Снежный цветок", [BLOCKS.HARD_SAND]:"Прочный песок"
 };
-
-// ПРОХОДИМЫЕ БЛОКИ
 function isSolid(b){
   return !(
     b===BLOCKS.AIR || b===BLOCKS.CAVE_AIR || b===BLOCKS.FLOWER || b===BLOCKS.TALL_GRASS ||
@@ -115,8 +107,6 @@ function isSolid(b){
   );
 }
 function isPassable(b){ return !isSolid(b); }
-
-/* =================== ТЕКСТУРЫ =================== */
 const TEX = {
   player_stand:"texture/AoS/player_stand.png",
   player_right:"texture/AoS/player_right.png",
@@ -151,7 +141,6 @@ TEX.blocks[BLOCKS.FURNACE_ON]="texture/AoS/furnace_on1.png";
 TEX.blocks[BLOCKS.TORCH]="texture/AoS/torch.png";
 TEX.blocks[BLOCKS.SNOW_FLOWER]="texture/AoS/snow_flower.png";
 TEX.blocks[BLOCKS.HARD_SAND]="texture/AoS/hard_sand.png";
-
 const ITEMS = {
   axe:"texture/AoS/axe.png",
   pickaxe:"texture/AoS/pickaxe.png",
@@ -159,8 +148,6 @@ const ITEMS = {
   coal:"texture/AoS/coal_item.png",
   iron_ingot:"texture/AoS/iron_ingot.png",
 };
-
-/* =================== DOM =================== */
 const cv = document.getElementById('cv');
 const cx = cv.getContext('2d');
 const inventoryDiv = document.getElementById('inventory');
@@ -177,8 +164,6 @@ const jumpS = document.getElementById('jumpS');
 const breakS = document.getElementById('breakS');
 const walkS = document.getElementById('walkS');
 const bgm = document.getElementById('bgm');
-
-/* =================== ИГРОК/МИР/СОСТОЯНИЯ =================== */
 const player = {
   x: 0, y: 0, w: PLAYER_W, h: PLAYER_H,
   vx:0, vy:0, speed:3.6, jump:-11,
@@ -196,29 +181,19 @@ let showHelp = false;
 let spawn = {x:0,y:0};
 let inputTargetVX = 0;
 let lastWalkSound = 0;
-
-/* День/ночь */
 let timeSec = 0;
 let isDay = true;
 let trans = 1;
-
-/* снег */
 let snowStart=0, snowEnd=0;
 let desertStart=0, desertEnd=0;
 let snowflakes=[], snowing=false, snowTimer=0;
-
-/* Печь / освещение */
 let furnaceAnimTimer = 0;
 let furnaceAnimState = 0;
 let burningFurnaces = new Map();
 let torches = new Set();
-
-/* Крафт меню */
 const craftMenu = document.createElement('div');
 craftMenu.id = 'craftMenu';
 document.body.appendChild(craftMenu);
-
-/* =================== УТИЛИТЫ =================== */
 function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
 function tileAt(px,py){
   const gx = Math.floor(px/TILE), gy = Math.floor(py/TILE);
@@ -250,14 +225,11 @@ function showWarn(msg, t=1400){
   clearTimeout(showWarn._to);
   showWarn._to = setTimeout(()=>{ warn.style.opacity=0; }, t);
 }
-
-/* canPlaceAt возвращает {ok, reason} */
 function canPlaceAt(gx,gy){
   if(gx<0||gx>=WORLD_W||gy<0||gy>=WORLD_H) return {ok:false,reason:'За пределами мира'};
   const x = gx*TILE, y = gy*TILE;
   const overlap = !(x+TILE < player.x || x > player.x+player.w || y+TILE < player.y || y > player.y+player.h);
-  if(overlap) return {ok:false,reason:'self'}; // ставят в себя
-  // опора — хотя бы один соседний блок, который НЕ является пустым/растением/снегом
+  if(overlap) return {ok:false,reason:'self'};
   const neigh = [[gx+1,gy],[gx-1,gy],[gx,gy+1],[gx,gy-1]];
   let ok=false;
   for(const [nx,ny] of neigh){
@@ -271,8 +243,6 @@ function canPlaceAt(gx,gy){
   if(!ok) return {ok:false,reason:'air'};
   return {ok:true,reason:null};
 }
-
-/* =================== ИНВЕНТАРЬ/ИНСТРУМЕНТЫ =================== */
 function resetInventory(){ player.inv={}; }
 function refreshInventory(){
   inventoryDiv.innerHTML='';
@@ -332,8 +302,6 @@ function showBlockName(name, elem){
   blockNameDiv.style.top = (r.top - 8)+'px';
 }
 function hideBlockName(){ blockNameDiv.style.display='none'; }
-
-/* =================== МИР: ГЕНЕРАЦИЯ =================== */
 function genWorld(){
   world = Array.from({length:WORLD_H},()=>Array(WORLD_W).fill(BLOCKS.AIR));
 
@@ -355,22 +323,17 @@ function genWorld(){
     if(y===baseY){
     if(snowF>0.6){
         world[y][x] = BLOCKS.SNOW_GRASS;
-
-        // ❄️ ДОБАВЛЯЕМ СНЕГ СВЕРХУ// Биомы
         if (Math.random() > 0.50 && y - 1 >= 0) {
             world[y - 1][x] = BLOCKS.SNOW;
         }
-
         if (Math.random() > 0.92 && y - 3 >= 0)
             world[y - 1][x] = BLOCKS.ICE;
-
         if(Math.random()>0.75 && y-1>=0) 
             world[y-1][x] = BLOCKS.SNOW_TALL_GRASS;
 
             if (Math.random() > 0.80 && y - 1 >= 0) {
     world[y - 1][x] = BLOCKS.SNOW_FLOWER;
 }
-
         }else if(desertF>0.6){
           world[y][x] = BLOCKS.SAND;
           if(Math.random()>0.85 && y-1>=0) world[y-1][x] = Math.random()>0.55?BLOCKS.DEAD_BUSH:BLOCKS.CACTUS;
@@ -396,9 +359,7 @@ function genWorld(){
     let dist = (x - start) / (end - start);
     return Math.max(0, Math.min(1, dist));
 }
-    // деревья фоновые
 if(Math.random() > 0.975 && blendFactor(x, desertStart, desertEnd) < 0.5){
-  // Ищем именно GRASS или SNOW_GRASS
   function findGrass(x){
     for(let y = 0; y < WORLD_H; y++){
       if(world[y][x] === BLOCKS.GRASS || world[y][x] === BLOCKS.SNOW_GRASS){
@@ -409,17 +370,13 @@ if(Math.random() > 0.975 && blendFactor(x, desertStart, desertEnd) < 0.5){
   }
   const tx = x;
   const groundY = findGrass(x);
-  if(groundY === null) return;  // нет травы — нет дерева
-  const ty = groundY - 1;  // сверху дерева появляется ствол
-  const h = Math.floor(Math.random() * 4) + 3; // 3..6 высота
-  // ===== СТВОЛ =====
+  if(groundY === null) return;  
+  const ty = groundY - 1;  
+  const h = Math.floor(Math.random() * 4) + 3;
   for(let yy = ty; yy > ty - h; yy--){
     if(yy >= 0) world[yy][tx] = BLOCKS.WOOD_BG;
   }
-
-
-     
-    const r = 3; // радиус кроны
+    const r = 3; 
     const cx = tx;
     const cy = ty - h; 
     for(let yy = cy - r; yy <= cy + r; yy++){
@@ -428,8 +385,8 @@ if(Math.random() > 0.975 && blendFactor(x, desertStart, desertEnd) < 0.5){
         const dx = xx - cx;
         const dy = yy - cy;
         const dist = Math.sqrt(dx*dx + dy*dy * 1.2); 
-        if(dist <= r - 0.1){ // немного уменьшаем радиус, чтобы углы срезать
-          if(Math.random() > 0.01) world[yy][xx] = BLOCKS.LEAVES; // почти без дырок
+        if(dist <= r - 0.1){ 
+          if(Math.random() > 0.01) world[yy][xx] = BLOCKS.LEAVES; 
         }
       }
     } 
@@ -443,15 +400,12 @@ if(Math.random() > 0.975 && blendFactor(x, desertStart, desertEnd) < 0.5){
       }
     }
   }
-
   genCaves();
   genMines();
-  
   const cxp = Math.floor(WORLD_W/2);
   const cyp = findSurfaceY(cxp);
   spawn = {x: cxp*TILE, y:(cyp-1)*TILE - PLAYER_H};
 }
-
 function blendFactor(x, start, end){
   if(x>=start && x<=end) return 1;
   if(x>start-BLEND && x<start) return (x-(start-BLEND))/BLEND;
@@ -516,8 +470,6 @@ function genMines(){
     }
   }
 }
-
-/* =================== ЗАГРУЗКА ТЕКСТУР =================== */
 function loadTextures(cb){
   const list=[];
   list.push({k:'player_stand',url:TEX.player_stand});
@@ -525,10 +477,8 @@ function loadTextures(cb){
   list.push({k:'player_left',url:TEX.player_left});
   for(const [id,url] of Object.entries(TEX.blocks)) list.push({k:'b_'+id,url});
   for(const [id,url] of Object.entries(ITEMS)) list.push({k:'i_'+id,url});
-
   let done=0;
   if(list.length===0) return cb();
-
   for(const it of list){
     const img = new Image();
     img.onload=()=>{
@@ -544,8 +494,6 @@ function loadTextures(cb){
     img.src = it.url;
   }
 }
-
-/* =================== ВХОД =================== */
 const keys={};
 window.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
@@ -554,8 +502,6 @@ window.addEventListener('keydown',e=>{
   if(k==='r') toggleCraftMenu();
 });
 window.addEventListener('keyup',e=>{ keys[e.key.toLowerCase()]=false; });
-
-/* =================== ФИЗИКА/ИНПУТ =================== */
 function handleInput(){
   let targetVX=0;
   if(keys['a']||keys['arrowleft']||keys['ф']) targetVX = -player.speed;
@@ -576,36 +522,28 @@ function physics(dt){
   collideAxis('x');
   player.y += player.vy*(dt/16);
   collideAxis('y');
-
   const footY = player.y + player.h + 1;
   const lx = player.x + player.w*0.25;
   const rx = player.x + player.w*0.75;
   const lt = tileAt(lx,footY), rt = tileAt(rx,footY);
   player.onGround = isSolid(lt) || isSolid(rt);
   player.onIce = (lt===BLOCKS.ICE)||(rt===BLOCKS.ICE);
-
   if(player.onGround && !player.onIce){ player.vx *= 0.82; if(Math.abs(player.vx)<0.05) player.vx=0; }
   if(player.onIce){ player.vx *= 0.995; }
-
   player.x = clamp(player.x,0, WORLD_W*TILE - player.w);
   player.y = Math.min(player.y, WORLD_H*TILE - player.h);
-
-  // камера — центрируем точно (CAMERA_SMOOTH=1 делает полное приближение)
   const tx = player.x - cv.width/3;
   const ty = player.y - cv.height/2 + player.h*1.75;
   cam.x += (tx - cam.x)*CAMERA_SMOOTH;
   cam.y += (ty - cam.y)*CAMERA_SMOOTH;
   cam.x = clamp(cam.x,0, WORLD_W*TILE - cv.width);
   cam.y = clamp(cam.y,0, WORLD_H*TILE - cv.height);
-
-  // анимация ходьбы — теперь запускается при движении по Х, даже в воздухе
   player.walking = (Math.abs(inputTargetVX)>0.1);
   if(player.walking){
     player.frameT += dt;
     if(player.frameT > player.frameInterval){
       player.frameT=0; player.frame = (player.frame+1)%2;
       const now = performance.now();
-      // шаг звуковой — только когда на земле
       if(audioEnabled && player.onGround && now-lastWalkSound>WALK_SOUND_COOLDOWN){
         tryPlay(walkS); lastWalkSound = now;
       }
@@ -638,8 +576,6 @@ function collideAxis(axis){
     }
   }
 }
-
-/* =================== ДЕНЬ/НОЧЬ =================== */
 function updateDay(dt){
   const ds = dt/1000;
   timeSec += ds;
@@ -657,8 +593,6 @@ function updateDay(dt){
     trans = ds/TRANSITION;
   }
 }
-
-/* =================== СНЕГ =================== */
 function updateSnow(dt){
   const px = Math.floor((player.x+player.w/2)/TILE);
   snowing = (px>=snowStart && px<=snowEnd) && !isDay;
@@ -677,8 +611,6 @@ function updateSnow(dt){
     if(f.y>cv.height+12) snowflakes.splice(i,1);
   }
 }
-
-/* =================== РЕНДЕР =================== */
 function drawSky(){
   const w=cv.width, h=cv.height;
   const dayTop = "#f6fbff", dayBot = "#87CEEB";
@@ -709,15 +641,12 @@ function drawSnow(){
   cx.fillStyle='#fff';
   for(const f of snowflakes){ cx.beginPath(); cx.arc(f.x,f.y,f.s,0,Math.PI*2); cx.fill(); }
 }
-
 function render(){
   drawSky();
-
   const sx=Math.max(0, Math.floor(cam.x/TILE));
   const ex=Math.min(WORLD_W, sx + Math.ceil(cv.width/TILE)+1);
   const sy=Math.max(0, Math.floor(cam.y/TILE));
   const ey=Math.min(WORLD_H, sy + Math.ceil(cv.height/TILE)+1);
-
   for(let y=sy;y<ey;y++){
     for(let x=sx;x<ex;x++){
       const b=world[y][x];
@@ -739,8 +668,6 @@ function render(){
       }
     }
   }
-
-  // furnace animation
   furnaceAnimTimer += 16;
   if(furnaceAnimTimer>300){ furnaceAnimTimer=0; furnaceAnimState ^= 1; }
   for(let y=sy;y<ey;y++){
@@ -754,7 +681,6 @@ function render(){
       }
     }
   }
-  // игрок — теперь при движении (включая воздух) показываем анимацию шагов
   let ptex = textures.player_stand;
   if(player.walking){
     ptex = (player.frame===0? textures.player_right : textures.player_left);
@@ -769,19 +695,7 @@ function render(){
     catch(e){ cx.fillStyle='#FF5722'; cx.fillRect(-player.w/2, -player.h/2, player.w, player.h); }
   } else { cx.fillStyle='#FF5722'; cx.fillRect(-player.w/2, -player.h/2, player.w, player.h); }
   cx.restore();
-
-  // ночное освещение
-
-  // звёзды на небе
-
-  
-
- 
-
-  // снег
   drawSnow();
-
-  // overlay darkness
   let alpha = 0;
   if(!isDay){
     alpha = trans<1 ? 0.55*trans : 0.55;
@@ -793,7 +707,6 @@ function render(){
     cx.fillRect(0,0,cv.width,cv.height);
   }
 }
-
  if(!isDay){
     cx.save();
     cx.globalCompositeOperation = 'lighter';
@@ -816,8 +729,6 @@ function render(){
     }
     cx.restore();
   }
-
-/* =================== ВЗАИМОДЕЙСТВИЯ =================== */
 cv.addEventListener('mousedown', onMouse);
 cv.addEventListener('contextmenu', e=>e.preventDefault());
 function onMouse(e){
@@ -839,7 +750,6 @@ function onMouse(e){
       else showWarn('Нельзя ставить блок в воздухе');
       return;
     }
-
     if(useInv(player.selectedBlock,1)){
       world[gy][gx] = player.selectedBlock;
       if(player.selectedBlock===BLOCKS.TORCH) torches.add(gx+','+gy);
@@ -849,7 +759,6 @@ function onMouse(e){
     const t = world[gy][gx];
     if(t===BLOCKS.AIR || t===BLOCKS.CAVE_AIR) return;
     let need=null;
-    //ЛОМАНИЯ БЛОКОВ
     if((t===BLOCKS.STONE||t===BLOCKS.MOON_ROCK||t===BLOCKS.COAL||t===BLOCKS.IRON||t===BLOCKS.FURNACE_OFF||t===BLOCKS.FURNACE_ON ||t===BLOCKS.HARD_SAND ||t===BLOCKS.ICE) && !player.tools.pickaxe) need='Кирка';
     if((t===BLOCKS.DIRT||t===BLOCKS.GRASS||t===BLOCKS.SNOW_DIRT||t===BLOCKS.SNOW_GRASS||t===BLOCKS.SAND||t===BLOCKS.SNOW) && !player.tools.shovel) need='Лопата';
     if((t===BLOCKS.WOOD||t===BLOCKS.WOOD_BG||t===BLOCKS.PLANKS||t===BLOCKS.WORKBENCH) && !player.tools.axe) need='Топор';
@@ -871,7 +780,6 @@ function onMouse(e){
     }
   }
 }
-/* =================== КРАФТ =================== */
 function toggleCraftMenu(){
   craftMenu.style.display = (craftMenu.style.display==='flex'?'none':'flex'); }
 craftBtn.addEventListener('click', toggleCraftMenu);
@@ -903,27 +811,20 @@ function nearBlock(targetId, radius=3){
 }
 function buildCraftMenu(){
   clearCraftMenu();
-  // Доски 1 -> 5 (иконка бревно -> стрелка -> доска*5)
   addRecipeEl(["texture/AoS/wood.png","texture/arrow.png","texture/AoS/planks.png"],"Доски x5", ()=>{
     if(useInv(BLOCKS.WOOD,1)){ addInv(BLOCKS.PLANKS,5); showTip('1 бревно → 5 досок'); }
     else showWarn('Нужно: 1 бревно');
   });
-
-  // Верстак (15 досок -> 1 верстак) (иконка доски*15 -> стрелка -> верстак)
   addRecipeEl(["texture/AoS/planks.png","texture/arrow.png","texture/AoS/workbench.png"],"Верстак ㅤㅤㅤ15 → x1", ()=>{
     if(useInv(BLOCKS.PLANKS,15)){ addInv(BLOCKS.WORKBENCH,1); showTip('Верстак готов'); }
     else showWarn('Нужно: 15 досок');
   });
-
-  // Факел (2 доски + 1 уголь -> 3 факела) (иконки: уголь + доска*2 -> стрелка -> факел*3)
   addRecipeEl(["texture/AoS/coal_item.png","texture/AoS/planks.png","texture/AoS/planks.png","texture/arrow.png","texture/AoS/torch.png"],"Факел ×3", ()=>{
     if((player.inv[BLOCKS.PLANKS]||0)>=2 && (player.inv[BLOCKS.COAL_ITEM]||0)>=1){
       useInv(BLOCKS.PLANKS,2); useInv(BLOCKS.COAL_ITEM,1);
       addInv(BLOCKS.TORCH,3); showTip('Скрафтил 3 факела');
     } else showWarn('Нужно: 2 доски, 1 уголь');
   });
-
-  // Печь доступна в меню ТОЛЬКО если рядом есть верстак (добавляется динамически)
   if(nearBlock(BLOCKS.WORKBENCH)){
     addRecipeEl(["texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/arrow.png","texture/AoS/furnace_off.png"],
     "Печь (6 досок + 9 камня)", ()=>{
@@ -933,8 +834,6 @@ function buildCraftMenu(){
       } else showWarn('Нужно: 6 досок, 9 камня');
     });
   }
-
-  // Переплавка — если рядом печь
   if(nearBlock(BLOCKS.FURNACE_OFF) || nearBlock(BLOCKS.FURNACE_ON)){
     addRecipeEl(["texture/AoS/iron.png","texture/AoS/coal_item.png","texture/arrow.png","texture/AoS/iron_ingot.png"],"Плавить железо (15 сек)", ()=>{
       if((player.inv[BLOCKS.IRON]||0)>=1 && (player.inv[BLOCKS.COAL_ITEM]||0)>=1){
@@ -958,9 +857,8 @@ function buildCraftMenu(){
     });
   }
 }
-/* =================== АУДИО =================== */
 function tryPlay(el){
-  try{ if(el) el.currentTime = 0, el.play(); } catch(e){ /* игнор */ }
+  try{ if(el) el.currentTime = 0, el.play(); } catch(e){}
 }
 audioBtn.addEventListener('click', ()=>{
   audioEnabled = !audioEnabled;
@@ -969,7 +867,6 @@ audioBtn.addEventListener('click', ()=>{
   else try{ bgm.pause(); } catch(e){}
 });
 helpBtn.addEventListener('click', ()=>{ showHelp = !showHelp; help.style.display = showHelp? 'block' : 'none'; });
-/* =================== Логика печей и таймеров =================== */
 function tickFurnaces(dt){
   for(const [key, val] of burningFurnaces.entries()){
     val.t -= dt/1000;
@@ -981,7 +878,6 @@ function tickFurnaces(dt){
     }
   }
 }
-/* =================== ИНИЦИАЛИЗАЦИЯ/ОБРАБОТКА РАЗМЕРА =================== */
 function resize(){
   const dpr = Math.max(1, window.devicePixelRatio || 1);
   const w = Math.max(320, Math.floor(window.innerWidth));
@@ -992,16 +888,12 @@ function resize(){
   cv.height = Math.floor(h * dpr);
   cx.setTransform(dpr,0,0,dpr,0,0); }
 window.addEventListener('resize', resize);
-
-/* =================== ЦИКЛ И ИНИТ =================== */
 function init(){
   resize();
   genWorld();
   player.x = spawn.x; player.y = spawn.y;
   cam.x = player.x - cv.width/2 + player.w/2;
   cam.y = player.y - cv.height/2 + player.h/2;
-
-  // инвентарь пуст на старте
   resetInventory();
   initTools();
   buildCraftMenu();
@@ -1024,8 +916,6 @@ function loop(){
   document.getElementById('hud').textContent = `x:${px} y:${py} vx:${player.vx.toFixed(1)} vy:${player.vy.toFixed(1)}`;
   requestAnimationFrame(loop);
 }
-
-/* =================== ЗАГРУЗКА + СТАРТ =================== */
 loadTextures(()=>{
   window.addEventListener('keydown', (e)=>{
     if(e.key>='1' && e.key<='9'){
@@ -1034,17 +924,15 @@ loadTextures(()=>{
       if(slots[idx]) slots[idx].click();
     }
   });
-
   init();
 });
 cv.addEventListener('pointerdown', ()=>{ if(audioEnabled) try{ bgm.play().catch(()=>{}); }catch(e){} }, {once:true});
-/* =================== ЗАЩИТЫ: проверка текстур =================== */
 setTimeout(()=>{
   const anyTexture = Object.keys(textures).length>0;
   if(!anyTexture){
-    console.warn('Внимание: текстуры не загружены — проверь папку Texture/ и названия файлов.');
+    console.warn('Внимание: текстуры не загружены - проверь папку Texture/ и названия файлов.');
     cx.fillStyle='#333'; cx.fillRect(0,0,cv.width,cv.height);
-    cx.fillStyle='#fff'; cx.font='16px monospace'; cx.fillText('Textures missing — check Texture/ folder',20,40);
+    cx.fillStyle='#fff'; cx.font='16px monospace'; cx.fillText('Textures missing - check Texture/ folder',20,40);
   }
 }, 2500);
 </script>

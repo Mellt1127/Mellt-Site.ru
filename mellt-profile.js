@@ -28,9 +28,9 @@ const awards=[
  ['eye','Тайный взгляд','Найти тайную страницу с Зелёным Глазом.','eye_open'],
  ['rage','Незваный гость','Добиться, чтобы Зелёный Глаз тебя выгнал.','eye_open'],
  ['seven','Семь шёпотов','Услышать все семь шёпотов Зелёного Глаза.','eye_close'],
- ['ocean','Прибывший','Завершить первую главу «Океании».','oceania'],
- ['book','Чужие записи','Прочитать первую книгу в «Приключениях Искры».','spark'],
- ['library','Память ангелов','Собрать все шесть книг в «Приключениях Искры».','spark'],
+ ['ocean','Прибывший','Завершить первую главу \'Океании\'.','oceania'],
+ ['book','Чужие записи','Прочитать первую книгу в \'Приключениях Искры\'.','spark'],
+ ['library','Память ангелов','Собрать все шесть книг в \'Приключениях Искры\'.','spark'],
  ['orbit','На орбите','Открыть карту Вселенной 1127.','universe'],
  ['atlas','Два берега','Изучить Забытую Искру и Океанию на карте.','altar'],
  ['creator','Мой уголок','Дать имя своей планете.','soul-mellt']
@@ -115,7 +115,18 @@ sync();
 const style=document.createElement('style');
 style.textContent=`
 #passportBtn{display:grid;place-items:center;cursor:pointer;background:var(--panel,#10241b);border:1px solid var(--line,#34503d);border-radius:50%;width:40px;height:40px;padding:0;color:var(--accent,#c5efaf)}
-#passportBtn:hover{border-color:currentColor}
+
+header.top :is(#siteAudio,#passportBtn,[aria-label="Информация"]){
+ width:40px;height:40px;flex:none;padding:0;display:grid;place-items:center;
+ color:var(--accent,#a7dcaa);background:transparent;border:1px solid var(--line,#34503d);
+ border-radius:50%;transition:background .18s,border-color .18s,box-shadow .18s;
+}
+header.top [aria-label="Информация"]{font:bold 17px/1 Georgia,serif}
+header.top :is(#siteAudio,#passportBtn,[aria-label="Информация"]):is(:hover,:focus-visible){
+ border-color:currentColor;background:#84e69d10;box-shadow:0 0 14px color-mix(in srgb,currentColor 55%,transparent)
+}
+@media(max-width:900px){header.top :is(#siteAudio,#passportBtn,[aria-label="Информация"]){width:38px;height:38px}}
+@media(max-width:370px){header.top :is(#siteAudio,#passportBtn,[aria-label="Информация"]){width:32px;height:32px}}
 #passport{box-sizing:border-box;background:radial-gradient(ellipse at top right,#18432e,transparent 58%),#08150f;color:#eaf7eb;width:min(720px,94vw);max-height:90dvh;border:1px solid #396549;border-radius:22px;margin:auto;padding:clamp(16px,4vw,32px);font:16px/1.4 Georgia,serif;color-scheme:dark;text-align:left;box-shadow:0 20px 70px #0008}
 #passport::backdrop{background:#010a06cc;backdrop-filter:blur(5px)}
 #passport *{box-sizing:border-box;margin:0}
@@ -140,6 +151,15 @@ style.textContent=`
 @media(max-width:370px){.side .brand span{font-size:14px}#passportBtn{width:32px;height:32px}}
 `;
 document.head.append(style);
+function appendTitles(parent,text){
+  for(const part of text.split(/('[^'\n]+')/g)){
+    if(part.startsWith("'") && part.endsWith("'") && part.length>2){
+      const name=document.createElement('strong');
+      name.textContent=part;
+      parent.append(name);
+    }else parent.append(part);
+  }
+}
 const btn=document.createElement('button');btn.id='passportBtn';btn.title='Профиль и достижения';btn.setAttribute('aria-label',btn.title);
 btn.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>';
 header.append(btn);
@@ -162,7 +182,7 @@ function draw(){
   el.querySelector('img').src='texture/Site/'+(hidden?'thinks':img)+'.png';
   el.querySelector('span').textContent=got?'✓ Получено':hidden?'?':counts[id]||'Закрыто';
   el.querySelector('b').textContent=hidden?'Тайная награда':title;
-  el.querySelector('small').textContent=hidden?'На сайте за тобой кто-то наблюдает.':desc;
+  appendTitles(el.querySelector('small'),hidden?'На сайте за тобой кто-то наблюдает.':desc);
   grid.append(el)
  }
  q('#ppInfo').textContent=demo?'Демо с примером прогресса. Игровые сохранения не затрагиваются.':local?'Ник и награды хранятся только в этом браузере.':'Хранилище недоступно. После закрытия страницы прогресс может исчезнуть.'

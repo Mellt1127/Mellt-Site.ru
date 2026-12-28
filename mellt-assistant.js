@@ -26,16 +26,27 @@ const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const seen=new Set();
 const prompts={
   site:'Уже успел тут осмотреться? Ну как тебе мой сайт?',
-  spark:'О, ты заглянул в «Приключения Искры»! Как тебе игра?',
-  ocean:'Вижу, ты заглянул в «Океанию». Ну как тебе там?',
+  spark:'О, ты заглянул в \'Приключения Искры\'! Как тебе игра?',
+  ocean:'Вижу, ты заглянул в \'Океанию\'. Ну как тебе там?',
   eye:'Подожди… Где ты был? Только не говори, что у Зелёного Глаза. Он тебе что-нибудь сказал?'
 };
 const names={spark:'Искра',ocean:'Океания',site:'Сайт'};
+let followUp='';
 let open=false, topic='', askedNumber=false;
+function appendTitles(parent,text){
+  for(const part of text.split(/('[^'\n]+')/g)){
+    if(part.startsWith("'") && part.endsWith("'") && part.length>2 && part!=="'Хватит'"){
+      const name=document.createElement('strong');
+      name.textContent=part;
+      parent.append(name);
+    }else parent.append(part);
+  }
+}
 function message(text,user=false){
   const p=document.createElement('p');
   p.className=user?'user-message':'mellt-message';
-  p.textContent=text;
+  if(user)p.textContent=text;
+  else appendTitles(p,text);
   box.append(p);
   box.scrollTop=box.scrollHeight;
   return p;
@@ -49,7 +60,7 @@ function sync(){
   if(!open || !pending.length)return;
   box.querySelector('.chat-greeting')?.remove();
   for(const id of pending){
-    topic=id;
+    followUp="";topic=id;
     seen.add(id);
     try{localStorage.setItem(prefix+id,'read')}catch{}
     const p=message(prompts[id]);
@@ -94,7 +105,7 @@ function reply(t){
   else if(/океани/.test(t))topic='ocean';
   else if(/сайт/.test(t))topic='site';
   if(topic==='eye'){
-    if(/выгнал|прогнал|хватит/.test(t))return 'Он и тебе крикнул «Хватит»? Лучше пока туда не возвращаться.';
+    if(/выгнал|прогнал|хватит/.test(t))return 'Он и тебе крикнул \'Хватит\'? Лучше пока туда не возвращаться.';
     if(/ничего|молчал|^нет$/.test(t))return 'Просто смотрел? Вот это меня и пугает.';
     if(/шеп|сказал|^да$/.test(t))return 'Что именно он прошептал? Попробуй вспомнить хоть одно слово.';
   }
@@ -111,10 +122,32 @@ function reply(t){
   if(topic==='ocean')return 'На Энитусе есть камень с изображением Ока. Вот бы узнать, кто его высек.';
   return 'Я пока не понял. Спроси меня про игры или этот сайт!';
 }
+function offerNote(id,text=''){
+ const row=document.createElement('div'),button=document.createElement('button');
+ row.className='mellt-feedback';
+ button.textContent=text?'Проверить и отправить автору':'Написать отзыв автору';
+ button.onclick=()=>openMelltNote('Отзыв · '+({spark:'Приключения Искры',ocean:'Океания',site:'Сайт'}[id]||'Сайт'),text);
+ row.append(button);box.append(row);box.scrollTop=box.scrollHeight;
+}
 function respond(text,id){
   if(id){topic=id;askedNumber=false}
   message(id?names[id]+' · '+text:text,true);
-  message(reply(clean(text)));
+  const t=clean(text);
+  for(const row of box.querySelectorAll('p .mellt-feedback'))if(!id&&row.closest('p').textContent.startsWith(prompts[topic]))row.remove();
+  if(t==='отзыв'){offerNote(topic);return}
+  if(!id&&followUp&&!/^(нет|отмена|не хочу|передумал|привет|1127)$/.test(t)){
+    const game=followUp;followUp='';
+    message('Хочешь передать это автору? Перед отправкой можно поправить текст.');
+    offerNote(game,text);
+    return;
+  }
+  followUp='';
+  const answer=reply(t);
+  message(answer);
+  if(['spark','ocean','site'].includes(topic)){
+    if(/поменял в первую|не хватило|не зашло/.test(answer))followUp=topic;
+    if(id||followUp||/понравил|отзыв|предложени/.test(t))offerNote(topic);
+  }
 }
 function send(){
   const text=input.value.trim();
@@ -122,12 +155,13 @@ function send(){
   input.value='';
   respond(text);
 }
+byId('siteNote').onclick=()=>openMelltNote('Отзыв · Сайт');
 launcher.onclick=toggle;
 panel.querySelector('.close-chat').onclick=toggle;
 byId('send-button').onclick=send;
 input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()};
 byId('popular-commands').onclick=e=>{if(e.target.dataset.command)respond(e.target.dataset.command)};
-document.addEventListener('keydown',e=>{if(open&&e.key==='Escape')toggle()});
+document.addEventListener('keydown',e=>{if(open&&!document.querySelector('dialog[open]')&&e.key==='Escape')toggle()});
 window.addEventListener('pageshow',sync);
 window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(prefix))sync()});
 sync();
