@@ -15,13 +15,13 @@
 .board{overflow:hidden;cursor:grab}.board.panning{cursor:grabbing}.world{position:absolute;inset:0;transform-origin:0 0;background-image:radial-gradient(circle at 13% 17%,#dfffe777 0 1px,transparent 1.8px),radial-gradient(circle at 71% 28%,#dfffe755 0 1.2px,transparent 2px),radial-gradient(circle at 36% 73%,#dfffe766 0 1px,transparent 1.8px),linear-gradient(to right,rgba(168,216,168,.10) 1px,transparent 1px),linear-gradient(to bottom,rgba(168,216,168,.10) 1px,transparent 1px),linear-gradient(to right,rgba(168,216,168,.18) 1px,transparent 1px),linear-gradient(to bottom,rgba(168,216,168,.18) 1px,transparent 1px);background-size:137px 119px,181px 163px,211px 173px,1% 1%,1% 1%,10% 10%,10% 10%}.board-head{align-items:center}.map-controls{display:flex;gap:6px;align-items:center}.map-controls button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:7px;padding:4px 9px;cursor:pointer}.map-controls span{min-width:42px;text-align:center}.connect-on{color:var(--gold)!important;border-color:var(--gold)!important}
 .board{background:none}
 .world{inset:auto;left:0;top:0;background-size:137px 119px,181px 163px,211px 173px,24px 24px,24px 24px,240px 240px,240px 240px}
-.world.far{background-size:137px 119px,181px 163px,211px 173px,240px 240px,240px 240px,240px 240px,240px 240px}
+
 .field-size{display:flex;align-items:center;gap:5px;border-left:1px solid var(--line);padding-left:8px;margin-left:3px}.field-size button{border:1px solid var(--line);background:var(--panel2);border-radius:7px;padding:4px 8px;cursor:pointer}
 .list .card{left:auto!important;top:auto!important}
 .rulers{position:absolute;inset:0;pointer-events:none;color:#759680;font:12px Arial,sans-serif}.ruler-x{position:absolute;left:0;right:0;top:3px;height:20px}.ruler-y{position:absolute;left:3px;top:0;bottom:0;width:30px}.ruler-mark-x{position:absolute;top:0;transform:translateX(-50%);background:#08160dbb;padding:1px 3px;border-radius:4px}.ruler-mark-y{position:absolute;left:0;transform:translateY(-50%);background:#08160dbb;padding:1px 3px;border-radius:4px}
-.world.far{background-size:137px 119px,181px 163px,211px 173px,10% 10%,10% 10%,10% 10%,10% 10%}
-.world.far .card{width:9px;min-width:9px;min-height:9px;height:9px;padding:0;border-radius:50%;border:0;background:var(--card-color);box-shadow:0 0 11px var(--card-color);overflow:hidden;color:transparent;cursor:default}
-.world.far .card>*{display:none}
+
+
+
 .map-hint{font-size:12px}
 iframe.form-frame{display:block;width:100%;height:min(72vh,760px);border:0;border-radius:9px;background:#fff;margin-top:12px}
 
@@ -59,6 +59,23 @@ iframe.form-frame{display:block;width:100%;height:min(72vh,760px);border:0;borde
 #siteAudio{display:inline-grid;place-items:center;color:var(--accent);padding:0;vertical-align:middle}
 #siteAudio svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #siteAudio:not(.silent) .cross,#siteAudio.silent .waves{display:none}
+</style><style>
+.board-head{flex-wrap:wrap}
+.pan-help{margin:0;display:flex;align-items:center;gap:10px;padding:8px 16px;font:15px/1.4 system-ui;color:#c5e7cc;background:#112a1e;border-bottom:1px solid var(--line)}
+.pan-help span{font-size:23px;color:var(--accent)}
+#board{touch-action:none}
+@media(max-width:600px){#mapCards .card{width:175px}}
+@media(max-width:600px){.pan-help{font-size:13px;padding:8px 12px}}
+</style><style>
+.board-head{flex-wrap:wrap}
+.zoom-style{display:flex;align-items:center;gap:4px;flex-wrap:wrap;color:#c0dace;font:14px system-ui}
+.zoom-style button{cursor:pointer;background:#0b1c12;border:1px solid #335541;border-radius:8px;color:#bdd2c4;padding:6px 9px;font:inherit}
+.zoom-style button[aria-pressed=true]{background:#acdfb6;color:#082212;border-color:#acdfb6}
+#world.far #mapCards .card{width:var(--star-size);min-width:0;height:var(--star-size);min-height:0;padding:0;overflow:visible;border:none;background:transparent;box-shadow:none;cursor:pointer}
+#world.far #mapCards .card>*{display:none}
+#world.far #mapCards .card::after{content:"";position:absolute;inset:15%;background:var(--card-color);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+#world.far #mapCards .card::before{content:"";position:absolute;inset:33%;border-radius:50%;background:white;box-shadow:0 0 calc(var(--star-size)*.55) var(--card-color)}
+@media(max-width:600px){.zoom-style{width:100%;justify-content:center;font-size:13px}}
 </style></head>
 <body>
 <div class="layout">
@@ -110,7 +127,7 @@ iframe.form-frame{display:block;width:100%;height:min(72vh,760px);border:0;borde
       <button class="button" id="suggestBtn">Предложить идею / вопрос</button>
     </div>
     <div class="view-tabs"><button class="active" data-view="map">Карта связей</button><button data-view="list">Список</button></div>
-    <section class="board-shell" id="mapView"><div class="board-head"><span>Карта мира · XY</span><div class="map-controls"><button id="zoomOut">−</button><span id="zoomLabel">75%</span><button id="zoomIn">＋</button><button id="zoomReset">Центр</button><div class="field-size" data-edit-only hidden><button id="fieldMinus">−100</button><span id="fieldSizeLabel">100×100</span><button id="fieldPlus">+100</button></div></div><span class="map-hint">Колесо - масштаб · тяни пустое место для перемещения</span></div><div class="board" id="board"><div class="world" id="world"><div class="rulers" id="rulers"></div><svg class="links" id="links" viewBox="0 0 2500 2500" preserveAspectRatio="none" aria-hidden="true"></svg><div id="mapCards"></div></div></div></section>
+    <section class="board-shell" id="mapView"><div class="board-head"><span>Карта мира · XY</span><div class="map-controls"><button id="zoomOut">−</button><span id="zoomLabel">75%</span><button id="zoomIn">＋</button><button id="zoomReset">Центр</button><div class="field-size" data-edit-only hidden><button id="fieldMinus">−100</button><span id="fieldSizeLabel">100×100</span><button id="fieldPlus">+100</button></div></div><div class="zoom-style" role="group" aria-label="Вид при отдалении"><span>При отдалении</span><button id="asStars" aria-pressed="true">✦ Звёзды</button><button id="asCards" aria-pressed="false">Карточки</button></div></div><p class="pan-help" id="panHelp"><span aria-hidden="true">✥</span> Чтобы двигать карту, потяни за пустое место мышью или пальцем.</p><div class="board" id="board" aria-describedby="panHelp"><div class="world" id="world"><div class="rulers" id="rulers"></div><svg class="links" id="links" viewBox="0 0 2500 2500" preserveAspectRatio="none" aria-hidden="true"></svg><div id="mapCards"></div></div></div></section>
     <section class="list" id="listView" hidden></section>
   </div>
 </main>
@@ -147,7 +164,21 @@ function drawLinks(shown){const visible=new Set(shown.map(r=>r.id)),lines=[];for
 function renderRulers(){let x="",y="";for(let n=0;n<=gridSize;n+=10){x+=`<span class="ruler-mark-x" style="left:${PAD+n*CELL}px">${n}</span>`;y+=`<span class="ruler-mark-y" style="top:${PAD+n*CELL}px">${n}</span>`}$("#rulers").innerHTML=`<div class="ruler-x">${x}</div><div class="ruler-y">${y}</div>`}
 function bindCards(){document.querySelectorAll(".card").forEach(c=>{c.addEventListener("click",()=>{if(linkMode&&editMode){connectCard(c.dataset.id);return}if(!dragId)openDetail(c.dataset.id)});if(editMode){c.addEventListener("dragstart",e=>{dragId=c.dataset.id;e.dataTransfer.setData("text/plain",dragId)});c.addEventListener("dragend",()=>setTimeout(()=>dragId=null,0))}})}
 board.addEventListener("dragover",e=>{if(editMode)e.preventDefault()});board.addEventListener("drop",e=>{if(!editMode)return;e.preventDefault();const id=e.dataTransfer.getData("text/plain")||dragId,r=records.find(q=>q.id===id);if(!r)return;const b=board.getBoundingClientRect(),wx=(e.clientX-b.left-panX)/zoom,wy=(e.clientY-b.top-panY)/zoom;r.x=Math.max(0,Math.min(gridSize,Math.round((wx-PAD)/CELL)));r.y=Math.max(0,Math.min(gridSize,Math.round((wy-PAD)/CELL)));save();render()});
-function updateMap(){const w=gridSize*CELL+PAD*2;world.style.width=w+"px";world.style.height=w+"px";$("#links").setAttribute("viewBox",`0 0 ${w} ${w}`);world.style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`;world.classList.toggle("far",zoom<.65);$("#zoomLabel").textContent=Math.round(zoom*100)+"%";$("#fieldSizeLabel").textContent=gridSize+"×"+gridSize}
+var showStars=true;
+try{showStars=localStorage.getItem('mellt.thoughts.zoomMode')!=='cards'}catch{}
+function selectZoomMode(stars){
+ showStars=stars;
+ try{localStorage.setItem('mellt.thoughts.zoomMode',stars?'stars':'cards')}catch{}
+ updateMap();
+}
+$("#asStars").onclick=()=>selectZoomMode(true);
+$("#asCards").onclick=()=>selectZoomMode(false);
+function updateMap(){
+ $("#asStars").setAttribute("aria-pressed",String(showStars));
+ $("#asCards").setAttribute("aria-pressed",String(!showStars));
+ world.classList.toggle("far",showStars&&zoom<.65);
+ world.style.setProperty("--star-size",Math.min(96,22/zoom)+"px");
+ const w=gridSize*CELL+PAD*2;world.style.width=w+"px";world.style.height=w+"px";$("#links").setAttribute("viewBox",`0 0 ${w} ${w}`);world.style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`;$("#zoomLabel").textContent=Math.round(zoom*100)+"%";$("#fieldSizeLabel").textContent=gridSize+"×"+gridSize}
 function centerMap(){const w=gridSize*CELL+PAD*2;panX=board.clientWidth/2-w/2*zoom;panY=board.clientHeight/2-w/2*zoom}
 function setZoom(next,cx=board.clientWidth/2,cy=board.clientHeight/2){const z=Math.max(.12,Math.min(3,next)),wx=(cx-panX)/zoom,wy=(cy-panY)/zoom;zoom=z;panX=cx-wx*zoom;panY=cy-wy*zoom;updateMap()}
 board.addEventListener("wheel",e=>{e.preventDefault();const r=board.getBoundingClientRect();setZoom(zoom*(e.deltaY<0?1.12:.89),e.clientX-r.left,e.clientY-r.top)},{passive:false});

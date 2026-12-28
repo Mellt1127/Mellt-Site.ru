@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home</title>
+<script src="portal.js?v=2"></script>
 <link rel="icon" type="image/png" href="texture/Site/icon_logo.png">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TLX2BDDYH4"></script>
 <script>
@@ -241,7 +242,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
     try {
       if (window[storage].getItem(key)) return;
       window[storage].setItem(key,'1');
-      document.documentElement.classList.add('first1127');
+      if(!document.documentElement.dataset.portalArrival)document.documentElement.classList.add('first1127');
       return;
     } catch {}
   }
@@ -415,6 +416,10 @@ const SECTIONS = [
 
 // ok (зелёный), big (жёлтый), start (фиолетовый), secret (красный глюк)
 const NEWS = [
+    {date: "29.12.2026",type: "ok",text: [
+    "",
+    ""
+  ]},
   {date:"28.12.2026",type:"big",scene:"cosmos",href:"universe.html",text:[
     "Вселенная 1127 доступна!",
     "Наконец-то доделал карту Вселенной! Делал её больше для красоты, но теперь можно увидеть, как устроен мой мир, и даже дать имя своей планете."
@@ -785,7 +790,7 @@ eye.addEventListener("mouseleave", () => {
     c.restore();
   }
 
-  function galaxy(c,D,t,little,tilt,drift,narrow=0){
+  function galaxy(c,D,t,little,tilt,drift,narrow=0,flight=false){
     // D задаёт видимый радиус диска. Движение проецируется на наклонную плоскость.
     const R=D*(little?.255:.137);
     const spin=t*(little?.044:.09);
@@ -800,7 +805,7 @@ eye.addEventListener("mouseleave", () => {
     c.drawImage(tex,-D*.79,-D*.79,D*1.58,D*1.58);
     c.restore();
 
-    const bodies=(little?
+    const bodies=flight?[]:(little?
       [[.8,3.54,.070,.087,0],[.89,.32,.052,.065,1],[.58,2.07,.116,.041,2]]:
       [[.72-.116*narrow,2.83-.45*narrow,.184,.078,0],
        [.77-.144*narrow,-.80-.23*narrow,.237,.061,1],
@@ -985,6 +990,19 @@ eye.addEventListener("mouseleave", () => {
       raf=requestAnimationFrame(tick);
     }catch(error){finish();console.warn('Вселенная 1127',error)}
   }
+  function prepareFlight(rect){
+    largeArms ||= makeSpiral(840);
+    const startRadius=rect.width<100?max(60,rect.width/.274):rect.width*.84;
+    return (c,w,h,p,push,x,y)=>{
+      const r=(startRadius+(max(startRadius,min(w*.58,h*.79))-startRadius)*ease(p,0,.7))*push;
+      background(c,w,h,p*1.5,(push-1)*.84);
+      c.translate(x,y);c.rotate(-.16+.33*p*p);
+      galaxy(c,r,miniTime*.49+p*1.5,false,.57-.15*p,0,0,true);
+    };
+  }
+  window.bindMelltPortal?.(portal,prepareFlight);
+  const newsLink=document.querySelector('.cosmos a');
+  if(newsLink)window.bindMelltPortal?.(newsLink,prepareFlight,document.querySelector('.cosmos circle.lit')||newsLink);
   skip.onclick=finish;
   film.oncancel=e=>{e.preventDefault();finish()};
   replay.onclick=()=>{closeModal();launch(true)};

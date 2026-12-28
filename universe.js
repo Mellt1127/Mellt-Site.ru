@@ -390,6 +390,14 @@ for(const button of map.querySelectorAll('.arrow'))button.onclick=()=>{
  exitTimer=setTimeout(dismiss,4800);
 };
 const core=byId('core');
+window.bindMelltPortal?.(core,()=>{
+ const time=t, radius=D, tilt=portraitMode?.71:.48;
+ return (ctx,width,height,p,push,x,y)=>{
+   background(ctx,width,height,time+p*1.5,(push-1)*.84);
+   ctx.translate(x,y);ctx.rotate(.19*p*p);
+   galaxy(ctx,radius*push,time+p*1.5,false,tilt-.04*p,0);
+ };
+});
 function place(el,x,y,size){
  el.style.left=x+'px';el.style.top=y+'px';el.style.width=size+'px';
 }
