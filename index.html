@@ -239,7 +239,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 </style><script>
 // Запоминаем только автоматический показ. Повтор доступен через кнопку i.
 (() => {
-  const key = 'mellt.intro.1127.seen';
+  const key = 'mellt.intro.1127.seen.v2';
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   for (const storage of ['localStorage','sessionStorage']) {
     try {
@@ -790,17 +790,48 @@ $("#popular-commands").addEventListener("click", e => {
   // Вступление длится пять секунд. Камера движется по таймеру при любой частоте кадров.
   const scene=sky.getContext('2d',{alpha:false});
   let raf=0,safety=0,epoch=0,manual=false,previous=-100;
-  // Пасхалка слева над Забытой Искрой. Глаз растворяется до подлёта планеты.
-  const watcher=new Image();
-  function drawWatcher(w,h,t,narrow){
-    const presence=ease(t,.45,1.05)*(1-ease(t,1.48,2.03));
-    if(!presence||!watcher.naturalWidth)return;
-    const size=min(w*.105,h*.11,max(w*.054,min(w,h)*.085));
+  // Зелёный Глаз. У звёзд созвездия свой генератор, чтобы не менять галактику.
+  const constellation=(()=>{
+    let seed=1127;
+    const rand=()=>((seed=seed*48271%2147483647)/2147483647);
+    const haze=()=>rand()+rand()+rand()-1.5;
+    return Array.from({length:1050},(_,i)=>{
+      const bright=i<25,spread=bright?.014:.016+.15*rand()**3;
+      let x,y;
+      if(i<19||i>=25&&i<670){
+        x=bright?(Math.floor(i/2)-4.5)/4.65:2*rand()-1;
+        y=(1-x*x)*(i%2?.28:-.36);
+      }else{
+        const a=rand()*tau,r=.13+.166*rand();
+        x=r*cos(a);y=r*sin(a)-.035;
+        if(i<25){x=.26*cos(i*1.03);y=.26*sin(i*1.03)-.035}
+      }
+      return {x:x+haze()*spread,y:y+haze()*spread,phase:rand()*tau,
+        r:bright?2.1+rand()*2.9:.35+rand()**3*1.25,
+        color:['#7bffc3','#bbffda','#4cdca2','#81eac8'][i%4]};
+    });
+  })();
+  function drawWatcher(w,t,narrow,radius,y){
+    const presence=ease(t,.55,1.46)*(1-ease(t,2.08,3.05));
+    if(!presence)return;
+    const scale=min(w*.102,radius*(.102+.045*narrow))/100;
     scene.save();
-    scene.translate(w*(.221-.01*t-.07*narrow),h*(.481-.022*t-.105*narrow));
-    scene.rotate(-.16);
-    scene.globalAlpha=.24*presence;
-    scene.drawImage(watcher,-size/2,-size*.42,size,size*.84);
+    scene.translate(w*.5+(t-1.42)*radius*.025,y-radius*(.273+.153*narrow));
+    scene.scale(scale,scale);
+    scene.rotate(-.04+.026*t);
+    scene.globalAlpha=presence;
+    scene.save();scene.scale(1,.49);
+    glow(scene,0,0,131,'#001115cf');scene.restore();
+    scene.save();scene.scale(.38,1);
+    glow(scene,0,-3,36,'#000b09fc');scene.restore();
+    scene.globalCompositeOperation='lighter';
+    for(const s of constellation){
+      const x=s.x*100,y=s.y*100;
+      const shimmer=.75+.25*sin(s.phase+t*3.1);
+      scene.globalAlpha=presence*shimmer*(s.r>2?.91:.55);
+      if(s.r>2)glint(scene,x,y,s.r,s.color);
+      else {scene.fillStyle=s.color;scene.fillRect(x,y,s.r,s.r)}
+    }
     scene.restore();
   }
   function paintIntro(t){
@@ -825,7 +856,7 @@ $("#popular-commands").addEventListener("click", e => {
     scene.rotate(-.048+t*.024+.19*dive*dive);
     galaxy(scene,radius,t,false,.46+.26*narrow-t*.014,0,narrow);
     scene.restore();
-    drawWatcher(w,h,t,narrow);
+    drawWatcher(w,t,narrow,radius,y);
     const shade=scene.createLinearGradient(0,h*.53,0,h);
     shade.addColorStop(0,'#00000000');shade.addColorStop(.52,'#000607b0');shade.addColorStop(1,'#00030645');
     scene.fillStyle=shade;scene.fillRect(0,0,w,h);
@@ -852,7 +883,6 @@ $("#popular-commands").addEventListener("click", e => {
     manual=again;
     try{
       if(!scene||!film.showModal){finish();return}
-      if(!watcher.src)watcher.src='texture/Site/eye_open.png';
       const start=performance.now();
       const bar=window.innerWidth-document.documentElement.clientWidth;
       document.documentElement.style.setProperty('--scrollbar1127',bar+'px');
