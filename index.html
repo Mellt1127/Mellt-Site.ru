@@ -322,6 +322,35 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
  @keyframes tickOnce{to{transform:rotate(360deg)}}
 }
 
+</style><style>
+/* Компактный первый экран */
+
+.hero{padding:clamp(16px,3.8vh,44px) 0 clamp(16px,3.2vh,36px);gap:20px}
+.hero .lead{margin:14px 0 18px;line-height:1.42}
+.hero+h2{margin:clamp(12px,2.4vh,28px) 0 2px;line-height:1.25}
+.news-key{margin:5px 0 14px}
+@media(min-width:901px){
+ .hero h1{font-size:clamp(38px,min(4.7vw,8.7vh),72px);text-wrap:balance}
+ .hero .orbit{max-width:clamp(270px,48vh,418px)}
+}
+@media(max-height:730px) and (min-width:901px){
+ .hero{padding-block:14px}
+ .hero .lead{font-size:19px;margin:10px 0 14px}
+ .hero .btn{padding:10px 24px}
+}
+@media(min-width:661px) and (max-width:900px){
+ .hero{grid-template-columns:1.25fr 1fr}
+ .hero h1{font-size:5.2vw}
+ .hero .lead{font-size:18px}
+}
+@media(max-width:660px){
+ .hero{padding:15px 0 12px;gap:6px}
+ .hero h1{font-size:clamp(31px,8.8vw,42px);text-wrap:balance}
+ .hero .lead{font-size:17px;margin:9px 0 12px}
+ .hero .btn{padding:9px 19px}
+ .hero .orbit{max-width:min(76%,29svh)}
+ .news-key{gap:4px 12px}
+}
 </style></head>
 <body>
 <dialog id="film1127" aria-label="Вступление. Вселенная 1127">

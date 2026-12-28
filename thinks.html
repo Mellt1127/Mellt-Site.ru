@@ -76,6 +76,31 @@ iframe.form-frame{display:block;width:100%;height:min(72vh,760px);border:0;borde
 #world.far #mapCards .card::after{content:"";position:absolute;inset:15%;background:var(--card-color);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
 #world.far #mapCards .card::before{content:"";position:absolute;inset:33%;border-radius:50%;background:white;box-shadow:0 0 calc(var(--star-size)*.55) var(--card-color)}
 @media(max-width:600px){.zoom-style{width:100%;justify-content:center;font-size:13px}}
+</style><style>
+/* Компактный первый экран */
+
+.content{padding-top:clamp(12px,2vh,22px)}
+.intro{margin-bottom:12px;gap:0}
+.intro h1{font-size:clamp(32px,3.5vw,48px)}
+.intro p{max-width:92ch;margin-top:8px;line-height:1.37}
+.notice{padding:7px 12px;margin-bottom:10px;line-height:1.35}
+.toolbar{padding:7px;margin-bottom:8px}
+.view-tabs{margin:0 0 8px}
+.view-tabs button{padding:5px 12px}
+.board-head{padding:7px 14px}
+.pan-help{padding-block:4px}
+@media(max-height:730px) and (min-width:901px){
+ .intro{margin-bottom:8px}
+ .intro h1{font-size:38px}
+ .intro p{max-width:none;margin-top:5px}
+ .toolbar :is(input,select,button){padding-block:6px}
+}
+@media(max-width:660px){
+ .intro h1{font-size:clamp(26px,7vw,32px)}
+ .intro p{font-size:16px}
+ .toolbar{gap:5px}
+ .board-head{gap:7px;padding-inline:8px}
+}
 </style></head>
 <body>
 <div class="layout">

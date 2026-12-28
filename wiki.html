@@ -304,7 +304,39 @@ body:has(.wiki-page dialog[open]){overflow:hidden}
 #siteAudio{display:inline-grid;place-items:center;color:var(--accent);padding:0;vertical-align:middle}
 #siteAudio svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #siteAudio:not(.silent) .cross,#siteAudio.silent .waves{display:none}
-</style></head>
+</style><style>
+.wbar{flex-wrap:wrap}
+#storyMode{color:#e8d49f;border-color:#635634;gap:7px}
+#storyMode[aria-pressed=true]{color:#fff0c7;background:#44371e;border-color:#d3b46d}
+#readingPath:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:16px}
+#readingPath a{padding:9px;display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:10px;color:#c5daca;border:1px solid var(--line);font:14px/1.3 "Segoe UI",sans-serif}
+#readingPath b{flex:none;display:grid;place-items:center;width:25px;height:25px;border:1px solid #456453;border-radius:50%;font-size:13px}
+#readingPath a:hover{border-color:var(--accent)}
+#readingPath [aria-current]{background:linear-gradient(120deg,#34311c,#14291a);color:#fff0c6;border-color:#b89b56}
+#readingPath [aria-current] b{color:#182214;background:#eed493;border-color:transparent}
+#wiki-article .endlinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.endlinks .orderHead{display:flex;grid-column:1/-1;align-items:center;flex-wrap:wrap;gap:8px 16px;font:14px/1.4 "Segoe UI",sans-serif;color:var(--muted)}
+.endlinks .orderHead span{margin-right:auto}
+.endlinks .orderHead button{padding:5px 0;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+#wiki-article .endlinks a{margin:0;padding:12px 15px;background:var(--panel);border:1px solid var(--line);border-radius:12px;line-height:1.25;align-self:stretch}
+#wiki-article .endlinks a:hover{border-color:var(--accent)}
+#wiki-article .endlinks .forward{grid-column:2;text-align:right}
+.endlinks small{display:block;color:var(--muted);font:13px "Segoe UI",sans-serif;margin-bottom:4px}
+@media(max-width:1000px){
+ #readingPath:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wbar button{padding-inline:9px}
+ .wbar kbd{display:none}
+}
+@media(max-width:720px){
+ .wbar{display:grid;grid-template-columns:1fr 1fr;gap:6px;position:static}
+ .wbar button,.wbar #toc{width:100%;min-width:0;justify-content:center;min-height:40px;font-size:13px;height:auto;padding:7px 5px}
+ .wbar #storyMode{gap:4px}
+ #readingPath a{padding:7px;font-size:13px;gap:5px}
+ #readingPath b{width:21px;height:21px}
+ #wiki-article .endlinks a{font-size:16px;padding:10px}
+}
+</style>
+</head>
 <body>
 
 <aside class="side" id="side">
@@ -324,9 +356,11 @@ body:has(.wiki-page dialog[open]){overflow:hidden}
   <div class="wrap wiki-page">
 <div class="wbar">
   <button id="library" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="4" height="14" rx="1"/><path d="M9 3v14m3-13 4-1 3 13-4 1z"/></svg>Все статьи <span id="amount"></span></button>
+  <button id="storyMode" aria-pressed="false" aria-controls="readingPath">Читать по сюжету</button>
   <button id="searchOpen" aria-haspopup="dialog"><span class="lens"></span>Поиск по Вики <kbd>/</kbd></button>
   <select id="toc" aria-label="Перейти к разделу статьи"></select>
 </div>
+<nav id="readingPath" aria-label="Порядок чтения по сюжету" hidden></nav>
 <dialog id="zoomPicture" aria-label="Иллюстрация"><div class="dhead"><span></span><button class="xclose" aria-label="Закрыть">×</button></div><img alt=""></dialog>
 <dialog id="catalog" aria-labelledby="cat-title">
   <div class="dhead"><h2 id="cat-title">Все статьи</h2><button class="xclose" aria-label="Закрыть">×</button></div>
@@ -708,14 +742,58 @@ eye.addEventListener("mouseleave", () => {
  const make=(tag,label,cls)=>{let o=document.createElement(tag);if(label)o.textContent=label;if(cls)o.className=cls;return o};
  let current,filter='',headings=[];
  get('amount').textContent=pages.length;
- function go(p){
+ const path=get('readingPath'), mode=get('storyMode');
+ let narrativeMode=history.state?.wikiStory===true;
+ mode.hidden=!story.length;
+ function switchOrder(){
+   if(narrativeMode)go(current,false);
+   else go(story[0],true);
+ }
+ mode.onclick=switchOrder;
+ for(const [i,page] of story.entries()){
+   const a=make('a');a.href='#'+page.id;
+   a.append(make('b',String(i+1)),make('span',page.title));
+   a.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();go(page,true)};
+   path.append(a)
+ }
+ function updateOrder(p){
+   const order=narrativeMode?story:pages;
+   const pos=order.indexOf(p);
+   mode.setAttribute('aria-pressed',String(narrativeMode));
+   mode.textContent=narrativeMode?'✓ По сюжету':'Читать по сюжету';
+   mode.title=narrativeMode?'Вернуться к порядку каталога':'Начать с первой статьи по сюжету';
+   path.hidden=!narrativeMode;
+   Array.from(path.children).forEach((a,i)=>{
+     if(i===pos&&narrativeMode)a.setAttribute('aria-current','step');
+     else a.removeAttribute('aria-current');
+   });
+   const footer=p.el.querySelector('.endlinks');
+   const head=make('div','','orderHead'),all=make('button','Все статьи');
+   all.onclick=()=>openLibrary(false);
+   const change=make('button',narrativeMode?'Вернуться к каталогу':'Читать по сюжету');
+   change.onclick=switchOrder;
+   head.append(make('span',(narrativeMode?'Сюжет':'Каталог')+' · '+(pos+1)+' из '+order.length),all,change);
+   footer.replaceChildren(head);
+   function addLink(target,label,cls){
+     if(!target)return;
+     const a=make('a','',cls);a.href='#'+target.id;
+     a.append(make('small',label),target.title);footer.append(a);
+   }
+   addLink(order[pos-1],'← Предыдущая','backward');
+   if(pos+1<order.length)addLink(order[pos+1],'Следующая →','forward');
+   else addLink(order[0],'К началу ↺','forward');
+ }
+
+ function go(p,byStory=narrativeMode){
    if(!p)return;
    if(catalog.open)catalog.close();if(quick.open)quick.close();
-   if(current!==p||location.hash!=='#'+p.id)history.pushState(null,'','#'+p.id);
+   const nextMode=byStory&&story.includes(p);
+   if(current!==p||location.hash!=='#'+p.id||narrativeMode!==nextMode)history.pushState({wikiStory:nextMode},'','#'+p.id);
+   narrativeMode=nextMode;
    read(p,true)
  }
  function read(p,top){
- current=p;pages.forEach(a=>a.el.classList.toggle('show',a===p));
+ current=p;updateOrder(p);pages.forEach(a=>a.el.classList.toggle('show',a===p));
  document.title=p.title+' · Вики';
  try{localStorage.setItem('wiki_last_section',p.id)}catch{}
  headings=Array.from(p.el.querySelectorAll('h2,h3'));
@@ -741,13 +819,13 @@ eye.addEventListener("mouseleave", () => {
  if(p===current)a.setAttribute('aria-current','page');
  if(p.icon){const im=make('img');im.alt='';im.loading='lazy';im.src=p.icon;im.onerror=()=>im.replaceWith(make('span',p.title[0],'monogram'));a.append(im)}
  else a.append(make('span',p.title[0],'monogram'));
- const title=make('span',(narrative?(story.indexOf(p)+1)+'. ':'')+p.title);title.append(make('small',p.desc));a.append(title);a.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();go(p)};list.append(a)
+ const title=make('span',(narrative?(story.indexOf(p)+1)+'. ':'')+p.title);title.append(make('small',p.desc));a.append(title);a.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();go(p,narrative)};list.append(a)
  }}
  if(!found.length)list.append(make('p','Статей не нашлось. Попробуй другое слово или выбери все категории.'));
  list.scrollTop=0
  }
  const filters=get('filters');
- for(const g of ['',...(story.length?[null]:[]),...groups]){const b=make('button',g===null?'Читать по порядку':g||'Все');b.onclick=()=>{filter=g;for(let item of filters.children)item.setAttribute('aria-pressed',String(item===b));results()};filters.append(b)}
+ for(const g of ['',...(story.length?[null]:[]),...groups]){const b=make('button',g===null?'По сюжету':g||'Все');b.onclick=()=>{filter=g;for(let item of filters.children)item.setAttribute('aria-pressed',String(item===b));results()};filters.append(b)}
  function openLibrary(focus){query.value='';filters.firstChild.click();catalog.showModal();if(focus)query.focus();else get('matches').querySelector('a')?.focus()}
  get('library').onclick=()=>openLibrary(false);get('searchOpen').onclick=()=>openLibrary(true);
  query.oninput=results;query.onkeydown=e=>{if(e.key==='Enter')get('matches').querySelector('a')?.click()};
@@ -781,13 +859,11 @@ eye.addEventListener("mouseleave", () => {
  }
  if(offset){frag.append(value.slice(offset));node.replaceWith(frag)}
  }}
- const footer=make('div','','endlinks'),all=make('button','Все статьи');all.onclick=()=>openLibrary(false);footer.append(all);
- const pos=story.indexOf(p);if(pos>=0){footer.append(make("span","Сюжет · "+(pos+1)+" из "+story.length));if(pos>0){const prev=make("a","← "+story[pos-1].title);prev.href="#"+story[pos-1].id;footer.append(prev)}}const next=pos>=0?story[pos+1]:pages[i+1];if(!next&&pos>=0){const first=make("a","К началу · "+story[0].title);first.href="#"+story[0].id;footer.append(first)}if(next){const a=make('a',next.title+' →');a.href='#'+next.id;a.onclick=e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();go(next)}};footer.append(a)}
- p.el.append(footer)
+ p.el.append(make('div','','endlinks'))
  });
  let start=location.hash.slice(1);try{start=start||localStorage.getItem('wiki_last_section')}catch{}
  const initial=byId.get(start)||pages[0];read(initial,false);
- window.addEventListener('popstate',()=>{if(quick.open)quick.close();if(catalog.open)catalog.close();read(byId.get(location.hash.slice(1))||initial,false)});
+ window.addEventListener('popstate',()=>{narrativeMode=history.state?.wikiStory===true;if(quick.open)quick.close();if(catalog.open)catalog.close();read(byId.get(location.hash.slice(1))||initial,false)});
  window.addEventListener('hashchange',()=>{const p=byId.get(location.hash.slice(1))||initial;if(p!==current)read(p,true)});
 })();
 
