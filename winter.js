@@ -16,7 +16,7 @@
   const ctx = canvas.getContext("2d");
   let width, height, flakes = [];
 
-  const COUNT = 150;
+  const COUNT = 60;
 
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
