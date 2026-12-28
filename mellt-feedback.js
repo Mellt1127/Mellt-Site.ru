@@ -52,7 +52,7 @@
    try{
      await fetch(formUrl+'formResponse',{method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal,
        body:new URLSearchParams({'entry.1304603200':'['+topic+'] '+field.value.trim()})});
-     status.textContent='Запрос отправлен. Подтверждение записи от Google недоступно.';
+     status.textContent='Спасибо за сообщение!';
      drafts.delete(topic);
    }catch{
      status.textContent='Не удалось подтвердить отправку. Скопируй текст или попробуй ещё раз.';
