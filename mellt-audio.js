@@ -24,12 +24,12 @@ footer{margin-top:14px;gap:6px}aside{pointer-events:none;position:fixed;z-index:
 ${[['music','Музыка'],['fx','Эффекты']].map(([id,t])=>'<label for="'+id+'">'+t+'<output></output></label><input id="'+id+'" type="range" min="0" max="100">').join('')}
 <footer><button id="mute"></button><button id="test">✦ Проверить</button></footer></dialog><aside hidden></aside>`;
 const q=s=>root.querySelector(s),box=q('dialog'),badge=q('aside');
-if(game||ocean||eye)q('#mix').hidden=true;
-const side=document.querySelector('aside.side');if(side){side.insertBefore(host,side.querySelector('.classic'));const css=document.createElement('style');css.textContent='@media(min-width:901px){#mix{position:static;margin:14px 0 12px;width:100%}}';root.append(css)}
+const speaker=document.getElementById('siteAudio');
+if(speaker){speaker.onclick=open;q('#mix').remove()}else if(game||ocean||eye)q('#mix').hidden=true;
 function apply(){
  for(const k of ['music','fx']){const el=q('#'+k);el.value=mix[k];el.previousSibling.querySelector('output').textContent=el.value}
  q('#mute').textContent=mix.muted?'Включить всё':'Выключить всё';
- q('#mix').textContent=mix.muted?'♫ Выкл':'♫ Звук';
+ if(speaker){const silent=!gain('music')&&!gain('fx');speaker.classList.toggle('silent',silent);speaker.title=silent?'Звук выключен':'Настройки звука'}else q('#mix').textContent=mix.muted?'♫ Выкл':'♫ Звук';
  ding.volume=portal.volume=gain('fx');
  if(theme){theme.volume=gain('music');if(!theme.volume)theme.pause()}
  window.dispatchEvent(new Event('mellt-volume'));
@@ -62,7 +62,7 @@ for(const k of ['music','fx'])q('#'+k).oninput=e=>{mix[k]=+e.target.value;mix.mu
 q('#mute').onclick=()=>{mix.muted=!mix.muted;update()};
 q('#test').onclick=ring;
 function open(){box.showModal();resume()}
-q('#mix').onclick=open;q('#close').onclick=()=>box.close();
+if(!speaker)q('#mix').onclick=open;q('#close').onclick=()=>box.close();
 box.onkeydown=e=>e.stopPropagation();
 box.onclick=e=>{if(e.target===box)box.close()};
 function intro(start){

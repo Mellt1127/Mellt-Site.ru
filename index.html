@@ -35,11 +35,7 @@
 
 
 
-:root[data-theme="light"]{
-  --bg:#eef6ef; --panel:#e2eee4; --panel2:#d5e6d9; --line:#b7d0bd;
-  --text:#0f2418; --muted:#4c6a58; --accent:#2c7a4b; --ink:#fff; --glow:#c6e4cf;
-  --yellow:#946f0a; --violet:#7b3fb0; color-scheme:light;
-}
+
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:18px;line-height:1.6;min-height:100vh;
   background-image:radial-gradient(900px 520px at 68% -8%,var(--glow),transparent 70%);background-repeat:no-repeat}
@@ -96,7 +92,7 @@ h1 em{font-style:normal;color:var(--accent)}
 .orbit{display:grid;place-items:center;position:relative;isolation:isolate;width:100%;aspect-ratio:1.16;max-width:418px;margin:auto;border-radius:48%;outline-offset:0;touch-action:manipulation}
 .orbit canvas{position:absolute;width:116%;height:123%;pointer-events:none}
 .orbit:before{content:"";position:absolute;inset:-9%;background:radial-gradient(ellipse,#003d2eb8,transparent 69%);pointer-events:none}
-[data-theme=light] .orbit:before{background:radial-gradient(ellipse 50% 43%,#021512 22%,#00352bde 53%,transparent 100%)}
+
 .orbit img{width:24%;height:auto;aspect-ratio:1;object-fit:contain;position:relative;filter:drop-shadow(0 0 7px #65ffcc88);transition:transform .5s,filter .5s}
 .orbit:hover img,.orbit:focus-visible img{transform:scale(1.09);filter:drop-shadow(0 0 13px #86ffce)}
 .orbit span{position:absolute;bottom:0;color:var(--accent);font:15px Georgia,serif;letter-spacing:.07em;opacity:0;transition:opacity .35s}
@@ -251,7 +247,37 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
   }
 })();
 </script>
-</head>
+<style>
+#siteAudio{display:inline-grid;place-items:center;color:var(--accent);padding:0;vertical-align:middle}
+#siteAudio svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#siteAudio:not(.silent) .cross,#siteAudio.silent .waves{display:none}
+.n.life{position:relative;overflow:hidden;padding-right:37px;background:radial-gradient(ellipse at 94% 0%,#33623a88,transparent 58%),linear-gradient(135deg,#123622,#0b2017);border-color:#376c47;border-left-color:var(--c)}
+.n.life time{color:#95eba2}.n.life p:first-of-type{color:#e2ffcf;font-weight:bold}.n.life p+p{color:#bbdabe}
+.ivy{position:absolute;right:0;top:0;width:112px;pointer-events:none}
+.pollen{filter:drop-shadow(0 0 3px #dbff74)}
+@media(prefers-reduced-motion:no-preference){.pollen{animation:leafglow 3.6s ease-in-out infinite alternate}@keyframes leafglow{from{opacity:.42}to{opacity:1}}}
+</style><style>
+/* Журнал разработки */
+.news-key{display:flex;flex-wrap:wrap;gap:6px 21px;margin:9px 0 21px;padding:0;list-style:none;color:#b9cbbf;font-size:15px}
+.news-key li{display:flex;align-items:center;gap:8px}
+.news-key li::before{content:"";width:8px;height:8px;background:var(--tone);border-radius:50%;box-shadow:0 0 9px color-mix(in srgb,var(--tone) 35%,transparent)}
+.n:not(.secret,.life){border-left-width:4px}
+.n:not(.secret,.life) p:first-of-type{font-weight:bold;font-size:16px;line-height:1.35}
+.n:not(.secret,.life) p+p{color:#a7bcad;line-height:1.5}
+.n.certificate,.n.first{position:relative;isolation:isolate}
+.n.certificate:not(.secret){text-align:center;padding:16px 21px 19px;border:1px solid #d5ad5b;background:radial-gradient(ellipse at 50% -20%,#57432488,transparent 71%),linear-gradient(130deg,#171b12,#171810);box-shadow:inset 0 0 0 5px #171a11,inset 0 0 0 6px #b397535e}
+.certificate::before{position:absolute;content:"";inset:5px;pointer-events:none;--etch:#e6bf74 0 3px,transparent 4px 10px,#af8b46 11px,transparent 12px;background:radial-gradient(circle at 0 0,var(--etch)),radial-gradient(circle at 100% 0,var(--etch)),radial-gradient(circle at 0 100%,var(--etch)),radial-gradient(circle at 100% 100%,var(--etch))}
+.certificate .seal{position:absolute;right:13px;top:8px;width:42px}
+.certificate time{display:inline-block;letter-spacing:.08em;padding-bottom:5px}
+.n.certificate p:first-of-type{color:#ffe7ab;padding:0 12px}
+.n.certificate:not(.secret) p+p{color:#d7ccab}
+.certificate p:first-of-type::after{content:"";display:block;width:60%;height:1px;margin:10px auto 0;background:linear-gradient(90deg,transparent,#dfb867,transparent)}
+.n.first{background:radial-gradient(ellipse at 100% 0,#47326270,transparent 70%),#10151a;border-color:#554363;border-left-color:var(--c)}
+.first .ribbon{float:right;display:flex;align-items:center;gap:6px;color:#eadbff;background:#352644;border:1px solid #73548d;border-radius:20px;font-size:13px;line-height:1.6;padding:1px 9px}
+.first .ribbon::before{content:"✦";color:var(--c)}
+.first p:first-of-type{clear:both;color:#eee4ff}
+@media(max-width:350px){.news{grid-template-columns:1fr}.first .ribbon{font-size:12px;padding:1px 6px}}
+</style></head>
 <body>
 <dialog id="film1127" aria-label="Вступление. Вселенная 1127">
   <canvas id="sky1127" aria-hidden="true"></canvas>
@@ -277,7 +303,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
   <header class="top">
     <button class="btn-i burger" id="burger" aria-label="Меню">☰</button>
     <div class="crumb">Mellt / <b>Главная</b></div>
-    <button class="btn-i" id="theme" aria-label="Сменить тему">☾</button>
+    <button class="btn-i" id="siteAudio" type="button" aria-label="Настройки звука" title="Звук" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5Z"/><path class="waves" d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/><path class="cross" d="m16 9 6 6m-6 0 6-6"/></svg></button>
     <button class="btn-i" onclick="openModal()" aria-label="Информация">i</button>
   </header>
 
@@ -297,7 +323,8 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
     </section>
 
     <h2>Последние обновления</h2>
-    <p class="sub">Журнал разработки, новые записи сверху.</p>
+    <p class="sub" style="margin-bottom:0">Журнал разработки · Новые записи сверху</p>
+    <ul class="news-key" aria-label="Цвета записей"></ul>
     <div class="news" id="news"></div>
     <footer style="font-size: 20px;">И помните, дальше - больше!</footer>
 
@@ -329,7 +356,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
     </div>
   </div>
 </div>
-<script src="mellt-audio.js"></script>
+<script src="mellt-audio.js?v=life"></script>
 <script>
 
 const SECTIONS = [
@@ -344,8 +371,9 @@ const SECTIONS = [
 
 // ok (зелёный), big (жёлтый), start (фиолетовый), secret (красный глюк)
 const NEWS = [
-  {date: "28.12.2026",type: "ok",text: [
-    "Скоро будет"
+  {date: "28.12.2026",type: "life",text: [
+    "Оживил сайт!",
+    "Сегодня добавил музыку и звуки достижений. Громкость можно настроить отдельно. А у «Приключений Искры» появилась заставка в виде комикса!"
   ]},
   {date: "27.12.2026",type: "ok",text: [
     "Новая вкладка «<strong>Вселенная</strong>»!",
@@ -407,9 +435,9 @@ const NEWS = [
   "Вики пополнилась новыми материалами!",
   "Добавлен раздел «Про сайт» с технической информацией, а в «Океании» появились сюжет и подробности игрового мира."
 ]},
-{ date:"25.02.2026", type:"big", text:[
-  "Началась разработка нового проекта «Океания»!",
-  "Запущена работа над игрой и связанным с ней контентом. Также сайт прошёл индексацию и теперь доступен для поиска в интернете!"
+{ date:"25.02.2026", type:"big", special:"certificate", text:[
+  "Сайт вышел в интернет!",
+  "Наконец-то могу скинуть вам ссылку на свой сайт! А ещё сегодня начал работу над «Океанией»."
 ]},
 { date:"24.02.2026", type:"ok", text:[
   "Вики пополнилась новым разделом «Приключения Искры»!",
@@ -419,9 +447,9 @@ const NEWS = [
   "В вики появились новые сведения о Меллте!",
   "Добавлена информация о персонаже, а также проведена дополнительная оптимизация сайта для более быстрой и комфортной работы."
 ]},
-{ date:"22.02.2026", type:"start", text:[
-  "Большое обновление раздела игр и запуск Вики!",
-  "Обновлён раздел игр, появились новые карточки в меню и отдельная страница «Вики». Также улучшена структура сайта и его техническая часть."
+{ date:"22.02.2026", type:"start", special:"first", text:[
+  "Обновил раздел игр и запустил Вики!",
+  "У каждой игры теперь своя карточка. А для историй о Меллте и его мирах я завёл отдельную страницу."
 ]},
 ];
 const melltKnowledge = {
@@ -442,7 +470,7 @@ const melltKnowledge = {
 };
 
 const $ = s => document.querySelector(s);
-const COLORS = { secret:"#690511", ok:"#118524", big:"#fffc38", start:"#73006f" };
+const COLORS = { life:"#77d78c", secret:"#690511", ok:"#59c480", big:"#efc467", start:"#bf94ed" };
 const here = location.pathname.split("/").pop() || "index.html";
 
 let nav = "", last = "";
@@ -450,19 +478,27 @@ SECTIONS.forEach(s => {
   if (s.group !== last){ nav += `<div class="group">${s.group}</div>`; last = s.group; }
  nav += `<a class="${s.href === here ? "on" : ""}" href="${s.href}"><img class="ic" src="${s.icon}" alt="">${s.title}</a>`;});
 $("#nav").innerHTML = nav;
+document.querySelector(".news-key").innerHTML = [
+  ["ok","Улучшения"],["start","Даты и события"],["big","Новые проекты и разделы"]
+].map(([key,title])=>`<li style="--tone:${COLORS[key]}">${title}</li>`).join("");
+const decorations = {
+  certificate: '<svg class="seal" viewBox="0 0 48 56" aria-hidden="true"><path fill="#ba853c" d="M12 28 8 53l10-6 5 7 3-23 6 22 3-8 9 4-9-24Z"/><circle cx="24" cy="21" r="19" fill="#58411c" stroke="#fdd88a" stroke-width="2.5" stroke-dasharray="2 1"/><circle cx="24" cy="21" r="15" fill="#a16b20" stroke="#ffe6a7"/><path fill="#fff3ba" d="M24 7Q25 20 36 21Q25 22 24 35Q23 22 12 21Q23 20 24 7"/></svg>',
+  first: '<span class="ribbon">Первая запись</span>'
+};
 $("#news").innerHTML = NEWS.map(n =>
-  `<div class="n${n.type==="secret"?" secret":""}" style="--c:${COLORS[n.type] || COLORS.ok}"><time>${n.date}</time>${n.text.map(t => `<p>${t}</p>`).join("")}</div>`).join("");
+  `<div class="n${n.type==="secret"?" secret":n.type==="life"?" life":n.special?" "+n.special:""}" style="--c:${COLORS[n.type] || COLORS.ok}">${decorations[n.special]||""}<time>${n.date}</time>${n.text.map(t => `<p>${t}</p>`).join("")}</div>`).join("");
 
-function setTheme(t){
-  document.documentElement.dataset.theme = t;
-  $("#theme").textContent = t === "light" ? "☀" : "☾";
-  try { localStorage.setItem("mellt-theme", t); } catch(e){}
-}
-let saved = null; try { saved = localStorage.getItem("mellt-theme"); } catch(e){}
-setTheme(saved === "light" ? "light" : "dark");
-$("#theme").onclick = () => setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
 $("#burger").onclick = () => $("#side").classList.toggle("open");
 
+document.querySelectorAll(".n.life").forEach(card=>card.insertAdjacentHTML("beforeend",`<svg class="ivy" viewBox="0 0 124 148" aria-hidden="true">
+<defs><linearGradient id="lgreen" x2="1" y2="1"><stop stop-color="#b5ec83"/><stop offset="1" stop-color="#29855a"/></linearGradient>
+<g id="leaf"><path fill="url(#lgreen)" d="M0 0Q-6 14 8 21Q18 4 0 0"/><path d="M0 0Q5 7 8 19" fill="none" stroke="#154d34" opacity=".55"/></g></defs>
+<path d="M123 4C93 7 100 19 68 13S28 26 3 19M113 -3C85 23 119 35 108 62S91 91 110 117" fill="none" stroke="#70b66c" stroke-width="1.5"/>
+<use href="#leaf" transform="translate(101 12) rotate(65)"/><use href="#leaf" transform="translate(82 14) rotate(7) scale(.8)"/>
+<use href="#leaf" transform="translate(65 13) rotate(80) scale(.94)"/><use href="#leaf" transform="translate(48 14) rotate(16) scale(.65)"/>
+<use href="#leaf" transform="translate(32 19) rotate(87) scale(.76)"/><use href="#leaf" transform="translate(104 31) rotate(52)"/><use href="#leaf" transform="translate(109 49) rotate(-17) scale(.75)"/>
+<use href="#leaf" transform="translate(105 69) rotate(43) scale(.8)"/><use href="#leaf" transform="translate(100 88) rotate(-16) scale(.83)"/><use href="#leaf" transform="translate(104 107) rotate(38) scale(.65)"/>
+<path class="pollen" fill="#edffb1" d="M65 30q1 10 8 10-7 0-8 10-1-10-8-10 7 0 8-10M90 55l1 5 4 1-4 1-1 5-1-5-4-1 4-1zM34 28l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/></svg>`));
 function openModal(){ $("#overlay").style.display = "block"; $("#modal").style.display = "block"; }
 function closeModal(){ $("#overlay").style.display = "none"; $("#modal").style.display = "none"; }
 const eye = $("#eye-sprite"), dark = $("#screen-darken"), modal = $("#modal");
