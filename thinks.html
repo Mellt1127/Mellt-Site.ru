@@ -2,7 +2,7 @@
 <html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<script src="mellt-load.js"></script>
+<script src="JavaScript-CSS/mellt-load.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Пространство Мыслей</title>
 <link rel="icon" type="image/png" href="texture/Site/thinks.png">
@@ -161,7 +161,7 @@
 <div class="modal" id="modal"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><h2 id="dialogTitle"></h2><div id="dialogContent"></div></div></div>
 <div class="eye-modal" id="eyeModal"><div class="eye-box"><h2>Информация:</h2>  <p>Создатель: <b>Mellt</b></p>
   <p>Создано: <b>17.12.2026✨</b></p><a href="secret.html"><img id="eyeIcon" src="texture/Site/eye_close.png" alt="Открыть секретную страницу"></a><button id="closeEye">Закрыть</button></div></div>
-<script src="mellt-audio.js?v=life"></script>
+<script src="JavaScript-CSS/mellt-audio.js?v=life"></script>
 <script>
 "use strict";
 const STORE="mellt-thoughts-drafts-v1", TYPES=["Мысль","Персонаж","Сюжет","Мир","Вопрос","Идея игры"], STATUSES=["Идея","В работе","Канон","Слух"], CELL=24, PAD=48;
@@ -226,8 +226,8 @@ function closeModal(){modal.classList.remove("open")}modal.addEventListener("cli
 $("#addBtn").onclick=()=>openForm();$("#exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify({version:2,size:gridSize,records},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="thoughts.json";a.click();URL.revokeObjectURL(a.href)};$("#importBtn").onclick=()=>$("#importFile").click();$("#importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const imported=Array.isArray(data)?data:data.records;if(!Array.isArray(imported)||imported.some(r=>!r.title||!r.type))throw Error();records=imported;gridSize=Math.max(100,Number(data.size)||100);centerMap();save();render();alert("Записи загружены") }catch(err){alert("Не удалось прочитать файл. Нужен JSON, экспортированный из раздела 'Мысли'.")}e.target.value=""};
 const thoughtsReady=init();window.melltWaitFor?.(thoughtsReady);
 </script>
-<script src="winter.js"></script>
-<script src="mellt-profile.js?v=toolbar3"></script>
-<script src="mellt-feedback.js"></script>
+<script src="JavaScript-CSS/winter.js"></script>
+<script src="JavaScript-CSS/mellt-profile.js?v=toolbar3"></script>
+<script src="JavaScript-CSS/mellt-feedback.js"></script>
 </body>
 </html>

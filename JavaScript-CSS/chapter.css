@@ -8,7 +8,7 @@
  box-shadow:0 6px 26px #000b,0 0 24px #e6b75119;
 }
 .chronicles:before,.chronicles:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
-.chronicles:before{background:url(meadow.webp) 100% 78% / 107% auto no-repeat;left:2%;background-size:100% auto;transition:scale .45s}
+.chronicles:before{background:url(../texture/Universe/meadow.webp) 100% 78% / 107% auto no-repeat;left:2%;background-size:100% auto;transition:scale .45s}
 .chronicles:after{background:linear-gradient(90deg,#091711 0%,#131825 40%,#13182522 61%,#14142725 78%,#12111fcc 86%,#100e1bf5 100%)}
 .chronicles:hover:before{scale:1.04}
 .chronicles button{color:inherit;border:none;cursor:pointer;background:none;font:normal 19px/1.1 Georgia,'Times New Roman',serif;text-shadow:0 1px 5px #000;display:flex;align-items:center;text-align:left;gap:14px;padding:0 16px}

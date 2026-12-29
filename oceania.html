@@ -107,7 +107,7 @@ const gameLoader=(()=>{
 <audio id="backgroundMusic" src="sound/Oceania/oceania_bg.mp3" loop preload="auto"></audio>
 <div class="modal" id="modal"><div class="mbox"><h2 id="mt"></h2><div id="mx"></div><button id="mc">Закрыть</button></div></div>
 
-<script src="mellt-audio.js"></script>
+<script src="JavaScript-CSS/mellt-audio.js"></script>
 <script>
 "use strict";
 const W=24,H=16,TS=40,KEY="oceania_save_v3";
@@ -122,7 +122,7 @@ function loadTexture(name) {
   img.src = "texture/Oceania/" + name + ".png";
   TEX[name] = img;
 }
-["water","sand","grass","soil","palm","bush","rock","player","fire","hut","well","altar","glyph","batat","melon","lotus","seed","sprout","growing","wood","stone","fiber","coconut","berry"].forEach(loadTexture);
+["sand","grass","soil","palm","bush","rock","player","fire","hut","well","altar","glyph","batat","melon","lotus","seed","sprout","growing","wood","stone","fiber","coconut","berry"].forEach(loadTexture);
 function sprite(name, x, y, width = TS, height = TS) {
   const img = TEX[name];
   if (img && img.complete && img.naturalWidth > 0) {
@@ -480,6 +480,6 @@ gameLoader.load(Object.values(TEX),img=>img.decode().catch(()=>{})).then(()=>{
   gameLoader.ready();
 });
 </script>
-<script src="mellt-profile.js?v=audio1"></script>
+<script src="JavaScript-CSS/mellt-profile.js?v=audio1"></script>
 </body>
 </html>

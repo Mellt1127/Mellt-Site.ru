@@ -39,7 +39,7 @@ window.melltChapterOne = function({
  const tabs=[...q('.chaptersI').children];
  let reading=false;
  const fx=['time','field'].map(file=>{
-   const a=new Audio();a.preload='none';a.src='history/'+file+'.mp3';return a;
+   const a=new Audio();a.preload='none';a.src='sound/Universe/'+file+'.mp3';return a;
  });
  function volume(){for(const a of fx)a.volume=window.MelltMix?.gain('fx')??.35}
  volume();window.addEventListener('mellt-volume',volume);
@@ -319,7 +319,7 @@ window.melltChapterOne = function({
        const image=document.querySelector('#'+id+' canvas'),r=image.getBoundingClientRect();
        return {image,x:r.x+r.width/2,y:r.y+r.height/2,size:r.width,phase:[2.56,-.63,-1.98][i]};
      })};
-   if(!view.src||view.complete&&!view.naturalWidth)view.src='history/iskra.webp';
+   if(!view.src||view.complete&&!view.naturalWidth)view.src='texture/Universe/iskra.webp';
    film.showModal();size();iris=makeIris();world=planet(min(920,Math.ceil(unit*scale)));
    restart(start);
  }

@@ -4,8 +4,6 @@
 <meta charset="utf-8" />
  <title>Adventure of Spark</title>
     <link rel="icon" type="image/png" href="texture/Site/spark.png">
-     <link type="text/css" rel="stylesheet" href="AoS.css">
-      <script src="AoS.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 
@@ -62,7 +60,7 @@
   <audio id="jumpS"><source src="sound/AoS/jump.mp3" type="audio/mp3"></audio>
   <audio id="breakS"><source src="sound/AoS/break.mp3" type="audio/mp3"></audio>
   <audio id="walkS"><source src="sound/AoS/walk.mp3" type="audio/mp3"></audio>
-  <audio id="bgm" loop><source src="sound/AoS/background.mp3" type="audio/mp3"></audio>
+  <audio id="bgm" loop><source src="sound/AoS/spark.mp3" type="audio/mp3"></audio>
 
 <script>
 const TILE = 42;
@@ -811,22 +809,22 @@ function nearBlock(targetId, radius=3){
 }
 function buildCraftMenu(){
   clearCraftMenu();
-  addRecipeEl(["texture/AoS/wood.png","texture/arrow.png","texture/AoS/planks.png"],"Доски x5", ()=>{
+  addRecipeEl(["texture/AoS/wood.png","texture/AoS/arrow.png","texture/AoS/planks.png"],"Доски x5", ()=>{
     if(useInv(BLOCKS.WOOD,1)){ addInv(BLOCKS.PLANKS,5); showTip('1 бревно → 5 досок'); }
     else showWarn('Нужно: 1 бревно');
   });
-  addRecipeEl(["texture/AoS/planks.png","texture/arrow.png","texture/AoS/workbench.png"],"Верстак ㅤㅤㅤ15 → x1", ()=>{
+  addRecipeEl(["texture/AoS/planks.png","texture/AoS/arrow.png","texture/AoS/workbench.png"],"Верстак ㅤㅤㅤ15 → x1", ()=>{
     if(useInv(BLOCKS.PLANKS,15)){ addInv(BLOCKS.WORKBENCH,1); showTip('Верстак готов'); }
     else showWarn('Нужно: 15 досок');
   });
-  addRecipeEl(["texture/AoS/coal_item.png","texture/AoS/planks.png","texture/AoS/planks.png","texture/arrow.png","texture/AoS/torch.png"],"Факел ×3", ()=>{
+  addRecipeEl(["texture/AoS/coal_item.png","texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/arrow.png","texture/AoS/torch.png"],"Факел ×3", ()=>{
     if((player.inv[BLOCKS.PLANKS]||0)>=2 && (player.inv[BLOCKS.COAL_ITEM]||0)>=1){
       useInv(BLOCKS.PLANKS,2); useInv(BLOCKS.COAL_ITEM,1);
       addInv(BLOCKS.TORCH,3); showTip('Скрафтил 3 факела');
     } else showWarn('Нужно: 2 доски, 1 уголь');
   });
   if(nearBlock(BLOCKS.WORKBENCH)){
-    addRecipeEl(["texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/arrow.png","texture/AoS/furnace_off.png"],
+    addRecipeEl(["texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/planks.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/stone.png","texture/AoS/arrow.png","texture/AoS/furnace_off.png"],
     "Печь (6 досок + 9 камня)", ()=>{
       if((player.inv[BLOCKS.PLANKS]||0)>=6 && (player.inv[BLOCKS.STONE]||0)>=9){
         useInv(BLOCKS.PLANKS,6); useInv(BLOCKS.STONE,9);
@@ -835,7 +833,7 @@ function buildCraftMenu(){
     });
   }
   if(nearBlock(BLOCKS.FURNACE_OFF) || nearBlock(BLOCKS.FURNACE_ON)){
-    addRecipeEl(["texture/AoS/iron.png","texture/AoS/coal_item.png","texture/arrow.png","texture/AoS/iron_ingot.png"],"Плавить железо (15 сек)", ()=>{
+    addRecipeEl(["texture/AoS/iron.png","texture/AoS/coal_item.png","texture/AoS/arrow.png","texture/AoS/iron_ingot.png"],"Плавить железо (15 сек)", ()=>{
       if((player.inv[BLOCKS.IRON]||0)>=1 && (player.inv[BLOCKS.COAL_ITEM]||0)>=1){
         const gx = Math.floor((player.x+player.w/2)/TILE);
         const gy = Math.floor((player.y+player.h/2)/TILE);
