@@ -232,13 +232,12 @@ function island(g,x,y,k){
  glow(g,0,-13,28,'#3effbdcb');glint(g,0,-13,8,'#efffde');g.restore();
 }
 // Cache a lit sphere, shallow coastal water and clouds in one transparent texture.
-function paint(id,hex=fallback,soil=grass){
- const el=byId(id).querySelector('canvas'),own=id==='home',sea=id==='ocean';
- const n=256,g=buffer(n),pic=g.createImageData(n,n),p=pic.data;
+function sphere(own,sea,hex,soil,n){
+ const g=buffer(n),pic=g.createImageData(n,n),p=pic.data;
  const earth=[1,3,5].map(i=>parseInt(soil.slice(i,i+2),16));
  const tint=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-   const u=(x+.5)/128-1,v=(y+.5)/128-1,r=u*u+v*v;
+   const u=(x+.5)/(n/2)-1,v=(y+.5)/(n/2)-1,r=u*u+v*v;
    if(r>1)continue;
    const z=sqrt(1-r),a=u/(z+1)*7,b=v/(z+1)*7;
    const n1=clouds(a+(own?47:0),b+6),haze=clouds(a*2+10,b*3+12);
@@ -252,6 +251,11 @@ function paint(id,hex=fallback,soil=grass){
    p[offset+3]=255;
  }
  g.putImageData(pic,0,0);
+ return g;
+}
+function paint(id,hex=fallback,soil=grass){
+ const el=byId(id).querySelector('canvas'),own=id==='home',sea=id==='ocean';
+ const g=sphere(own,sea,hex,soil,256);
  el.width=el.height=486;
  const ctx=el.getContext('2d');ctx.translate(243,243);
  glow(ctx,0,0,204,own?hex+'99':sea?'#56caff99':'#63ffbb88');
@@ -412,8 +416,8 @@ function resize(){
  place(core,w/2,h*.442,D*.273);
  draw();
 }
-const wide=[[.303,.591,.172],[.692,.174,.157],[.364,.152,.137],[.55,.688,.082],[.793,.508,.074]];
-const tall=[[.235,.594,.22],[.77,.215,.204],[.265,.17,.19],[.585,.699,.108],[.849,.479,.091]];
+const wide=[[.303,.591,.172],[.692,.174,.157],[.364,.152,.137],[.56,.655,.082],[.793,.508,.074]];
+const tall=[[.235,.594,.22],[.77,.215,.204],[.265,.17,.19],[.585,.663,.108],[.849,.479,.091]];
 let t=0,last=0,paused=motion.matches,frame=0;
 function draw(){
  background(c,w,h,t,0);
@@ -462,6 +466,12 @@ document.addEventListener('visibilitychange',resume);
 document.addEventListener('close',resume,true);
 window.addEventListener('pageshow',()=>{refreshHome();resume()});
 resize();resume();
+window.melltChapterOne?.({
+ map,background,galaxy,glint,glow,dot,stars,constellation,ease,motion,dismiss,
+ planet: n=>sphere(false,false,fallback,grass,n).canvas,
+ position:()=>({time:t,tilt:portraitMode?.71:.48,radius:D}),
+ resume
+});
 }
 if(window.melltWaitFor){
  const paint=new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));

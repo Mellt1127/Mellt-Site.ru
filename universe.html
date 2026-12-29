@@ -168,7 +168,8 @@ button,input{font-family:inherit}
  #chronicle{font-size:16px;padding:18px}
 }
 @media(prefers-reduced-motion:reduce){.caption button{transition:none}}
-</style></head>
+</style><link rel="stylesheet" href="history/chapter.css?v=novel">
+</head>
 <body>
 
 <aside class="side" id="side">
@@ -209,6 +210,11 @@ button,input{font-family:inherit}
 <button class="world" id="home"><canvas></canvas><span>Мой мир</span></button>
 <button class="world unknown" id="dark1" aria-label="Неизвестный мир 1">?</button>
 <button class="world unknown" id="dark2" aria-label="Неизвестный мир 2">?</button>
+<div class="chronicles">
+ <button type="button" id="watch1127" aria-haspopup="dialog" aria-label="Смотреть историю Вселенной с начала">
+ <i aria-hidden="true">▶</i><span>История Вселенной<small>Смотреть с начала</small></span></button>
+ <button type="button" id="second1127" aria-haspopup="dialog" aria-label="Читать главу II. Человек, мечтавший стать ангелом">Глава II <b>›</b></button>
+</div>
 <div class="tools">
 <button id="pause" aria-label="Пауза" title="Пауза">Ⅱ</button>
 <button id="expand" aria-label="На весь экран" title="На весь экран"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 7V2H7M11 2H16V7M16 11V16H11M7 16H2V11"/></svg></button>
@@ -279,5 +285,7 @@ eye.addEventListener("mouseleave", () => {
 
 </script>
 <script src="mellt-profile.js?v=toolbar3"></script>
-<script src="universe.js?v=5"></script>
+<script src="history/chapter-02.js?v=novel"></script>
+<script src="history/chapter-01.js?v=novel"></script>
+<script src="universe.js?v=chapter2"></script>
 </body></html>
