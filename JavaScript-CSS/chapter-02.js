@@ -78,8 +78,8 @@ window.melltMeadow = function({film,back,front,view,motion,field,battle,nextChap
    const focus=[.46,.52,.52,.51,.46,.62,.51,.55,.5][id]??battle.focus[id]??.5;
    const [cx,cy,zoom]=shot||(pages===second&&page===4?[.5,.23,1.94]:[focus,.46,1]);
    const narrow=w/h<1.1;
-   const fieldShot=['battle','surge','drift','kin','young','arcades','nest','reflection','signal','departure','watching','terrace'].includes(id);
-   const wide=[0,3,6,8,'stranger','gift','alone','journal','waste','shattered','aura','witness','wing'].includes(id);
+   const fieldShot=['battle','surge','drift','kin','young','arcades','nest','reflection','signal','pact','promise','gaze','departure','watching','terrace'].includes(id);
+   const wide=[0,3,6,8,'stranger','gift','trust','pages','alone','journal','waste','shattered','aura','witness','wing'].includes(id);
    const portraitRatio=id==='young' ? (shot ? .66 : .79) : fieldShot ? .61 : wide ? .83 : 1.04;
    const area=narrow?Math.min(h*.69,w*portraitRatio):h;
    const top=narrow?Math.max(0,(h-area)*(fieldShot ? .39 : .32)):0;
@@ -172,6 +172,7 @@ window.melltMeadow = function({film,back,front,view,motion,field,battle,nextChap
    const more='Глава '+numerals[current+1]+'  ›';
    next.textContent=!index?'Читать  ›':index<pages.length-1?'Далее  ›':more;
    paint();motionChanged();
+   if(index===pages.length-1)window.complete1127Chapter?.(current);
    if(sound)cue(audio);else stopSound();
  }
  function turn(step){

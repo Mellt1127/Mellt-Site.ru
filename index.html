@@ -328,6 +328,8 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 .feature a::after{content:"";position:absolute;inset:0}
 .feature:has(a):hover{border-color:#ffdc88}
 .feature a::before{content:"↗";float:right;margin-left:4px;color:#dab76f;font:16px Georgia}
+.n.chronicle{--sky:#44315e}
+.n.chronicle .scenery{width:min(222px,68%)}
 .n.cosmos{--sky:#145d51}
 .n.isles{--sky:#164f62}
 .n.network{--sky:#493858}
@@ -483,6 +485,10 @@ const SECTIONS = [
 
 // ok (зелёный), big (жёлтый), start (фиолетовый), secret (красный глюк)
 const NEWS = [
+  {date:"31.12.2026",type:"big",scene:"chronicle",href:"universe.html#history",text:[
+    "История Вселенной готова!",
+    "Несколько дней я делал эту визуальную новеллу и всё-таки успел до Нового года! Во вкладке Вселенная уже можно посмотреть все восемь глав и узнать, что случилось с вселенной 1127!"
+  ]},
    {date: "30.12.2026",type: "ok",text: [
     "Продолжение истории Вселенной!",
     "Сегодня продолжаю работать над визуальным проектом, который рассказывает о истории Вселенной 1127. В ближайшее время я планирую закончить его."
@@ -594,12 +600,49 @@ const decorations = {
 };
 const star=(x,y,r,color='#ffeca7')=>`<path class="lit" style="color:${color}" fill="currentColor" transform="translate(${x} ${y}) scale(${r/10})" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>`;
 const scenes={
+ chronicle:`<g transform="translate(103 32) rotate(-17)">
+   <ellipse rx="47" ry="17" stroke="#e1aeff" stroke-width=".7" fill="none" stroke-dasharray="2 3"/>
+   <path d="M-43 0A43 5 0 0 1 43 0" fill="none" stroke="#ffd99e" stroke-width="1.5"/>
+   <circle r="19" fill="#060610" stroke="#d89aff" stroke-width="2" class="lit" style="color:#be76ff"/>
+   <circle r="16.5" fill="none" stroke="#ffedb9" stroke-width=".7"/>
+   <path d="M-43 0A43 5 0 0 0 43 0" fill="none" stroke="#fff9cd" stroke-width="2" stroke-linecap="round"/>
+   <circle cx="27" cy="-14" r="3" fill="#ffdda2"/>
+ </g>
+ <defs>
+   <radialGradient id="iris31"><stop stop-color="#f8ff95"/><stop offset=".6" stop-color="#99e94d"/><stop offset="1" stop-color="#29875a"/></radialGradient>
+   <linearGradient id="wing31" x2="0" y2="1"><stop stop-color="#ffffc3"/><stop offset=".48" stop-color="#aceda1"/><stop offset="1" stop-color="#448e76"/></linearGradient>
+   <g id="feathers31" stroke="#e0ffc3" stroke-width=".65" stroke-linejoin="round">
+     <path fill="url(#wing31)" d="M1 0C11 -17 22 -6 34 -21Q32 -12 23 -9L32 -12Q28 -5 19 -4L27 -5Q22 1 14 1L20 2Q15 6 9 5L12 8Q6 8 1 3Z"/>
+     <path fill="none" stroke="#35674e" d="M3 1Q9 -6 17 -7T29 -14M7 -2Q13 -2 17 -5M5 1L12 2"/>
+   </g>
+ </defs>
+ <g class="float">
+   <g transform="translate(36 33)">
+     <path d="M-31 0Q0 -24 31 0Q0 24 -31 0Z" fill="#112521" stroke="#d3ff8c" stroke-width="1.5"/>
+     <circle r="11.5" fill="url(#iris31)" stroke="#dfff8f" class="lit" style="color:#96ff61"/>
+     <path d="M0 -10Q-4 0 0 10Q4 0 0 -10" fill="#040e10"/>
+     <path d="M-29 -6Q-14 -16 3 -15M29 6Q14 16 -3 15" fill="none" stroke="#c1ec88"/>
+     ${star(-6,-5,3)}
+   </g>
+   <g transform="translate(168 32)">
+     <use href="#feathers31"/><use href="#feathers31" transform="scale(-1 1)"/>
+     <ellipse cy="-15" rx="8" ry="2.1" fill="none" stroke="#ffdf91" stroke-width="1.3"/>
+     <circle cy="-7.5" r="4" fill="#ffffcd"/>
+     <path d="M0 -4Q-4 -5 -5 1L-10 8L-4 5Q-6 10 -1 20Q-2 14 3 10L4 5L10 8L5 1Q4 -5 0 -4" fill="url(#wing31)"/>
+     ${star(0,1,6)}
+   </g>
+ </g>
+ ${star(59,12,3)}${star(137,53,3)}`,
  cosmos:`<g transform="translate(113 33) rotate(-13)">
  <g fill="none" stroke="#77ffda" stroke-width=".8">
  ${Array.from({length:13},(_,i)=>`<ellipse rx="${33+i*3.4}" ry="${5+i*1.25}" opacity="${.5-i*.036}" stroke-dasharray="${i+1} 2 3 2"/>`).join('')}
- <ellipse rx="65" ry="5" stroke="#d7ffec"/><ellipse rx="54" ry="3" stroke-width="2"/>
+ <path d="M-65 0A65 5 0 0 1 65 0" stroke="#d7ffec"/><path d="M-54 0A54 3 0 0 1 54 0" stroke-width="2"/>
  </g><circle r="17" fill="#010506" stroke="#acffda" stroke-width="2.4" class="lit" style="color:#6bffd3"/>
- <circle r="19.5" fill="none" stroke="#57ebaa"/></g>
+ <circle r="19.5" fill="none" stroke="#57ebaa"/>
+ <g fill="none" stroke-linecap="round">
+ <path d="M-65 0A65 5 0 0 0 65 0" stroke="#d7ffec" stroke-width=".8"/>
+ <path d="M-54 0A54 3 0 0 0 54 0" stroke="#77ffda" stroke-width="2"/>
+ </g></g>
  <circle cx="57" cy="45" r="5" fill="#83d8aa"/><circle cx="55" cy="44" r="4.3" fill="#18504c"/>
  <circle cx="164" cy="13" r="4" fill="#76ceff"/><circle cx="165" cy="12" r="3.3" fill="#234a67"/>
  ${star(74,14,4)}${star(151,50,5)}${star(22,33,3)}`,
@@ -1115,7 +1158,7 @@ eye.addEventListener("mouseleave", () => {
 
 </script>
 <script src="JavaScript-CSS/winter.js?v=soft1"></script>
-<script src="JavaScript-CSS/mellt-profile.js?v=toolbar3"></script>
+<script src="JavaScript-CSS/mellt-profile.js?v=notes5"></script>
 <script src="JavaScript-CSS/mellt-feedback.js"></script>
 <script src="JavaScript-CSS/mellt-assistant.js?v=notes1"></script>
 </body>

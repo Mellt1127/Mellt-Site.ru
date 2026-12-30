@@ -311,11 +311,18 @@ window.melltChapterOne = function({
    play.title=ended?'Смотреть ещё раз':running?'Пауза':'Продолжить';
    play.setAttribute('aria-label',play.title);
  }
+ // Не засчитываем пропущенные при перемотке части заставки и финала.
+ const watched={1:0,8:0};
  function tick(now){
    if(!film.open||!running||document.hidden)return;
    if(last===0)last=now;
    if(now-last>=31){
+     const id=ending?8:1,from=seconds;
      seconds=min(duration,seconds+min(120,now-last)/1000);
+     if(from<=watched[id] && seconds>watched[id]){
+       watched[id]=seconds;
+       if(seconds>=duration)window.complete1127Chapter?.(id);
+     }
      last=now;draw();syncSound();
    }
    if(seconds>=duration){if(ending)setRunning(false);else restart(2);return}

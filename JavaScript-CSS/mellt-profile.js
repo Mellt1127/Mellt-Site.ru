@@ -25,16 +25,33 @@ const awards=[
  ['hello','Первый шаг','Зайти на сайт.','icon_logo'],
  ['winter','Первый снег','Заглянуть на сайт в декабре 2026 года.','Logo'],
  ['wiki','Знаток','Дойти до конца каждой статьи Вики.','wiki'],
+ ['storyWiki','По следам 1127','Включить «Читать по сюжету» и дочитать все статьи Вики в этом порядке.','wiki'],
+ ['authorNotes','Мысли безумца','Прочитать все карточки на карте автора.','thinks'],
+ ['melltNotes','Мысли второго безумца','Прочитать все записки на доске Меллта.','mellt_icon'],
+ ['past','Вернуться в прошлое','Заглянуть на главную страницу старого сайта.','old'],
  ['eye','Тайный взгляд','Найти тайную страницу с Зелёным Глазом.','eye_open'],
  ['rage','Незваный гость','Добиться, чтобы Зелёный Глаз тебя выгнал.','eye_open'],
  ['seven','Семь шёпотов','Услышать все семь шёпотов Зелёного Глаза.','eye_close'],
  ['ocean','Прибывший','Завершить первую главу \'Океании\'.','oceania'],
  ['book','Чужие записи','Прочитать первую книгу в \'Приключениях Искры\'.','spark'],
- ['library','Память ангелов','Собрать все шесть книг в \'Приключениях Искры\'.','spark'],
+ ['library','Память ангелов','Прочитать шесть основных книг в \'Приключениях Искры\'.','spark'],
+ ['history1127','От начала до конца','Посмотреть все восемь глав истории Вселенной 1127.','universe'],
  ['orbit','На орбите','Открыть карту Вселенной 1127.','universe'],
  ['atlas','Два берега','Изучить Забытую Искру и Океанию на карте.','altar'],
  ['creator','Мой уголок','Дать имя своей планете.','soul-mellt']
 ];
+const sparkAwards=[
+ ['aos.home','Свой угол','Поставить кровать.','bed'],
+ ['aos.chest','Всё по местам','Поставить сундук.','chest'],
+ ['aos.steel','Кузнец','Сделать железную кирку.','steel'],
+ ['aos.eye','Взгляд в ответ','Увидеть Зелёный Глаз ночью.','lens'],
+ ['aos.garden','Подземное лето','Найти потайную теплицу.','moon_flower'],
+ ['aos.city','Первый звон','Прочитать письмо под колоколом с камертоном в рюкзаке.','bell'],
+ ['aos.flight','Выше облаков','Взлететь на крыльях высоко над землёй.','wings'],
+ ['aos.read','Читатель','Прочитать шесть основных писем в одном мире.','book'],
+ ['aos.letters','Письмо в будущее','Найти все семь писем в одном мире, включая записку в теплице.','flower']
+];
+const totals=awards.concat(sparkAwards);
 const defaults=['lore','angel','eye','universe','soul','spark','oceania','site'];
 const currentIds=Array.from(document.querySelectorAll('#wiki-article > section'),el=>el.id);
 const articles=currentIds.length?currentIds:defaults;
@@ -43,7 +60,18 @@ function earn(id){
  if(have(id))return;
  put(key+id,new Date().toISOString());
  const entry=awards.find(row=>row[0]===id);
- if(entry&&!demo)window.MelltMix?.award(entry[1]);
+ if(!entry||demo)return;
+ const notify=()=>window.MelltMix?.award(entry[1]);
+ const dialog=document.querySelector('#thoughtLetter[open],#filmI[open]');
+ if(dialog)dialog.addEventListener('close',notify,{once:true});
+ else if(file==='old_index.html' && id==='past'){
+  const toast=document.createElement('div');
+  toast.setAttribute('role','status');
+  toast.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:99999;background:#102619;color:#ffe4a3;padding:10px 18px;border:1px solid #977d45;border-radius:12px;pointer-events:none;text-align:center';
+  toast.textContent='✦ Достижение получено · '+entry[1];
+  document.body.append(toast);
+  setTimeout(()=>toast.remove(),3000);
+ }else notify();
 }
 function best(id,n){
  if(n>Number(have(id)||0))put(key+id,String(n));
@@ -57,6 +85,23 @@ function whispers(n){
  if(best('heard',n)>=7)earn('seven');
  if(n>0)earn('eye')
 }
+function syncSpark({read,badges}={}){
+ if(Array.isArray(read)){
+  const main=[0,1,2,3,4,5].filter(n=>read.includes(n)).length;
+  books(main);
+  if(read.includes(6))earn('book');
+  if(main===6){
+   earn('aos.read');
+   if(read.includes(6))earn('aos.letters');
+  }
+ }
+ if(Array.isArray(badges)){
+  for(const [id] of sparkAwards)if(badges.includes(id.slice(4)))earn(id);
+ }
+}
+function chaptersDone(){
+ return [1,2,3,4,5,6,7,8].filter(n=>have('chapter.'+n)).length;
+}
 function sync(){
  earn('hello');if(winter)earn('winter');
  if(demo){earn('eye');earn('ocean');whispers(3);books(2);articles.slice(0,3).forEach(id=>earn('read.'+id));return}
@@ -64,23 +109,60 @@ function sync(){
  if(Number(get('mellt.eye.until'))>0){earn('eye');earn('rage')}
  if(json('oceania_save_v3').done===true)earn('ocean');
  for(let i=1;i<=3;i++){
-  const r=json('mellt.spark.v2.'+i).read;
-  if(Array.isArray(r))books(new Set(r.filter(n=>Number.isInteger(n)&&n>=0&&n<6)).size)
+  syncSpark(json('mellt.spark.v2.'+i))
  }
 }
 if(!demo){
  earn('hello');if(winter)earn('winter');
  if(file==='secret.html')earn('eye');
+ if(file==='old_index.html')earn('past');
+ if(file==='thinks.html'){
+  let reader;
+  window.trackMelltNote=(group,ids,id,paragraph)=>{
+   reader?.disconnect();
+   const prefix='note.'+group+'.';
+   const count=()=>ids.filter(item=>have(prefix+item)).length;
+   const update=()=>put(key+group+'.count',count()+' / '+ids.length);
+   if(!paragraph){update();return}
+   const end=document.createElement('span');
+   end.style.cssText='display:block;height:1px';
+   paragraph.append(end);
+   reader=new IntersectionObserver(([entry],observer)=>{
+    if(!entry.isIntersecting||!end.isConnected||observer!==reader)return;
+    observer.disconnect();
+    earn(prefix+id);
+    update();
+    if(ids.length && count()===ids.length)earn(group);
+   });
+   reader.observe(end);
+  };
+ }
+ if(file==='universe.html'){
+  window.complete1127Chapter=n=>{
+   earn('chapter.'+n);
+   if(chaptersDone()===8)earn('history1127');
+  };
+ }
  addEventListener('mellt-event',e=>{
   const d=e.detail;
   if(d==='rage'||d==='ocean')earn(d);
+  else if(d?.spark)syncSpark(d.spark);
   else if(d?.books)books(d.books);
   else if(d?.heard)whispers(d.heard)
  });
  if(file==='wiki.html'){
+  const order=articles.slice().filter(id=>+document.getElementById(id).dataset.story>0)
+   .sort((a,b)=>document.getElementById(a).dataset.story-document.getElementById(b).dataset.story);
+  const mode=document.getElementById('storyMode');
   const observer=new IntersectionObserver(entries=>{
    for(const e of entries)if(e.isIntersecting&&e.target.parentElement.classList.contains('show')){
-    earn('read.'+e.target.parentElement.id);
+    const id=e.target.parentElement.id;
+    earn('read.'+id);
+    const step=Number(have('storyStep')||0);
+    if(mode.getAttribute('aria-pressed')==='true' && order[step]===id){
+     put(key+'storyStep',String(step+1));
+     if(step+1===order.length)earn('storyWiki');
+    }
     if(articles.every(id=>have('read.'+id)))earn('wiki')
    }
   });
@@ -105,7 +187,7 @@ if(file==='universe.html'&&!demo){
       if(name)earn('creator');
       return local;
     },
-    progress:()=>awards.filter(([id])=>have(id)).length+' из '+awards.length
+    progress:()=>totals.filter(([id])=>have(id)).length+' из '+totals.length
   };
 }
 const header=document.querySelector('header.top .top-actions')||document.querySelector('header.top');
@@ -136,6 +218,15 @@ header.top :is(#siteAudio,#passportBtn,[aria-label="Информация"]):is(:
 #passport .ppTop{display:flex;align-items:center;gap:12px}
 #passport .ppTop div{flex:1;min-width:0}
 #passport .ppGrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));margin:15px 0}
+#passport .ppSections{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 15px}
+#passport .ppSections button{font-size:16px;padding:7px 12px}
+#passport .ppSections button[aria-pressed=true]{background:#c9e6ba;color:#102619}
+#passport .ppGrid.list{grid-template-columns:1fr}
+#passport .list .ppCard{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:3px 12px}
+#passport .list .ppCard img{grid-area:1/1/3/2;image-rendering:pixelated}
+#passport .list .ppCard b{grid-area:1/2;margin:0}
+#passport .list .ppCard small{grid-area:2/2/3/4}
+#passport .list .ppCard .ppState{grid-area:1/3;text-align:right}
 #passport .ppCard{border-radius:14px;border:1px solid #243b30;padding:14px;background:#07110dcc}
 #passport .ppCard.got{background:linear-gradient(130deg,#203f2b,#102316);border-color:#47754a}
 #passport .ppCard img{width:37px;height:37px;object-fit:contain;filter:grayscale(1);opacity:.55}
@@ -167,19 +258,43 @@ const box=document.createElement('dialog');box.id='passport';box.setAttribute('a
 box.innerHTML='<div class="ppTop"><div><small>'+(demo?'ПРИМЕР ПРОФИЛЯ':'МОЙ ПРОФИЛЬ')+'</small><h2></h2></div><button id="ppEdit">Ник</button><button aria-label="Закрыть" id="ppClose">×</button></div><form hidden><input aria-label="Псевдоним" placeholder="Путник" maxlength="24"> <button>Сохранить</button></form><br><small id="ppCount"></small><progress></progress><div class="ppGrid"></div><small id="ppInfo"></small>';
 document.body.append(box);
 const q=s=>box.querySelector(s);
+const universeIds=['history1127','orbit','atlas','creator'];
+const groups={
+ 'Сайт':awards.filter(([id])=>!universeIds.includes(id)),
+ 'Приключения Искры':sparkAwards,
+ 'Вселенная':awards.filter(([id])=>universeIds.includes(id))
+};
+let section='Сайт';
+const sections=document.createElement('div');
+sections.className='ppSections';
+q('#ppCount').before(sections);
+for(const name of Object.keys(groups)){
+ const tab=document.createElement('button');
+ tab.textContent=name;
+ tab.onclick=()=>{section=name;draw()};
+ sections.append(tab)
+}
 function draw(){
+ const list=groups[section];
+ for(const tab of sections.children)tab.setAttribute('aria-pressed',String(tab.textContent===section));
+ q('.ppGrid').classList.add('list');
  sync();
  q('h2').textContent=have('nick')||'Путник';
- const done=awards.filter(([id])=>have(id)).length;
- q('#ppCount').textContent='Достижения · '+done+' из '+awards.length;
- q('progress').max=awards.length;q('progress').value=done;
+ const done=list.filter(([id])=>have(id)).length;
+ q('#ppCount').textContent='Достижения · '+done+' из '+list.length;
+ q('progress').max=list.length;q('progress').value=done;
  const grid=q('.ppGrid');grid.replaceChildren();
- const counts={wiki:articles.filter(id=>have('read.'+id)).length+' / '+articles.length,seven:(have('heard')||0)+' / 7',library:(have('books')||0)+' / 6'};
- for(const [id,title,desc,img] of awards){
+ const counts={
+  storyWiki:(have('storyStep')||0)+' / '+articles.length,
+  authorNotes:have('authorNotes.count')||'0 / 17',
+  melltNotes:have('melltNotes.count')||'0 / 8',
+  history1127:chaptersDone()+' / 8',
+  wiki:articles.filter(id=>have('read.'+id)).length+' / '+articles.length,seven:(have('heard')||0)+' / 7',library:(have('books')||0)+' / 6'};
+ for(const [id,title,desc,img] of list){
   const got=have(id),hidden=['eye','seven','rage'].includes(id)&&!have('eye');
   const el=document.createElement('div');el.className='ppCard'+(got?' got':'');
   el.innerHTML='<span class="ppState"></span><img alt=""><b></b><small></small>';
-  el.querySelector('img').src='texture/Site/'+(hidden?'thinks':img)+'.png';
+  el.querySelector('img').src=(id.startsWith('aos.')?'texture/AoS/':'texture/Site/')+(hidden?'thinks':img)+'.png';
   el.querySelector('span').textContent=got?'✓ Получено':hidden?'?':counts[id]||'Закрыто';
   el.querySelector('b').textContent=hidden?'Тайная награда':title;
   appendTitles(el.querySelector('small'),hidden?'На сайте за тобой кто-то наблюдает.':desc);

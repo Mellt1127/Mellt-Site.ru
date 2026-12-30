@@ -409,24 +409,27 @@ input {
 }
 #route {
   position: absolute;
-  top: 66px;
+  top: 64px;
   left: 50%;
   transform: translateX(-50%);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    #081c2cf0 15% 85%,
-    transparent
-  );
-  padding: 8px 55px;
-  color: #ffdfa0;
-  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 16px;
+  max-width: min(94vw, calc(100vw - 676px));
+  border: 1px solid #e4c48770;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #102d2df5, #071721f5);
+  box-shadow: 0 3px 12px #0004;
+  color: var(--g);
   font-weight: 600;
   white-space: nowrap;
-  max-width: 95vw;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
 }
+#routeName { overflow: hidden; text-overflow: ellipsis; }
+#routeSteps { color: var(--a); flex: none; word-spacing: 2px; }
+#routeTotal { font-size: 13px; color: #d3ded7; }
+#hud:not([hidden]) + #shade[hidden] + #toast { top: max(115px, 18%); }
 #shade {
   background: #010d19ad;
 }
@@ -631,7 +634,7 @@ input {
 }
 .ach {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 8px;
 }
 .choice {
@@ -643,10 +646,22 @@ input {
   width: auto;
   accent-color: var(--a);
 }
+@media (max-width: 1180px) {
+  #route { top: 64px; max-width: 96vw; font-size: 15px; }
+  #goal { top: 110px; max-width: calc(100vw - 32px); }
+  #hud:not([hidden]) + #shade[hidden] + #toast { top: 162px; }
+}
+@media (max-width: 720px) {
+  #status { top: 5px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 3px 6px; font-size: 12px; }
+  #actions { top: 36px; bottom: auto; right: 0; width: 100%; display: flex; justify-content: center; gap: 4px; }
+  #actions button { padding: 5px 6px; font-size: 12px; }
+  #route { top: 73px; gap: 6px; padding: 5px 8px; font-size: 13px; }
+  #routeSteps { word-spacing: normal; }
+  #routeTotal { font-size: 11px; }
+  #goal { left: 8px; top: 111px; padding: 4px 8px; font-size: 12px; }
+}
 @media (max-width: 1050px) {
-  #route {
-    top: 132px;
-  }
+
   #panel .cols .slot span {
     font-size: 11px;
   }
@@ -665,6 +680,18 @@ input {
     max-height: none;
   }
 }
+
+#mellt-line {
+  position:absolute; bottom:calc(var(--cell) + 77px); left:50%; transform:translateX(-50%);
+  display:flex; align-items:center; gap:12px; width:max-content; max-width:min(520px,92vw);
+  background:linear-gradient(110deg,#10251ff5,#08110ff2); color:#fffae9;
+  border:1px solid #b6cc9766; box-shadow:0 4px 18px #0005; border-radius:12px;
+  padding:10px 15px; font:17px/1.26 Georgia,serif; pointer-events:none;
+}
+#mellt-line b{display:block;color:#bce5a4;font-size:.92em;margin-bottom:2px}
+#mellt-line img{width:42px;height:42px;image-rendering:pixelated;object-fit:contain}
+@media(max-height:500px){#mellt-line{font-size:14px;padding:5px 10px;bottom:calc(var(--cell) + 68px)}}
+#futureLetter{display:block;width:100%;min-height:8em;background:#081612;color:#fff4d8;border:1px solid #749479;border-radius:8px;padding:12px;font:inherit;resize:vertical}
 .book-cover img{width:36px;height:36px;object-fit:contain;vertical-align:middle;image-rendering:pixelated}
 </style>
   
@@ -755,9 +782,14 @@ const gameLoader = (() => {
         <button data-a="pause">Esc</button>
       </div>
       <div id="goal"></div>
-      <div id="route"></div>
+      <div id="route" hidden>
+        <span id="routeName"></span>
+        <span id="routeSteps"></span>
+        <span id="routeTotal" title="По прямой" hidden></span>
+      </div>
       <div id="hint"></div>
       <div id="bar"></div>
+      <div id="mellt-line" hidden role="status"><img src="texture/Site/mellt_icon.png" alt=""><div><b>Меллт</b><span></span></div></div>
     </div>
     <div id="shade" hidden><section id="panel"></section></div>
     <div id="toast" hidden></div>
@@ -918,44 +950,52 @@ const recipes = [
   ],
 ];
 const stationNames = { "": "Вручную", workbench: "Верстак", furnace: "Печь" };
-// Это новая история для этой версии. Индексы соответствуют местам в world.js.
+// Заголовок, письмо, место, первая реакция Меллта. Индексы привязаны к пюпитрам.
 const story = [
   [
     "Письмо на пороге",
-    "Меллт, ты опять пришёл пешком. На этот раз я оставила дверь открытой. Ты, наверное, решил, что случайно наткнулся на забытую планету. Но посмотри на дверной косяк. Видишь зарубки? Здесь мы мерили твой рост. Последняя отметка у самой крыши сделана в тот день, когда у тебя впервые расправились крылья. Если мне не веришь, сходи к западному озеру. Лёд помнит даже то, что мы попросили забыть.",
+    "Меллт, можешь не стучать. Для тебя эта дверь всегда открыта.<br><br>Я чуть было не написал «с возвращением». А ты ведь, наверное, впервые видишь этот дом.<br><br>На косяке остались зарубки. Здесь мы мерили твой рост. Если я тебя хоть немного знаю, ты сейчас стоишь спиной к двери и пытаешься нащупать самую верхнюю.<br><br>Следующее письмо я оставил на озере к западу от дома. Возьми лунную линзу.",
     "Дом путника",
+    "Меллт... Это же я. Почему я совсем не помню этот дом?"
   ],
   [
     "I · Отражение",
-    "Я положил лунную линзу на лёд. На том берегу сотни ангелов поднимались в небо. Последний стоял спиной ко мне и держал зелёное крыло над домом, пока с неба сыпался пепел. Я потянулся к стеклу. Ангел тоже протянул руку. На его ладони был такой же шрам, как у меня. Подо льдом проступила дорога на запад, вниз, к хранилищу имён.",
+    "Кто идёт тебе навстречу, пока ты идёшь к нему? А стоит остановиться, он тоже встаёт как вкопанный.<br><br>Ты любил смотреть, как ангелы пролетают над озером. Иногда ты замечал их в воде раньше, чем в небе.<br><br>Сегодня я долго смотрел на лёд. Всё ждал, что хоть один вернётся.<br><br>Дальше иди на запад. За озером под землёй есть архив. Прихвати железную кирку.",
     "Зеркало озера",
+    "Отражение? А я и правда сначала посмотрел в воду."
   ],
   [
     "II · Строка 1127",
-    "В архиве пахнет мокрой бумагой. В списке отбывших нет только одного имени. 'Хранитель Забытой Искры. Остался по своей воле'. Чернила смыты, зато между страницами лежит зелёное перо. Подношу его к поющему кристаллу и слышу собственный голос. 'Не вычёркивай меня. Мне нужно ещё одно лето'. На полях стоит печать переписчиков из восточной башни.",
+    "Я опять перебрал списки тех, кто успел покинуть Искру. Искал одно имя. Глупо, правда? Я ведь сам видел, что с ней случилось.<br><br>Третий раз начинаю эту строчку. Как же трудно написать её имя.<br><br>Милли.<br><br>Я скучаю по ней. Хотел бы я знать, вспомнишь ли ты её, когда это прочтёшь.<br><br>Остальные записи я отнёс в башню переписчиков. Она в песках, далеко на востоке.",
     "Глубокий архив",
+    "Милли... Почему мне так грустно? Я же даже не помню, кто она."
   ],
   [
     "III · Последний рейс",
-    "Мы звали Зелёного Ангела с собой. Он всё ходил от дома к дому и закрывал окна, будто завтра обещали дождь. А ведь реки уже высохли. Когда корабль поднялся над башней, он спросил, можно ли забыть собственное имя. Я сказала, что можно, но руки всё равно будут помнить работу. Он снял крылья и оставил их на острове над лесом.",
+    "Отсюда было видно, как улетал последний корабль. А я ходил по пустым домам и закрывал окна. Вдруг пойдёт дождь.<br><br>Вот ты всегда хотел знать, чем занимаются ангелы. Теперь хоть про одного можешь рассказать. Зелёный Ангел ходит и закрывает окна.<br><br>Что было, того уже не изменишь. А вот то, что будет дальше, я ещё могу изменить. Кажется, я знаю как.<br><br>Помнишь остров над лесом? В детстве ты бы всё отдал, чтобы туда забраться.",
     "Башня песков",
+    "Погоди, эти письма писал Зелёный Ангел? Надо найти следующую книгу."
   ],
   [
     "IV · Изнанка крыла",
-    "Я думал, крылья будут тяжёлыми. Но стоило продеть руки в петли, как пальцы сами затянули узел. Внизу виден мой дом. Сквозь прореху в облаках я различаю зелёный глаз. Он смотрит туда же, куда смотрю я. На пряжке нацарапано одно слово - 'Меллт'. За песками ждёт город. Я вспомнил, какой ноты не хватает его колоколу.",
+    "Я хотел рассказать тебе, каково это, когда впервые отрываешься от земли. Исписал целую страницу, перечитал и вырвал её.<br><br>Ты ведь уже здесь. Сам знаешь.<br><br>Посмотри на восток. Там, над песками, висит целый город. Найди колокол и возьми с собой камертон. Хочу, чтобы ты кое-что услышал.",
     "Остров перьев",
+    "А если бы я забрался сюда по лозе? Зря он вырвал страницу."
   ],
   [
     "V · Первый звон",
-    "Я ударил камертоном. В окнах вспыхнул свет. 'Хранитель, ты можешь уходить', - сказали сразу все пустые дома. В памяти открылась дверь. Я столько раз пытался вернуть тот день, когда ангелы ещё были здесь, что позабыл, зачем оставался. Внизу, на подоконнике, вырос новый лунный цветок. Его не было ни в одном из моих воспоминаний. Я положил зелёное перо рядом с ним и впервые за много лет завёл городские часы.",
+    "Пока я пишу, здесь так тихо, что слышно, как перо царапает бумагу.<br><br>Попробуй угадать, что я написал в самом конце. Только сначала закрой ладонью последнюю строчку.<br><br>Подсказка одна. Когда ты это прочтёшь, здесь уже не будет так тихо.<br><br>Меллт, если ты слышишь колокол, значит, у меня получилось.",
     "Город без лестниц",
+    "Странно... Я ещё не дочитал, а уже знал, чем закончится."
   ],
   [
-    "Теплица · архивная запись",
-    "Странно выращивать цветы там, где никогда не бывает утра. Но стоило погасить лампу, как они зажглись сами. Я послал один наверх, в город. Надеюсь, его не приняли за звезду.",
+    "Теплица · На полях",
+    "Знал, что ты сюда заглянешь. Хотя, если честно, уже в третий раз переношу записку поближе ко входу.<br><br>Я тут подумал, что тоже хотел бы получить от тебя письмо. Как там дома? Видно ли ещё с порога озеро? И до какой зарубки ты теперь достаёшь?<br><br>Внизу оставлю место. Вдруг тебе захочется что-нибудь записать.",
     "Потайной сад",
-  ],
+    "Зарубки на двери... Интересно, до какой я теперь достаю?"
+  ]
 ];
+const allLetters = () => story.every((_, i) => S.read.includes(i));
 const fieldGuide = {
   moon_rock: [
     "В трещинах камня остался свет первой луны Искры. Ночью он проступает даже под землёй.",
@@ -1000,6 +1040,7 @@ const awards = {
   city: "Первый звон",
   flight: "Выше облаков",
   read: "Читатель",
+  letters: "Письмо в будущее",
 };
 const $ = (s) => document.getElementById(s),
   clamp = (n, a, b) => Math.max(a, Math.min(n, b)),
@@ -1310,8 +1351,6 @@ function generate(seed, version = 2) {
           break;
         }
     }
-    // Теплица остаётся открытием, но не является седьмой книгой.
-    put(places[6][0], places[6][1] - 1, "crystal");
   }
   for (let x = 0; x < W; x++) put(x, H - 1, "bedrock");
 }
@@ -1421,6 +1460,30 @@ let soundOn = true,
   tool = "",
   dust = [];
 const storageKey = (n) => "mellt.spark.v2." + n;
+const speech = $("mellt-line"), lines = [];
+let lineTime = 0;
+function resetLines() {
+  lines.length = 0;
+  lineTime = 0;
+  speech.hidden = true;
+}
+function say(text) {
+  if (!S.free) lines.push(text);
+}
+function updateLine(dt) {
+  if (document.hidden) return;
+  lineTime -= dt;
+  if (lineTime <= 0 && lines.length) {
+    const text = lines.shift();
+    speech.querySelector("span").textContent = text;
+    lineTime = clamp(1.6 + text.length / 14, 4, 8);
+  }
+  if (speech.hidden !== (lineTime <= 0)) speech.hidden = lineTime <= 0;
+}
+function shareProgress() {
+  const spark = {read:S.read, badges:S.badges};
+  window.dispatchEvent(new CustomEvent("mellt-event", {detail:{spark}}));
+}
 function notify(msg) {
   $("toast").textContent = msg;
   $("toast").hidden = false;
@@ -1595,7 +1658,20 @@ function start(data, n) {
   logTab = "quest";
   for (let [k, v] of Object.entries(data.changes)) terrain[k] = v;
   for (let [k, v] of Object.entries(data.backs)) walls[k] = v;
+  // В старых мирах на месте записки мог быть добытый кристалл или постройка.
+  const [gx, gy] = places[6];
+  if (tile(gx, gy - 1) !== "relic") {
+    for (const dx of [0, -1, 1, -2, 2, -3, 3]) {
+      if (tile(gx + dx, gy - 1) !== "air") continue;
+      places[6] = [gx + dx, gy];
+      put(gx + dx, gy - 1, "relic");
+      break;
+    }
+  }
   S = data;
+  resetLines();
+  if (allLetters() && !S.badges.includes("letters")) S.badges.push("letters");
+  shareProgress();
   caveShade = burial(S.x, S.y);
   dust = [];
   swing = 0;
@@ -1611,8 +1687,19 @@ function start(data, n) {
   closePanel();
   refresh();
   save();
-  if (!S.seconds) notify("Подойди к книге в домике слева и нажми F");
+  if (!S.seconds && !S.free) say("Где я?.. Слева какой-то дом. Загляну туда.");
+  if (!S.seconds && !S.free) notify("Подойди к книге в домике слева и нажми F");
 }
+document.addEventListener("input", (e) => {
+  if (!S || e.target.id !== "futureLetter") return;
+  S.letter = e.target.value;
+  $("letterStatus").textContent = "Закончи писать и нажми рядом с письмом, чтобы сохранить его.";
+});
+document.addEventListener("change", (e) => {
+  if (!S || e.target.id !== "futureLetter") return;
+  save();
+  if ($("letterStatus")) $("letterStatus").textContent = saveOK ? "Письмо сохранено в этом мире." : "Не удалось сохранить письмо.";
+});
 function save() {
   if (!S) return;
   try {
@@ -1683,6 +1770,8 @@ function validate(s) {
 function award(b) {
   if (!S.badges.includes(b)) {
     S.badges.push(b);
+    shareProgress();
+    if (b === "eye") say("Он за мной следит? Или мне показалось?");
     notify("✦ Достижение · " + awards[b]);
   }
 }
@@ -1752,6 +1841,10 @@ function craft(i) {
   for (let [k, q] of Object.entries(cost)) take(copy, k, q);
   if (!add(copy, b, n)) return notify("Освободи ячейку");
   S.bag = copy;
+  if (b === "wings" && !S.madeWings) {
+    S.madeWings = true;
+    say("Ого, крылья! Интересно, они меня выдержат?");
+  }
   swap = -1;
   if (station === "furnace") {
     fire = 6;
@@ -1903,6 +1996,7 @@ function nextBook() {
   return [0, 1, 2, 3, 4, 5].find((i) => !S.read.includes(i));
 }
 function goal() {
+  if (allLetters()) return "Все письма найдены · J → Книги";
   if (!S.read.includes(0)) return "Прочитай письмо в доме · F";
   if (count("workbench") && !S.built.includes("workbench"))
     return "Поставь верстак · ЛКМ";
@@ -1914,31 +2008,10 @@ function goal() {
     return "Поставь печь · ЛКМ";
   if (!S.built.includes("furnace")) return "Собери печь рядом с верстаком";
   if (!count("steel")) return "Переплавь железо и сделай кирку";
-  const i = nextBook();
-  if (i === undefined) {
-    if (!S.badges.includes("garden") && count("compass"))
-      return (
-        "✦ Тайный сад · " +
-        (S.x > places[6][0] ? "←" : "→") +
-        Math.round(Math.abs(S.x - places[6][0])) +
-        " · глубина 125"
-      );
-    return "✦ Город проснулся · свободная игра";
-  }
+  const i = nextBook() ?? 6;
   if (requirements[i] && !count(requirements[i]))
     return "Создай · " + names[requirements[i]];
-  const [x, y] = places[i];
-  return (
-    story[i][2] +
-    (count("compass")
-      ? "  " +
-        (x > S.x ? "→" : "←") +
-        Math.floor(Math.abs(x - S.x)) +
-        "  " +
-        (y > S.y ? "↓" : "↑") +
-        Math.floor(Math.abs(y - S.y))
-      : " · J")
-  );
+  return i === 6 ? "Найди записку в теплице · F" : "Прочитай следующую книгу · F";
 }
 function closest() {
   let best = 3.8,
@@ -1952,6 +2025,10 @@ function closest() {
       result = [b, k];
     }
   }
+  // Если старый пюпитр полностью застроен, записку можно взять у его основания.
+  const [x,y] = places[6];
+  if (!result && tile(x,y-1) !== "relic" && dist(x+.5-S.x,y-S.y) < 3.8)
+    return ["relic",pos(x,y-1)];
   return result;
 }
 function interact(obj = closest()) {
@@ -1969,7 +2046,10 @@ function interact(obj = closest()) {
             names[requirements[i]] +
             "' · рецепт в журнале J",
         );
-      S.read.push(i);;window.dispatchEvent(new CustomEvent("mellt-event",{detail:{books:chapters()}}));
+      S.read.push(i);
+      resetLines();
+      say(story[i][3]);
+      shareProgress();
       if (i === 5) {
         eye = 13;
         award("city");
@@ -1978,6 +2058,10 @@ function interact(obj = closest()) {
       if (i === 6) award("garden");
       if (nextBook() === undefined) award("read");
       else if (i !== 6) notify("Журнал обновлён · " + story[i][0] + " · J");
+      if (allLetters()) {
+        award("letters");
+        say("Теперь и я могу оставить себе письмо. Открою книги в журнале.");
+      }
       save();
     }
     bookIndex = i;
@@ -2072,6 +2156,10 @@ function step(dt) {
     keys.jumpOff = true;
   } else if (ladder && !keys.Space) vy = up ? -6.5 : down ? 6.5 : 0;
   else if (keys.Space && count("wings")) {
+    if (!S.flew) {
+      S.flew = true;
+      say("Я лечу! Как же легко... Будто я уже так делал.");
+    }
     vy = Math.max(-8, vy - 52 * dt);
     if (S.y < 55) award("flight");
   } else if ((up || keys.Space) && grace > 0) {
@@ -2495,6 +2583,12 @@ function render() {
         rect(x - s, y, s, 4, "#fff09f");
         rect(x + 2, y, s, 4, "#77efcb");
         if (night) glow(x, y, 12, "#fdffa987");
+        if (night && !S.metFireflies && !S.free && !mode && S.seconds > 15 &&
+            lineTime <= 0 && !lines.length && dist(x-px,y-(py-z)) < z*3) {
+          S.metFireflies = true;
+          say("О, привет, светлячок. Ты что, тоже здесь один?");
+          say("А, вон ещё один... И ещё. У тебя тут друзья.");
+        }
       }
     }
   }
@@ -2589,6 +2683,7 @@ function frame(now) {
   if (!S) cover();
   else {
     if (!mode) {
+      updateLine(dt);
       acc += dt;
       while (acc >= 1 / 120) {
         step(1 / 120);
@@ -2694,8 +2789,7 @@ function updateHud() {
     Math.round(100 - S.y);
   $("goal").hidden = S.free;
   $("goal").textContent = "✦  " + goal();
-  $("route").textContent = navigate();
-  $("route").hidden = !$("route").textContent;
+  updateRoute();
   const obj = closest(),
     v = S.bag[selected];
   $("hint").textContent =
@@ -2713,6 +2807,7 @@ function closePanel() {
   if (S) refresh();
 }
 function openPanel(m) {
+  speech.hidden = true;
   endDrag();
   if (m === "journal") logTab = "quest";
   keys = {};
@@ -2742,7 +2837,6 @@ function layout(title, body, wide = false) {
 let logTab = "quest",
   drag = null,
   ghost = null;
-const chapters = () => S.read.filter((i) => i < 6).length;
 function collectNotes() {
   for (const b of Object.keys(fieldGuide))
     if (
@@ -2751,24 +2845,28 @@ function collectNotes() {
     )
       S.finds.push(b);
 }
-function navigate() {
-  const mark = S.marks[S.track],
-    i = nextBook();
-  if (!mark && (S.free || i === undefined)) return "";
-  const [x, y] = mark ? [mark.x, mark.y] : places[i];
-  const dx = x - S.x,
-    dy = y - S.y;
-  const arrow = ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"][
-    (Math.round((Math.atan2(dy, dx) * 4) / Math.PI) + 8) % 8
-  ];
-  return (
-    (dist(dx, dy) < 3 ? "◆" : arrow) +
-    "  " +
-    (mark ? mark.name : story[i][2]) +
-    (mark || count("compass")
-      ? "  ·  " + Math.round(dist(dx, dy)) + " бл."
-      : "")
-  );
+function updateRoute() {
+  const mark = S.marks[S.track];
+  const route = $("route");
+  route.hidden = !mark && (S.free || allLetters());
+  if (route.hidden) return;
+
+  // Пюпитр занимает один блок. Считаем от ног героя до центра блока.
+  const i = nextBook() ?? 6;
+  const [x, y] = places[i];
+  const dx = (mark ? mark.x : x + 0.5) - S.x;
+  const dy = (mark ? mark.y : y) - S.y;
+  const horizontal = Math.round(Math.abs(dx));
+  const vertical = Math.round(Math.abs(dy));
+  const steps = [];
+  if (horizontal) steps.push((dx < 0 ? "← " : "→ ") + horizontal);
+  if (vertical) steps.push((dy < 0 ? "↑ " : "↓ ") + vertical);
+
+  $("routeName").textContent = mark ? mark.name : story[i][2];
+  $("routeSteps").textContent = steps.length ? steps.join(" · ") + " бл." : "◆ На месте";
+  const total = $("routeTotal");
+  total.hidden = steps.length < 2 || !(mark || count("compass"));
+  total.textContent = total.hidden ? "" : "⟋ " + Math.round(dist(dx, dy)) + " бл.";
 }
 function ingredients(cost) {
   return Object.entries(cost)
@@ -2913,10 +3011,11 @@ function journal() {
     r = recipes.find((v) => v[0] === requirements[i]);
   const tabs = [
     ["quest", "Путь"],
-    ["books", "Книги · " + chapters() + "/6"],
+    ["books", "Книги · " + new Set(S.read).size + "/7"],
     ["finds", "Находки · " + S.finds.length],
     ["marks", "Метки"],
     ["profile", "Профиль"],
+    ["achievements", "Достижения"],
   ];
   let body = "";
   if (logTab === "quest") {
@@ -2924,9 +3023,9 @@ function journal() {
       '<div class="cols"><div><h3>' +
       (i === 6 ? "После звона" : story[i][2]) +
       "</h3><p>" +
-      notes[i] +
+      (allLetters() ? "Ты нашёл все семь писем. В разделе «Книги» можно написать своё." : notes[i]) +
       "</p>";
-    if (r)
+    if (r && !allLetters())
       body +=
         "<article><b>" +
         (count(r[0]) ? "✓ В рюкзаке · " : "Нужно взять · ") +
@@ -2937,14 +3036,14 @@ function journal() {
         button("recipe:" + r[0], "К рецепту →") +
         "</article>";
     body +=
-      '<p class="muted">ПКМ по стволу → доски → верстак и кирка. Спуск к углю и железу справа от поляны. Создай печь у верстака. Для точных расстояний сделай компас.</p>' +
+      '<p class="muted">ПКМ по стволу → доски → верстак и кирка. Спуск к углю и железу справа от поляны. Создай печь у верстака. Сверху видно, сколько блоков пройти в сторону и сколько подняться или спуститься. Звёздный компас дополнительно показывает расстояние по прямой.</p>' +
       button(
         "free",
         S.free ? "Включить сюжетные подсказки" : "Скрыть цели · свободная игра",
       ) +
       "</div><div><h3>Путь хранителя</h3>" +
       story
-        .slice(0, 6)
+        .slice(0, i === 6 || S.read.includes(6) ? 7 : 6)
         .map(
           ([title, , loc], j) =>
             '<div class="stage ' +
@@ -2975,6 +3074,13 @@ function journal() {
         )
         .join("") ||
       "<p>Прочитай письмо в домике на поляне. Здесь останется весь его текст.</p>";
+    if (allLetters()) {
+      body = '<article><h3>Письмо себе</h3>' +
+        '<label for="futureLetter">Что ты хочешь напомнить себе, когда вернёшься?</label>' +
+        '<textarea id="futureLetter" maxlength="1200">' +
+        escapeText(typeof S.letter === "string" ? S.letter.slice(0,1200) : "") +
+        '</textarea><small id="letterStatus">Письмо сохраняется вместе с этим миром.</small></article>' + body;
+    }
   } else if (logTab === "finds") {
     body =
       S.finds
@@ -3016,7 +3122,7 @@ function journal() {
             "</article>",
         )
         .join("");
-  } else {
+  } else if (logTab === "profile") {
     body =
       "<h3>Профиль мира · " +
       escapeText(S.name) +
@@ -3029,10 +3135,12 @@ function journal() {
       " · " +
       Math.floor(S.seconds / 60) +
       " мин · " +
-      chapters() +
-      " из 6 записей · " +
+      new Set(S.read).size +
+      " из 7 записей · " +
       S.finds.length +
-      ' находок</p><div class="ach">' +
+      ' находок</p>' + button("log:achievements", "Достижения мира");
+  } else if (logTab === "achievements") {
+    body = '<h3>Достижения мира</h3><div class="ach">' +
       Object.entries(awards)
         .map(
           ([k, v]) =>
@@ -3415,6 +3523,7 @@ document.addEventListener("click", (e) => {
       break;
     case "free":
       S.free = !S.free;
+      resetLines();
       showPanel();
       updateHud();
       break;
@@ -3493,7 +3602,7 @@ window.addEventListener("keydown", (e) => {
     }
     return;
   }
-  if (!S || e.target.tagName === "INPUT") return;
+  if (!S || ["INPUT","TEXTAREA"].includes(e.target.tagName)) return;
   if (["Space", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(k))
     e.preventDefault();
   if (e.repeat) return;
