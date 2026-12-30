@@ -2,14 +2,14 @@
 #map .caption:after{display:none}
 .chronicles{
  position:absolute;bottom:clamp(9px,2%,26px);left:50%;transform:translateX(-50%);
- display:flex;align-items:stretch;width:min(550px,94%,100% - 205px);height:clamp(58px,8vh,78px);
+ display:flex;align-items:stretch;width:min(644px,94%,100% - 205px);height:clamp(58px,8vh,78px);
  color:#fff1cf;border-radius:20px;isolation:isolate;overflow:hidden;
  border:1px solid #d5bd7c99;background:#171824;
  box-shadow:0 6px 26px #000b,0 0 24px #e6b75119;
 }
 .chronicles:before,.chronicles:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
 .chronicles:before{background:url(../texture/Universe/meadow.webp) 100% 78% / 107% auto no-repeat;left:2%;background-size:100% auto;transition:scale .45s}
-.chronicles:after{background:linear-gradient(90deg,#091711 0%,#131825 40%,#13182522 61%,#14142725 78%,#12111fcc 86%,#100e1bf5 100%)}
+.chronicles:after{background:linear-gradient(90deg,#091711 0%,#131825 40%,#13182522 50%,#141427a0 62%,#12111fee 84%,#100e1bf5 100%)}
 .chronicles:hover:before{scale:1.04}
 .chronicles button{color:inherit;border:none;cursor:pointer;background:none;font:normal 19px/1.1 Georgia,'Times New Roman',serif;text-shadow:0 1px 5px #000;display:flex;align-items:center;text-align:left;gap:14px;padding:0 16px}
 .chronicles button:focus-visible{outline:2px solid #fff9d1;outline-offset:-4px;border-radius:16px}
@@ -17,9 +17,9 @@
 #watch1127{flex:1}
 #watch1127 small{display:block;color:#e9cea0;font:14px/1.15 Georgia,serif;margin-top:4px}
 #watch1127 i{border-radius:50%;width:36px;height:36px;padding-left:3px;display:grid;place-items:center;background:#ffebbe;color:#271c0c;font:14px Georgia;text-shadow:none;box-shadow:0 0 16px #fbc75f44}
-#second1127{gap:7px;padding-left:12px;border-left:1px solid #ffdd9038;background:#100e1b5c;font-size:17px}
-#second1127:hover{background:#55433c88}
-#second1127 b{font:26px Georgia;color:#fcdc93}
+:is(#second1127,#third1127){gap:7px;padding-left:12px;border-left:1px solid #ffdd9038;background:#100e1b5c;font-size:17px}
+:is(#second1127,#third1127):hover{background:#55433c88}
+:is(#second1127,#third1127) b{font:26px Georgia;color:#fcdc93}
 #map:has(.chronicles) #chronicle,#map:has(.chronicles) #beyond{bottom:calc(11% + clamp(44px,5.1cqw,74px) + 35px);max-height:calc(90% - 155px)}
 @container(max-width:710px){
  #map .tools{top:8px;right:9px;bottom:auto}
@@ -31,7 +31,7 @@
  .chronicles button{font-size:16px;padding:0 9px;gap:7px}
  #watch1127 i{width:26px;height:26px;font-size:11px}
  #watch1127 small{font-size:12px}
- #second1127{font-size:14px;gap:4px;padding:0 7px}
+ :is(#second1127,#third1127){font-size:14px;gap:4px;padding:0 7px}
  .chronicles:before{background-position:100% 79%}
  #map .caption{bottom:72px}
 }
@@ -127,4 +127,24 @@ body:has(#filmI[open]) #map>.caption{translate:0 70px}
  #filmI .speaker{font-size:15px}
  #filmI .turns{font-size:15px;gap:4px}
  #filmI .turns button{min-height:34px;padding-block:4px}
+}
+@container(max-width:800px){
+ .chronicles :is(#second1127,#third1127) span{display:none}
+ .chronicles :is(#second1127,#third1127){justify-content:center;min-width:48px}
+}
+@container(max-width:365px){
+ .chronicles :is(#second1127,#third1127) b{display:none}
+ #watch1127{font-size:14px}
+}
+#filmI.preparing :is(.stripI,.textI){display:none}
+#filmI .waitI:not([hidden]){position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:radial-gradient(ellipse at center,#152a29,#060b15 78%);font-size:20px}
+#filmI .waitI progress{width:min(55vw,280px);height:6px;accent-color:#e7ce8a}
+#filmI .waitI button{border:1px solid #e8ca886b;border-radius:20px}
+#filmI .headI{z-index:1}
+@media(max-width:360px){
+ #filmI .chaptersI{left:42%}
+ #filmI .turns button{padding-inline:7px}
+}
+@media(max-width:700px),(pointer:coarse){
+ #filmI .novel{backdrop-filter:none;background:linear-gradient(106deg,#0c201ff2,#0c121bf7 77%)}
 }

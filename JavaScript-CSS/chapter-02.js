@@ -1,19 +1,20 @@
 // Глава II. Реплики перелистывает только читатель.
 // Рисунок, подпись, текст, фрагмент звуковой дорожки (начало и конец в секундах).
-window.melltMeadow = function({film,back,front,view,motion,field,close}){
- const pages=[
+window.melltMeadow = function({film,back,front,view,motion,field,close,battle,nextChapter,lite}){
+ const second=[
    [0,'Глава II','Человек, мечтавший стать ангелом',[0,4.7]],
    [1,'Неизвестный воин','Однажды я стану одним из вас. Однажды я стану...',[4.8,6.6]],
    [2,'???','Меллт, опять задумался?',[10.7,13.3]],
    [3,'???','Перестань смотреть на этих ангелов. У них своя работа, у нас своя.'],
-   [8,'???','Они помогают Вселенной, а мы — нашему миру.'],
+   [8,'???','Они помогают Вселенной, а мы помогаем нашему миру.'],
    [4,'Меллт','Но почему мы не можем помогать всей Вселенной? Почему должны оставаться только в одном мире?',[22.1,26.6]],
-   [0,'Меллт','Они способны помогать другим мирам, но не могут решить наши проблемы.'],
+   [8,'Меллт','Они способны помогать другим мирам, но не могут решить наши проблемы.'],
    [5,'???','Хватит унывать. Нам нужно готовиться. Скоро подойдёт враг.',[33.9,36.7]],
    [6,'Меллт','Они только наблюдают...'],
-   [8,'Меллт','Иногда мне кажется, что для них это всего лишь развлечение.',[38.5,45.4]]
+   [7,'Меллт','Иногда мне кажется, что для них это всего лишь развлечение.',[38.5,45.4]]
  ];
- const sheets=[new Image(),new Image(),view];
+ let pages=second;
+ const sheets={meadow:new Image(),dusk:new Image(),iskra:view};
  const sources=['meadow','dusk','iskra'];
  const panel=document.createElement('section');
  panel.className='novel';panel.hidden=true;
@@ -35,38 +36,60 @@ window.melltMeadow = function({film,back,front,view,motion,field,close}){
  soundButton.onclick=()=>window.MelltMix.open();
  const number=q('.pageNumber'),title=q('.speaker'),words=q('p');
  const paper=back.getContext('2d'),air=front.getContext('2d');
- let page=-1,frame=0,last=0,wind=0,width=0,height=0,stopAt=0,loaded=false;
- function load(){
-   sheets.forEach((img,i)=>{
-     if(!img.src||img.complete&&!img.naturalWidth)img.src='texture/Universe/'+sources[i]+'.webp';
+ let page=-1,frame=0,last=0,wind=0,width=0,height=0,stopAt=0,elapsed=0;
+ const key=id=>typeof id==='number'?sources[id>>2]:id;
+ async function load(chapter,progress){
+   const list=chapter===1?['iskra']:[...new Set((chapter===2?second:battle.pages).map(p=>key(p[0])).filter(id=>!battle.cosmic(id)))];
+   // Загружаем файлы параллельно, даём браузеру декодировать их до первой реплики.
+   const images=list.map(name=>{
+     const image=sheets[name] ||= new Image();
+     if(!image.src||image.complete&&!image.naturalWidth)image.src='texture/Universe/'+name+'.webp';
+     return image;
    });
+   let done=0;
+   await Promise.all(images.map(async image=>{
+     if(image.decode)await image.decode();
+     else if(!image.complete)await new Promise((ok,fail)=>{image.onload=ok;image.onerror=fail});
+     if(!image.naturalWidth)throw Error('Рисунок не загружен');
+     progress(++done/images.length);
+   }));
  }
- function stopSound(){field.pause();stopAt=0}
+ function stopSound(){field.pause();stopAt=0;battle.stop()}
  function cue(times){
    stopSound();
    if(!times||document.hidden)return;
+   if(typeof times==='string'){battle.cue(times);return}
    stopAt=times[1];field.currentTime=times[0];
    field.play().catch(()=>{});
  }
  field.ontimeupdate=()=>{if(stopAt&&field.currentTime>=stopAt)stopSound()};
- // Рисунок остаётся неподвижным, перерисовывается при смене страницы и размера окна.
+ // Весь рисунок неподвижен. Координаты плана отсчитываются внутри одного кадра.
  function paint(){
-   if(page<0||!loaded)return;
-   const id=pages[page][0],image=sheets[id>>2];
-   const w=width,h=height;
-   const focus=[.46,.52,.52,.51,.46,.62,.51,.5,.5][id];
+   if(page<0)return;
+   const [id,,,,shot]=pages[page],w=width,h=height;
+   back.style.filter=battle.cosmic(id)?'hue-rotate(123deg) saturate(1.4)':'none';
+   if(battle.cosmic(id)){battle.sky(paper,w,h,id);return}
+   const image=sheets[key(id)];
+   const focus=[.46,.52,.52,.51,.46,.62,.51,.55,.5][id]??battle.focus[id];
+   const [cx,cy,zoom]=shot||(pages===second&&page===4?[.5,.23,1.94]:[focus,.46,1]);
    const narrow=w/h<1.1;
-   const pair=[0,3,6,8].includes(id);
-   const area=narrow?Math.min(h*.71,w*(pair ? .86 : 1.08)):h;
-   const top=narrow?Math.max(0,(h-area)*.34):0;
-   const factor=Math.max(w/828,area/462);
-   const x=Math.min(0,Math.max(w-828*factor,w*.5-focus*828*factor));
-   const y=top+Math.min(0,Math.max(area-462*factor,(area-462*factor)*.30));
-   const cols=id===8?1:2;
-   const sw=image.naturalWidth/cols,sh=image.naturalHeight/cols;
+   const wide=[0,3,6,8,'battle','surge','witness','radiant','wing'].includes(id);
+   const fieldShot=id==='battle'||id==='surge';
+   const area=narrow?Math.min(h*.69,w*(fieldShot?.61:wide?.83:1.04)):h;
+   const top=narrow?Math.max(0,(h-area)*(fieldShot?.39:.32)):0;
+   const split=typeof id==='number'&&id<8;
+   const sw=image.naturalWidth/(split?2:1),sh=image.naturalHeight/(split?2:1);
+   const factor=Math.max(w/sw,area/sh)*zoom,dw=sw*factor,dh=sh*factor;
+   const x=Math.min(0,Math.max(w-dw,w*.5-cx*dw));
+   let y=top+Math.min(0,Math.max(area-dh,area*.44-cy*dh));
+   // Свет внизу нагрудника должен быть виден над репликой.
+   if(!narrow&&id==='spark'&&!shot){
+     const boundary=panel.getBoundingClientRect().top;
+     y=Math.min(y,boundary-.88*dh);
+   }
    paper.fillStyle='#0c1012';paper.fillRect(0,0,w,h);
    paper.save();paper.beginPath();paper.rect(0,Math.ceil(top),w,Math.floor(area)-1);paper.clip();
-   paper.drawImage(image,(id%2)*sw+3,((id>>1)%2)*sh+3,sw-6,sh-6,x,y,828*factor,462*factor);
+   paper.drawImage(image,(split?id%2:0)*sw+3,(split?(id>>1)%2:0)*sh+3,sw-6,sh-6,x,y,dw,dh);
    if(narrow){
      const shade=paper.createLinearGradient(0,top,0,top+area);
      for(const [a,b] of [[0,'#0c1012'],[.11,'#0c101200'],[.77,'#0c101200'],[1,'#0c1012']])shade.addColorStop(a,b);
@@ -78,10 +101,17 @@ window.melltMeadow = function({film,back,front,view,motion,field,close}){
    if(page<0||document.hidden||motion.matches)return;
    frame=requestAnimationFrame(drift);
    if(now-last<45)return;
-   wind+=Math.min(.1,(now-last)/1000);last=now;
-   const w=width,h=height;
-   air.clearRect(0,0,w,h);air.fillStyle='#fff0c4';
-   for(let n=0;n<36;n++){
+   const dt=Math.min(.1,(now-last)/1000);
+   wind+=dt;elapsed+=dt;last=now;
+   const w=width,h=height,id=pages[page][0];
+   air.clearRect(0,0,w,h);
+   if(battle.cosmic(id)){
+     battle.ripple(air,w,h,id,elapsed);
+     if(elapsed>=2.5)cancelAnimationFrame(frame);
+     return;
+   }
+   air.fillStyle=pages===second?'#fff0c4':id==='battle'?'#ff9b48':'#ccff92';
+   for(let n=0;n<(lite?18:36);n++){
      const a=n*237.8+wind*(1.9+n%3*.25);
      const x=w*(1-(n*.618+wind*(.02+.009*(n%5)))%1);
      const y=h*(.19+.52*((n*1.245)%1)+.04*Math.sin(a*.6));
@@ -94,36 +124,30 @@ window.melltMeadow = function({film,back,front,view,motion,field,close}){
  }
  function motionChanged(){
    cancelAnimationFrame(frame);air.clearRect(0,0,width,height);
-   if(page>=0&&!document.hidden&&!motion.matches)frame=requestAnimationFrame(drift);
+   if(page<0||document.hidden)return;
+   if(motion.matches){
+     const id=pages[page][0];
+     if(battle.cosmic(id))battle.ripple(air,width,height,id,3);
+   }else{last=performance.now();frame=requestAnimationFrame(drift)}
  }
  motion.addEventListener('change',motionChanged);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSound();motionChanged()});
  function show(index,sound=true){
-   page=index;
+   page=index;elapsed=0;
    const [id,speaker,text,audio]=pages[index];
-   const image=sheets[id>>2];
-   loaded=!!image.naturalWidth;
    panel.classList.toggle('opening',index===0);
-   title.textContent=loaded?speaker:'Глава II';
-   words.textContent=loaded?text:image.complete?'Не удалось загрузить рисунок.':'Загрузка рисунка…';
+   title.textContent=speaker;words.textContent=text;
    number.textContent=index?(index+' / '+(pages.length-1)):'';
    prev.hidden=index===0;
-   next.disabled=!loaded&&!image.complete;
-   next.textContent=!loaded?'Загрузить снова':!index?'Читать  ›':index===pages.length-1?'К карте  ›':'Далее  ›';
-   paint();
-   if(sound&&loaded)cue(audio);else stopSound();
+   next.textContent=!index?'Читать  ›':index<pages.length-1?'Далее  ›':pages===second?'Глава III  ›':'К карте  ›';
+   paint();motionChanged();
+   if(sound)cue(audio);else stopSound();
  }
- sheets.forEach((img,i)=>{
-   const ready=()=>{if(page>=0&&(pages[page][0]>>2)===i)show(page)};
-   img.addEventListener('load',ready);img.addEventListener('error',ready);
- });
  function turn(step){
    if(page<0)return;
-   if(step>0&&!loaded){load();show(page);return}
-   if(page+step>=pages.length){close();return}
+   if(page+step>=pages.length){if(pages===second)nextChapter();else close();return}
    if(page+step<0)return;
    show(page+step,step>0);
-
    if(prev.hidden&&document.activeElement===prev)next.focus({preventScroll:true});
  }
  next.onclick=()=>turn(1);prev.onclick=()=>turn(-1);
@@ -132,12 +156,12 @@ window.melltMeadow = function({film,back,front,view,motion,field,close}){
  });
  return {
    load,turn,
-   enter(w,h){
-     width=w;height=h;load();
-     back.style.opacity=1;back.style.filter='none';
-     panel.hidden=false;show(0);motionChanged();film.focus({preventScroll:true});
+   enter(w,h,chapter){
+     pages=chapter===2?second:battle.pages;
+     width=w;height=h;back.style.opacity=1;
+     panel.hidden=false;show(0);film.focus({preventScroll:true});
    },
-   resize(w,h){width=w;height=h;paint()},
+   resize(w,h){width=w;height=h;paint();motionChanged()},
    leave(){page=-1;panel.hidden=true;stopSound();cancelAnimationFrame(frame)}
  };
 };

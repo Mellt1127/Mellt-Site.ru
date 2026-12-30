@@ -2,6 +2,8 @@
   'use strict';
   const byId = id => document.getElementById(id);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const lite = matchMedia('(pointer: coarse), (max-width: 700px)').matches ||
+    navigator.hardwareConcurrency<=4 || navigator.deviceMemory<=4;
   const tau = 2*Math.PI, {sin,cos,sqrt,pow,abs,exp,min,max} = Math;
   const unit = n => min(1,max(0,n));
   function ease(t,start,end){
@@ -146,7 +148,7 @@
     glow(c,w*.84,h*.25,d*.36,'#07313790');
     c.save();c.translate(w/2,h*.425);
     c.rotate(.025*sin(.08*t));c.globalCompositeOperation='lighter';
-    for(let i=0;i<stars.length;i++){
+    for(let i=0;i<(lite?780:stars.length);i++){
       const s=stars[i],q=s.z**3,m=1.38+.015*sin(t*.4)*q+dive*(.1+q);
       const x=s.x*w*m,y=s.y*h*m;
       if(abs(x)>w*.66||abs(y)>h*.68)continue;
@@ -175,7 +177,7 @@
     c.drawImage(tex,-D*.79,-D*.79,D*1.58,D*1.58);
     c.restore();
     c.save();c.globalCompositeOperation='lighter';
-    const count=little?275:1490;
+    const count=lite?(little?145:510):(little?275:1490);
     for(let i=0;i<count;i++){
       const s=stars[i],r=.16+.81*s.z;
       const phi=s.phase+spin*(.78+.48/r),k=1/(1-.18*r*sin(phi));
@@ -207,7 +209,7 @@
       return {iris:i>=19&&i<25||i>=670,x:x+haze()*spread,y:y+haze()*spread,phase:rand()*tau,
         r:bright?2.1+rand()*2.9:.35+rand()**3*1.25,
         color:['#7bffc3','#bbffda','#4cdca2','#81eac8'][i%4]};
-    });
+    }).filter((_,i)=>!lite||i<25||i%3===0);
   })();
 
 const map=byId('map'), sky=byId('sky'), c=sky.getContext('2d',{alpha:false});
@@ -271,12 +273,12 @@ function paint(id,hex=fallback,soil=grass){
  if(own)ring(Math.PI);
  ctx.drawImage(g.canvas,-128,-128);
  if(own)ring(0);
- if(id==='spark')sparkBase=ctx.getImageData(0,0,486,486);
+ if(id==='spark'){sparkBase=buffer(486).canvas;sparkBase.getContext('2d').drawImage(el,0,0)}
 }
 let sparkBase;
 function floatIslands(t){
  const ctx=byId('spark').querySelector('canvas').getContext('2d');
- ctx.putImageData(sparkBase,0,0);
+ ctx.clearRect(-243,-243,486,486);ctx.drawImage(sparkBase,-243,-243);
  island(ctx,-144,-99+10*sin(t*1.25),1.31);
  island(ctx,158,-56+12*sin(t+2),1.13);
  island(ctx,141,83+9*sin(t*1.4),.84);
@@ -408,7 +410,7 @@ function place(el,x,y,size){
 let w,h,d,D,portraitMode;
 function resize(){
  w=map.clientWidth;h=map.clientHeight;
- d=min(devicePixelRatio,1.65,1680/max(w,h));
+ d=min(devicePixelRatio,lite?1.2:1.65,(lite?1040:1680)/max(w,h));
  sky.width=Math.round(w*d);sky.height=Math.round(h*d);
  c.setTransform(d,0,0,d,0,0);
  portraitMode=w/h<.96;
@@ -459,8 +461,12 @@ document.addEventListener('fullscreenchange',()=>{
  expand.title=document.fullscreenElement?'Выйти из полноэкранного режима':'На весь экран';
  expand.setAttribute('aria-label',expand.title);
 });
-function startMap(){
- largeArms=makeSpiral(1024);
+async function startMap(){
+ const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+ largeArms=makeSpiral(lite?560:1024);
+ await frame();hole ||= makeHole();
+ await frame();disc ||= accretion();
+ await frame();
 new ResizeObserver(resize).observe(map);
 document.addEventListener('visibilitychange',resume);
 document.addEventListener('close',resume,true);
@@ -469,7 +475,7 @@ resize();resume();
 window.melltChapterOne?.({
  map,background,galaxy,glint,glow,dot,stars,constellation,ease,motion,dismiss,
  planet: n=>sphere(false,false,fallback,grass,n).canvas,
- position:()=>({time:t,tilt:portraitMode?.71:.48,radius:D}),
+ lite,position:()=>({time:t,tilt:portraitMode?.71:.48,radius:D}),
  resume
 });
 }

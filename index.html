@@ -454,6 +454,10 @@ const SECTIONS = [
 
 // ok (зелёный), big (жёлтый), start (фиолетовый), secret (красный глюк)
 const NEWS = [
+   {date: "29.12.2026",type: "ok",text: [
+    "Продолжение истории Вселенной!",
+    "Сегодня продолжаю работать над визуальным проектом, который рассказывает о истории Вселенной 1127. В ближайшее время я планирую закончить его."
+  ]},
 {date: "29.12.2026",ribbon:"История Вселенной",type: "start",text: [
   "История самой Вселенной 1127",
   "Во вкладку Вселенная я начал работу над визуалным проект где расказыввается о истории Вселенной 1127, Меллте и Зеленом Ангеле. Пора погрузиться в историю моего мира!"
@@ -628,6 +632,8 @@ eye.addEventListener("mouseleave", () => {
   const mini = byId('galaxy1127'), portal = mini.parentElement;
   const skip = byId('skip1127'), replay = byId('replay1127');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const lite = matchMedia('(pointer: coarse), (max-width: 700px)').matches ||
+    navigator.hardwareConcurrency<=4 || navigator.deviceMemory<=4;
   const tau = 2*Math.PI, {sin,cos,sqrt,pow,abs,exp,min,max} = Math;
   const unit = n => min(1,max(0,n));
   function ease(t,start,end){
@@ -806,7 +812,7 @@ eye.addEventListener("mouseleave", () => {
     glow(c,w*.84,h*.25,d*.36,'#07313790');
     c.save();c.translate(w/2,h*.425);
     c.rotate(.012*t);c.globalCompositeOperation='lighter';
-    for(let i=0;i<stars.length;i++){
+    for(let i=0;i<(lite?780:stars.length);i++){
       const s=stars[i],q=s.z**3,m=1.35+.016*t*q+dive*(.1+q);
       const x=s.x*w*m,y=s.y*h*m;
       if(abs(x)>w*.66||abs(y)>h*.68)continue;
@@ -855,7 +861,7 @@ eye.addEventListener("mouseleave", () => {
     }
     for(const p of bodies)if(p.depth<0)planet(c,p.x,p.y,p.radius,p.type);
     c.save();c.globalCompositeOperation='lighter';
-    const count=little?275:1490;
+    const count=lite?(little?145:510):(little?275:1490);
     for(let i=0;i<count;i++){
       const s=stars[i],r=.16+.81*s.z;
       const phi=s.phase+spin*(.78+.48/r),k=1/(1-.18*r*sin(phi));
@@ -883,7 +889,7 @@ eye.addEventListener("mouseleave", () => {
   const mc=mini.getContext('2d');
   function still(){
     if(!mc||!mini.width)return;
-    smallArms ||= makeSpiral(520);
+    smallArms ||= makeSpiral(lite?360:520);
     const w=mini.width,h=mini.height;
     mc.clearRect(0,0,w,h);mc.save();mc.translate(w*.5,h*.5);
     galaxy(mc,w*(.464+hot*.014),miniTime,true,.63+pan*.035,pan);
@@ -916,7 +922,7 @@ eye.addEventListener("mouseleave", () => {
   const scene=sky.getContext('2d',{alpha:false});
   let raf=0,elapsed=0,manual=false,previous=null;
   const loader=byId('load1127');
-  const fitIntro=()=>fit(sky,innerWidth<800?1280:1800);
+  const fitIntro=()=>fit(sky,lite?960:innerWidth<800?1280:1800);
   // Зелёный Глаз. У звёзд созвездия свой генератор, чтобы не менять галактику.
   const constellation=(()=>{
     let seed=1127;
@@ -1007,7 +1013,7 @@ eye.addEventListener("mouseleave", () => {
   function tick(now){
     if(previous===null)previous=now;
     const dt=now-previous;
-    if(dt>=15){
+    if(dt>=(lite?30:15)){
       elapsed+=min(dt,66)/1000;
       previous=now;
       paintIntro(elapsed);
@@ -1030,7 +1036,7 @@ eye.addEventListener("mouseleave", () => {
       fitIntro();
       // Готовим обе галактики до запуска звука и отсчёта времени.
       const jobs=[
-        ()=>{largeArms ||= makeSpiral(min(1024,max(700,sky.width)))},
+        ()=>{largeArms ||= makeSpiral(lite?560:min(1024,max(700,sky.width)))},
         ()=>{hole ||= makeHole()},
         ()=>{disc ||= accretion()},
         ...[0,1,2].map(type=>()=>{planets[type] ||= makePlanet(type)}),
@@ -1054,7 +1060,7 @@ eye.addEventListener("mouseleave", () => {
     }catch(error){finish();console.warn('Вселенная 1127',error)}
   }
   function prepareFlight(rect){
-    largeArms ||= makeSpiral(840);
+    largeArms ||= makeSpiral(lite?560:840);
     const startRadius=rect.width<100?max(60,rect.width/.274):rect.width*.84;
     return (c,w,h,p,push,x,y)=>{
       const r=(startRadius+(max(startRadius,min(w*.58,h*.79))-startRadius)*ease(p,0,.7))*push;
