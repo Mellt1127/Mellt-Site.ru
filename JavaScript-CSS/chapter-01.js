@@ -2,8 +2,8 @@
 window.melltChapterOne = function({
  map,background,galaxy,glint,glow,dot,stars,constellation,ease,motion,dismiss,planet,position,resume,lite
 }){
- const duration=33;
- const lines=[
+ let duration=33,ending=false;
+ const introLines=[
   [1.1,5.3,'Глава I','Возвращение в прошлое'],
   [6,8.7,'','◀◀'],
   [14.2,18.55,'','Когда-то Вселенная 1127 была фиолетовой.'],
@@ -63,9 +63,13 @@ window.melltChapterOne = function({
  function volume(){for(const a of fx)a.volume=window.MelltMix?.gain('fx')??.35}
  volume();window.addEventListener('mellt-volume',volume);
  const battle=window.melltBattle({background,galaxy,glow,glint,stars,planet,lite});
- const finale=window.melltFinale({galaxy,glow,glint,stars,lite});
- const meadow=window.melltMeadow({film,finale,back:space,front,view,motion,field:fx[1],close,battle,lite,nextChapter:restart});
+ const finale=window.melltFinale({galaxy,glow,glint,stars,lite,planet,motion,battle});
+ const meadow=window.melltMeadow({film,back:space,front,view,motion,field:fx[1],battle,lite,nextChapter:restart});
  function syncSound(force=false){
+   if(ending){
+     finale.sound(seconds,running&&film.open&&!document.hidden&&seconds<duration,force);
+     return;
+   }
    const a=fx[0];
    if(!running||reading||!film.open||document.hidden||seconds>=duration){a.pause();return}
    if(force||a.readyState>=2&&Math.abs(a.currentTime-seconds)>.32)a.currentTime=seconds;
@@ -272,8 +276,7 @@ window.melltChapterOne = function({
    dark(span(25.65,26.33,26.37,27.28)*.98,'#ffebd4');
    dark(phase(31.45,33)*.1,'#040515');
  }
- function draw(){
-   c.clearRect(0,0,w,h);
+ function intro(){
    const real=seconds;
    if(motion.matches){
      const key=[0,1.1,5.5,6,9,12.25,13.3,17.2,21.8,25.6,26.8,32].filter(t=>t<=real).pop();
@@ -287,6 +290,11 @@ window.melltChapterOne = function({
    }
    if(view.naturalWidth)surface();
    seconds=real;
+ }
+ function draw(){
+   c.clearRect(0,0,w,h);
+   if(ending)finale.draw(g,w,h,seconds);else intro();
+   const lines=ending?finale.lines:introLines;
    const line=lines.find(([a,b])=>seconds>=a&&seconds<b);
    output.style.opacity=line?span(line[0],line[0]+.48,line[1]-.46,line[1]):0;
    if(line&&line[1]!==previous){
@@ -298,8 +306,9 @@ window.melltChapterOne = function({
  }
  let last=0;
  function update(){
-   play.textContent=running?'Ⅱ':'▶';
-   play.title=running?'Пауза':'Продолжить';
+   const ended=ending&&seconds>=duration;
+   play.textContent=ended?'↺':running?'Ⅱ':'▶';
+   play.title=ended?'Смотреть ещё раз':running?'Пауза':'Продолжить';
    play.setAttribute('aria-label',play.title);
  }
  function tick(now){
@@ -309,7 +318,7 @@ window.melltChapterOne = function({
      seconds=min(duration,seconds+min(120,now-last)/1000);
      last=now;draw();syncSound();
    }
-   if(seconds>=duration){restart(2);return}
+   if(seconds>=duration){if(ending)setRunning(false);else restart(2);return}
    raf=requestAnimationFrame(tick);
  }
  function setRunning(value){
@@ -319,8 +328,9 @@ window.melltChapterOne = function({
  function seek(time){
    if(reading)return;
    seconds=max(0,min(time,duration));last=0;
-   if(seconds>=duration){restart(2);return}
-   draw();syncSound(true);
+   if(seconds>=duration&&!ending){restart(2);return}
+   if(ending&&seconds>=duration)setRunning(false);
+   draw();update();syncSound(true);
  }
  async function restart(chapter=1){
    const token=++generation;
@@ -328,7 +338,12 @@ window.melltChapterOne = function({
    q('.pickerI span').textContent='Глава '+numerals[chapter];
    const current=()=>token===generation&&film.open;
    drag=false;setRunning(false);meadow.leave();
-   loading=true;reading=chapter!==1;
+   if(ending&&chapter!==8)finale.release();
+   loading=true;ending=chapter===8;reading=chapter!==1&&!ending;
+   previous=null;duration=ending?finale.duration:33;
+   range.max=duration;range.setAttribute('aria-label','Время главы '+numerals[chapter]);
+   q('.stripI span').textContent='0:'+duration;
+   film.classList.toggle('ending',ending);
    film.classList.toggle('meadow',reading);
    film.classList.add('preparing');
    waitPanel.hidden=false;retry.hidden=true;meter.hidden=false;meter.value=0;
@@ -339,7 +354,8 @@ window.melltChapterOne = function({
      await paintFrame();await paintFrame();
      if(!current())return;
      size();
-     const steps=[()=>meadow.load(chapter,fraction=>{if(current())meter.value=fraction/steps.length})];
+     const progress=fraction=>{if(current())meter.value=fraction/steps.length};
+     const steps=[()=>ending?finale.load(progress):meadow.load(chapter,progress)];
      if(chapter===1){
        steps.push(()=>{iris ||= makeIris()},()=>{world ||= planet(min(lite?420:920,Math.ceil(unit*scale)))});
      }else if(chapter===3)steps.push(battle.prepare);
@@ -353,7 +369,7 @@ window.melltChapterOne = function({
      }
      if(!current())return;
      if(reading)meadow.enter(w,h,chapter);
-     else{space.style.filter='none';seek(0)}
+     else{space.style.opacity=1;space.style.filter='none';seek(0)}
      waitPanel.hidden=true;film.classList.remove('preparing');loading=false;
      if(!reading){setRunning(true);play.focus({preventScroll:true})}
    }catch(error){
@@ -363,11 +379,11 @@ window.melltChapterOne = function({
      meter.hidden=true;retry.hidden=false;retry.onclick=()=>restart(chapter);
    }
  }
- function toggle(){setRunning(!running)}
+ function toggle(){if(ending&&seconds>=duration)seek(0);setRunning(!running)}
  function close(){
    generation++;loading=false;setRunning(false);meadow.leave();film.close();drag=false;reading=false;
    for(const a of [space,front])a.width=a.height=1;
-   world=iris=null;
+   world=iris=null;finale.release();ending=false;
    resume();
  }
  function openFilm(start){
@@ -387,7 +403,7 @@ window.melltChapterOne = function({
  document.getElementById('third1127').onclick=()=>openFilm(3);
 
  q('.leaveI').onclick=close;
- q('.restartI').onclick=()=>restart();
+ q('.restartI').onclick=()=>{seek(0);setRunning(true)};
  play.onclick=toggle;
  q('.volumeI').hidden=!window.MelltMix;
  q('.volumeI').onclick=()=>window.MelltMix.open();

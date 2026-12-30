@@ -9,7 +9,7 @@ window.melltStory=(()=>{
    4:[
      ['waste','Искра','Ангелы улетели. Меллт остался один.',null,[.5,.4,1.42]],
      ['drift','Вселенная 1127','Он покинул Искру и отправился к другим мирам.'],
-     ['drift',angel,'И здесь тоже...',null,[.66,.35,1.69]],
+     ['shattered',angel,'И здесь тоже всё разрушено...'],
      ['study','Искра','Вернувшись, он попытался понять, откуда в нём столько силы.','spark'],
      ['aura',angel,'Значит, в тех преданиях говорилось обо мне?'],
      ['journal',angel,'Выходит, я могу и отнять жизнь, и дать её.'],
@@ -31,7 +31,7 @@ window.melltStory=(()=>{
      ['alone',eye,'Я останусь.']
    ],
    6:[
-     ['drift',eye,'Откуда столько энергии?'],
+     ['signal',eye,'Откуда столько энергии?'],
      ['watching','Искра','В поисках её источника Наблюдатель добрался до Искры.'],
      ['aura',eye,'Этот свет... Так это он? Тот самый ангел из предания?'],
      ['watching','Искра','Он не стал показываться Ангелу. Просто наблюдал.'],
@@ -50,85 +50,9 @@ window.melltStory=(()=>{
      ['stranger',eye,'Так и быть, Зелёный Ангел. Твоя последняя просьба, и мы в расчёте.',null,[.69,.36,1.61]],
      ['gift','Контракт','Ангел передал ему часть своей силы. Так Наблюдатель стал Зелёным Глазом.','spark'],
      ['gift','Зелёный Глаз','Теперь я тоже могу творить.',null,[.51,.39,1.44]]
-   ],
-   8:[
-     ['aura','Ритуал','Зелёный Ангел отдал значительную часть своей силы и свои воспоминания.'],
-     ['rite','Вселенная 1127','Среди обломков прежней Вселенной вновь появились миры.','spark'],
-     ['rebirth','Вселенная 1127','Теперь она была зелёной.'],
-     ['seed','Забытая Искра','На Искре, среди травы, замерцал крошечный огонёк.','spark'],
-     ['gaze','Зелёный Глаз','Теперь ты знаешь чуть больше об этой истории.'],
-     ['infinity','Эпилог','Вселенная 1127']
    ]
  };
- const covers={4:'waste',5:'arcades',6:'watching',7:'stranger',8:'rite'};
+ const covers={4:'waste',5:'arcades',6:'watching',7:'stranger'};
  for(const id of Object.keys(chapters))chapters[id].unshift([covers[id],'Глава '+numerals[id],titles[id]]);
  return {numerals,titles,chapters};
 })();
-
-// Разные масштабы одного и того же неба. Фон рисуется отдельно от текста.
-window.melltFinale=function({galaxy,glow,glint,stars,lite}){
- let green,violet;
- const covers=id=>['rebirth','infinity'].includes(id);
- const step=n=>Math.min(1,Math.max(0,n));
- function prepare(){
-   if(green)return;
-   const n=lite?560:940;
-   function canvas(){
-     const el=document.createElement('canvas');
-     el.width=el.height=n;return el;
-   }
-   green=canvas();violet=canvas();
-   const disk=green.getContext('2d');disk.translate(n/2,n/2);
-   galaxy(disk,n*.49,6,false,.57,0);
-   const other=violet.getContext('2d');other.drawImage(green,0,0);
-   const pixels=other.getImageData(0,0,n,n),d=pixels.data;
-   for(let i=0;i<d.length;i+=4){
-     const g=d[i+1];d[i+1]=d[i];d[i]=d[i+2];d[i+2]=g;
-   }
-   other.putImageData(pixels,0,0);
- }
- function sky(ctx,w,h){
-   ctx.save();ctx.fillStyle='#060514';ctx.fillRect(0,0,w,h);
-   glow(ctx,.5*w,.4*h,Math.max(w,h)*.56,'#4519658a');
-   for(let i=0;i<(lite?450:1250);i++){
-     const {x,y,z}=stars[i];
-     ctx.globalAlpha=.25+.68*z;
-     ctx.fillStyle=i%4?'#fff5ff':'#ccbaff';
-     ctx.fillRect((x+.5)*w,(y+.5)*h,1.4*z+.36,1.4*z+.36);
-   }
-   ctx.restore();
- }
- function draw(ctx,w,h,id,t){
-   const end=id==='infinity';
-   const f=step(t/(end?6:3)),p=f*f*(3-2*f);
-   const unit=Math.min(w,h),r=unit*(w<h?.69:.85);
-   ctx.save();ctx.translate(w/2,h*.39);
-   if(end){
-     const scale=Math.exp(-p*2.85);
-     // По мере отдаления всё больше вселенных попадает в поле зрения.
-     for(let i=1;i<=(lite?140:265);i++){
-       const s=stars[i],a=i*2.399963;
-       const distance=Math.sqrt(i)*1.71*r*scale;
-       const x=Math.cos(a)*distance,y=Math.sin(a)*distance;
-       const size=r*scale*(.52+s.z*.9);
-       if(Math.abs(x)>w/2+size||Math.abs(y)>h*.65+size)continue;
-       ctx.save();ctx.translate(x,y);ctx.rotate(s.phase);
-       ctx.globalAlpha=.34+.65*s.z;
-       ctx.drawImage(violet,-size,-size,2*size,2*size);ctx.restore();
-     }
-     ctx.drawImage(green,-r*scale,-r*scale,r*scale*2,r*scale*2);
-   }else{
-     ctx.drawImage(violet,-r,-r,r*2,r*2);
-     ctx.save();ctx.beginPath();ctx.arc(0,0,r*p,0,Math.PI*2);ctx.clip();
-     ctx.fillStyle='#031510';ctx.fillRect(-r,-r,2*r,2*r);
-     ctx.drawImage(green,-r,-r,r*2,r*2);ctx.restore();
-     for(let i=0;i<90;i++){
-       const s=stars[i],a=s.phase+f*.42;
-       ctx.globalAlpha=Math.sin(f*Math.PI);
-       glint(ctx,Math.cos(a)*p*r,Math.sin(a)*p*r,2+4*s.z,'#c9ffb9');
-     }
-   }
-   ctx.restore();
- }
- return {covers,prepare,sky,draw};
-};

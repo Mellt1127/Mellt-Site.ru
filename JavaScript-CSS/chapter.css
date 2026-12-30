@@ -159,9 +159,6 @@ body:has(#filmI[open]) #map>.caption{translate:0 70px}
 #filmI .pickerI{display:none}
 #filmI .chaptersI{padding-inline:8px;background:#07101aa3;border-radius:18px}
 #filmI .chaptersI button{font-size:16px;padding:3px 8px}
-#filmI.uncropped .shadeI{background:none}
-#filmI .epilogue .reading,#filmI .epilogue .pageNumber{display:none}
-#filmI .epilogue{width:auto;padding:5px 14px;white-space:nowrap}
 @media(max-width:850px){
  #filmI .chaptersI{display:none}
  #filmI .pickerI{display:flex;padding-inline:13px;border-radius:15px;background:#081411b3}
@@ -181,3 +178,21 @@ body:has(#filmI[open]) #map>.caption{translate:0 70px}
  #filmI .headI button,#filmI .pickerI{min-height:33px}
  #filmI .novel{padding-block:5px}
 }
+
+/* На широком экране кнопки рядом с текстом оставляют больше места рисунку. */
+@media(min-width:740px) and (min-aspect-ratio:11/10){
+ #filmI .novel.panorama{display:flex;align-items:center;gap:22px;width:min(94%,1170px);padding:13px 22px;bottom:2.7%}
+ #filmI .panorama .reading{flex:1}
+ #filmI .panorama p{min-height:0;margin:6px 0 0;font-size:clamp(17px,1.66vw,26px)}
+ #filmI .panorama .turns{gap:10px;font-size:16px}
+ #filmI .panorama .turns button{padding-inline:13px}
+ #filmI .panorama .turns .soundII{padding:0}
+}
+@media(min-width:740px) and (max-height:510px){
+ #filmI .novel.panorama{gap:10px;padding:7px 12px}
+ #filmI .panorama p{font-size:15px;margin-top:3px}
+ #filmI .panorama .turns{font-size:14px;gap:5px}
+}
+#filmI.ending .textI{font-size:clamp(19px,min(2.4vw,4.2vh),35px);width:min(90%,920px);left:50%;transform:translateX(-50%);text-shadow:0 2px 6px #000,0 0 12px #000,0 0 26px #000}
+#filmI.ending .textI small{margin-bottom:6px}
+#filmI.ending .stripI{background:#05071499;border-radius:22px;padding-inline:8px}
