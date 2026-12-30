@@ -290,6 +290,35 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 .n.ok{background:radial-gradient(ellipse at 100% 0,#23543666,transparent 70%),linear-gradient(125deg,#102b1c,#0b1c14);border-color:#29533b;border-left-color:var(--c)}
 .news .n.ok p+p{color:#b6cdbd}
 .n.ok time{color:#7bda96}
+.n.ok:has(.snowfall){
+ background:radial-gradient(ellipse at 98% 0,#e5faff26,transparent 70%),linear-gradient(130deg,#193a34,#102529);
+ border-color:#547b78;border-left-color:var(--c)
+}
+.news .n.ok:has(.snowfall) p+p{color:#d2e3e1}
+.snowfall{
+ position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;
+ background:
+  radial-gradient(65% 16px at 5% 100%,#e6f8ff 30%,#bbdce9 61%,transparent 68%),
+  radial-gradient(56% 22px at 99% 102%,#f4fcff 32%,#baddea 76%,transparent 83%),
+  radial-gradient(75% 13px at 44% 102%,#afcfdd 85%,transparent 96%),
+  linear-gradient(transparent 84%,#d1efff33)
+}
+.snowfall::before,.snowfall::after{
+ content:"";position:absolute;inset:-140px -24px 0;
+ background:
+  radial-gradient(circle at 8% 17%,#fff 1px,transparent 1.8px),
+  radial-gradient(circle at 44% 81%,#dbf7ff 1.4px,transparent 2.2px),
+  radial-gradient(circle at 69% 34%,#ffffffcc 1px,transparent 1.6px),
+  radial-gradient(circle at 90% 65%,#f1ffff 1.6px,transparent 2.4px),
+  radial-gradient(circle at 28% 42%,#fff 1px,transparent 1.6px);
+ background-size:143px 140px;opacity:.5
+}
+.snowfall::after{background-size:95px 70px;opacity:.25}
+@media(prefers-reduced-motion:no-preference){
+ .snowfall::before{animation:cardSnow 4.6s linear infinite}
+ .snowfall::after{animation:cardSnow 8s linear -3s infinite}
+ @keyframes cardSnow{0%{transform:translate(0,0)}50%{transform:translate(10px,70px)}100%{transform:translate(0,140px)}}
+}
 .n.ok::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 30%,#a7ffd51a,transparent 70%);transform:translateX(-110%)}
 .n.feature{border-color:#856936;border-left-color:var(--c);background:radial-gradient(ellipse 96% 120px at 85% 0,var(--sky),transparent),linear-gradient(145deg,#222218,#141914)}
 .n.feature time{display:block;height:43px;letter-spacing:.04em}
@@ -506,7 +535,7 @@ const NEWS = [
   "Зеленый Ангел в Вики!",
   "На сайте появился новый персонаж - Зеленый Ангел! В Вики уже можно узнать о его истории и разных версиях происхождения. Также продолжаются улучшения сайта и ведутся работы."
 ]},
-{date: "16.12.2026",type: "ok",text: [
+{date: "16.12.2026",type: "ok",special:"snow",text: [
   "Зимние обновления и улучшения!",
   "Добавлены тематические декорации, улучшен сайт и анонсирован будущий контент, проводится ряд технических работ для оптимизации всего сайта. (Тематический дизайн временный)"
 ]},
@@ -602,6 +631,7 @@ $("#news").innerHTML=NEWS.map(n=>{
  const classes={ok:'ok',big:'feature',start:'first',secret:'secret'};
  const theme=n.special==='certificate'?'certificate':classes[n.type];
  let art=decorations[n.special]||'';
+ if(n.special==='snow')art='<span class="snowfall" aria-hidden="true"></span>';
  if(n.scene)art=panorama(n.scene);
  if(n.special==='first')art=clockArt+art;
  if(n.ribbon)art=clockArt+'<span class="ribbon">'+n.ribbon+'</span>';

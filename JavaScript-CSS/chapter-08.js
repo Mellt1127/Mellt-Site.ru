@@ -25,7 +25,7 @@ window.melltFinale=function({galaxy,glow,glint,stars,lite,planet,motion,battle})
    const frame=art;
    await Promise.all(files.map(async id=>{
      const image=frame[id] ||= new Image();
-     if(!image.src||image.complete&&!image.naturalWidth)image.src='texture/Universe/'+id+'.webp';
+     if(!image.src||image.complete&&!image.naturalWidth)image.src='texture/Universe/'+id+'.webp'+(id==='green-angel'?'?v=spirit1':'');
      await image.decode();
      progress(++count/files.length);
    }));
@@ -149,14 +149,14 @@ window.melltFinale=function({galaxy,glow,glint,stars,lite,planet,motion,battle})
    function ritual(){
      const alpha=1-phase(6.1,7.85);
      const power=phase(2.4,6.35);
-     const width=min(w*.95,h*1.13),y=cy+.062*width;
+     const width=min(w*.95,h*1.13),y=cy+.056*width;
      // Центр вспышки совпадает с Искрой на груди.
-     const y0=y-width*.062;
+     const x0=cx+.027*width*alpha,y0=cy;
      ctx.save();ctx.globalAlpha=alpha;
      glow(ctx,cx,y0,width*.56,'#b1b5ffd6');ctx.restore();
      sprite(shade,cx,y,width,alpha);
      sprite(art['green-angel'],cx,y,width,alpha*(.12+.88*power));
-     ctx.save();ctx.translate(cx,y0);
+     ctx.save();ctx.translate(x0,y0);
      ctx.globalCompositeOperation='lighter';
      const peak=span(1.45,5.9,7.3,10.6);
      for(let i=0;i<(lite?96:250);i++){
@@ -175,8 +175,8 @@ window.melltFinale=function({galaxy,glow,glint,stars,lite,planet,motion,battle})
        ctx.fillStyle=band;ctx.fillRect(-2*r,-2*r,4*r,4*r);
      }
      ctx.restore();
-     flash(cx,y0,unit*(.018+.12*power),peak);
-     flash(cx,y0,unit*.52,span(6,6.55,6.67,7.65)*.78);
+     flash(x0,y0,unit*(.018+.12*power),peak);
+     flash(x0,y0,unit*.52,span(6,6.55,6.67,7.65)*.78);
    }
    function iskra(){
      const arrival=phase(14.4,16.3),join=phase(16.45,20.05);

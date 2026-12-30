@@ -14,7 +14,6 @@ window.melltMeadow = function({film,back,front,view,motion,field,battle,nextChap
    [7,'Меллт','Иногда мне кажется, что для них это всего лишь развлечение.',[38.5,45.4]]
  ];
  const {chapters,numerals}=window.melltStory;
- const panorama=id=>['terrace','journal','watching','waste'].includes(id);
  const pagesFor=id=>id===2?second:id===3?battle.pages:chapters[id];
  let pages=second,current=2;
  const sheets={meadow:new Image(),dusk:new Image(),iskra:view};
@@ -166,14 +165,12 @@ window.melltMeadow = function({film,back,front,view,motion,field,battle,nextChap
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSound();motionChanged()});
  function show(index,sound=true){
    page=index;elapsed=0;
-   const [id,speaker,text,audio,shot]=pages[index];
-   panel.classList.toggle('opening',index===0);
+   const [,speaker,text,audio]=pages[index];
    title.textContent=speaker;words.textContent=text;
    number.textContent=index?(index+' / '+(pages.length-1)):'';
    prev.hidden=index===0;
    const more='Глава '+numerals[current+1]+'  ›';
    next.textContent=!index?'Читать  ›':index<pages.length-1?'Далее  ›':more;
-   panel.classList.toggle('panorama',panorama(id));
    paint();motionChanged();
    if(sound)cue(audio);else stopSound();
  }
