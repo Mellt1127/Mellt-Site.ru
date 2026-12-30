@@ -148,3 +148,36 @@ body:has(#filmI[open]) #map>.caption{translate:0 70px}
 @media(max-width:700px),(pointer:coarse){
  #filmI .novel{backdrop-filter:none;background:linear-gradient(106deg,#0c201ff2,#0c121bf7 77%)}
 }
+
+/* Оглавление на карте и компактный выбор главы в истории */
+.pickerI{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;
+ font:17px Georgia,'Times New Roman',serif;color:#ffdf9a;min-height:42px}
+.pickerI select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;color-scheme:dark;font:16px Georgia,serif}
+.pickerI:focus-within{outline:2px solid #ffdf9a;outline-offset:-3px;border-radius:12px}
+.chronicles .pickerI{background:#0d0e19cc;border-left:1px solid #ffdd9038;padding:0 16px}
+.chronicles .pickerI:hover{background:#392c31}
+#filmI .pickerI{display:none}
+#filmI .chaptersI{padding-inline:8px;background:#07101aa3;border-radius:18px}
+#filmI .chaptersI button{font-size:16px;padding:3px 8px}
+#filmI.uncropped .shadeI{background:none}
+#filmI .epilogue .reading,#filmI .epilogue .pageNumber{display:none}
+#filmI .epilogue{width:auto;padding:5px 14px;white-space:nowrap}
+@media(max-width:850px){
+ #filmI .chaptersI{display:none}
+ #filmI .pickerI{display:flex;padding-inline:13px;border-radius:15px;background:#081411b3}
+ #filmI .markI{font-size:0}
+ #filmI .markI b{font-size:18px}
+}
+@container(max-width:675px){
+ .chronicles :is(#second1127,#third1127){display:none}
+ .chronicles .pickerI{padding:0 12px;font-size:15px;white-space:nowrap}
+}
+@media(max-width:360px){
+ #filmI .nextII{padding:5px 9px}
+ #filmI .turns{font-size:14px}
+}
+@media(max-height:430px){
+ #filmI .headI{top:0}
+ #filmI .headI button,#filmI .pickerI{min-height:33px}
+ #filmI .novel{padding-block:5px}
+}

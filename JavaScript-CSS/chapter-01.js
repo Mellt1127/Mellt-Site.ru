@@ -19,7 +19,7 @@ window.melltChapterOne = function({
  film.innerHTML=`
  <canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas>
  <div class="shadeI"></div>
- <div class="headI"><span class="markI"><b>✦</b>Вселенная 1127</span><div class="chaptersI"><button data-start="0" title="Возвращение в прошлое">I</button><button data-start="33" title="Человек, мечтавший стать ангелом">II</button><button data-start="3" title="Появление Зелёного Ангела">III</button></div><button type="button" class="leaveI" title="Закрыть (Esc)">К карте　×</button></div>
+ <div class="headI"><span class="markI"><b>✦</b>Вселенная 1127</span><div class="chaptersI"></div><label class="pickerI"><span></span> ▾<select aria-label="Выбрать главу"></select></label><button type="button" class="leaveI" title="Закрыть (Esc)">К карте　×</button></div>
  <div class="waitI" hidden><span role="status"></span><progress max="1"></progress><button type="button" hidden>Попробовать снова</button></div>
  <div class="textI" aria-live="polite"><small></small><span></span></div>
  <div class="stripI">
@@ -37,6 +37,22 @@ window.melltChapterOne = function({
  const g=space.getContext('2d'),c=front.getContext('2d');
  const output=q('.textI'),range=q('input'),play=q('.playI');
  const view=new Image();
+ const {titles,numerals}=window.melltStory;
+ const picker=q('.pickerI select'),contents=document.getElementById('contents1127');
+ titles.forEach((title,i)=>{
+   if(!i)return;
+   const option=numerals[i]+'. '+title;
+   const tab=document.createElement('button');
+   tab.type='button';tab.title=title;tab.textContent=numerals[i];
+   tab.setAttribute('aria-label',option);
+   tab.onclick=()=>restart(i);q('.chaptersI').append(tab);
+   for(const select of [picker,contents])select.add(new Option(option,i));
+ });
+ picker.onchange=()=>restart(Number(picker.value));
+ contents.onchange=()=>{
+   const chapter=Number(contents.value);contents.value='';
+   if(chapter)openFilm(chapter);
+ };
  const tabs=[...q('.chaptersI').children];
  let reading=false,loading=false,generation=0;
  const waitPanel=q('.waitI'),status=q('.waitI span'),meter=q('.waitI progress'),retry=q('.waitI button');
@@ -47,7 +63,8 @@ window.melltChapterOne = function({
  function volume(){for(const a of fx)a.volume=window.MelltMix?.gain('fx')??.35}
  volume();window.addEventListener('mellt-volume',volume);
  const battle=window.melltBattle({background,galaxy,glow,glint,stars,planet,lite});
- const meadow=window.melltMeadow({film,back:space,front,view,motion,field:fx[1],close,battle,lite,nextChapter:()=>restart(3)});
+ const finale=window.melltFinale({galaxy,glow,glint,stars,lite});
+ const meadow=window.melltMeadow({film,finale,back:space,front,view,motion,field:fx[1],close,battle,lite,nextChapter:restart});
  function syncSound(force=false){
    const a=fx[0];
    if(!running||reading||!film.open||document.hidden||seconds>=duration){a.pause();return}
@@ -292,7 +309,7 @@ window.melltChapterOne = function({
      seconds=min(duration,seconds+min(120,now-last)/1000);
      last=now;draw();syncSound();
    }
-   if(seconds>=duration){restart(duration);return}
+   if(seconds>=duration){restart(2);return}
    raf=requestAnimationFrame(tick);
  }
  function setRunning(value){
@@ -302,21 +319,22 @@ window.melltChapterOne = function({
  function seek(time){
    if(reading)return;
    seconds=max(0,min(time,duration));last=0;
-   if(seconds>=duration){restart(duration);return}
+   if(seconds>=duration){restart(2);return}
    draw();syncSound(true);
  }
- async function restart(start=0){
+ async function restart(chapter=1){
    const token=++generation;
-   const chapter=start===0?1:start===duration?2:3;
+   picker.value=chapter;
+   q('.pickerI span').textContent='Глава '+numerals[chapter];
    const current=()=>token===generation&&film.open;
    drag=false;setRunning(false);meadow.leave();
    loading=true;reading=chapter!==1;
    film.classList.toggle('meadow',reading);
    film.classList.add('preparing');
    waitPanel.hidden=false;retry.hidden=true;meter.hidden=false;meter.value=0;
-   status.textContent='Готовлю главу '+['I','II','III'][chapter-1]+'…';
+   status.textContent='Готовлю главу '+numerals[chapter]+'…';
    tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===chapter-1)));
-   if(chapter===3)battle.unlock();
+   if(chapter>=3)battle.unlock();
    try{
      await paintFrame();await paintFrame();
      if(!current())return;
@@ -325,6 +343,7 @@ window.melltChapterOne = function({
      if(chapter===1){
        steps.push(()=>{iris ||= makeIris()},()=>{world ||= planet(min(lite?420:920,Math.ceil(unit*scale)))});
      }else if(chapter===3)steps.push(battle.prepare);
+     else if(chapter===8)steps.push(finale.prepare);
      for(const [i,step] of steps.entries()){
        if(!current())return;
        await step();
@@ -341,7 +360,7 @@ window.melltChapterOne = function({
      if(!current())return;
      console.warn('История Вселенной',error);
      status.textContent='Не удалось загрузить главу.';
-     meter.hidden=true;retry.hidden=false;retry.onclick=()=>restart(start);
+     meter.hidden=true;retry.hidden=false;retry.onclick=()=>restart(chapter);
    }
  }
  function toggle(){setRunning(!running)}
@@ -363,10 +382,10 @@ window.melltChapterOne = function({
    film.showModal();
    restart(start);
  }
- watch.onclick=()=>openFilm(0);
- document.getElementById('second1127').onclick=()=>openFilm(duration);
+ watch.onclick=()=>openFilm(1);
+ document.getElementById('second1127').onclick=()=>openFilm(2);
  document.getElementById('third1127').onclick=()=>openFilm(3);
- tabs.forEach(tab=>tab.onclick=()=>restart(Number(tab.dataset.start)));
+
  q('.leaveI').onclick=close;
  q('.restartI').onclick=()=>restart();
  play.onclick=toggle;
@@ -383,7 +402,7 @@ window.melltChapterOne = function({
  window.addEventListener('pointercancel',release);
  film.onkeydown=e=>{
    if(e.key==='Escape'){e.preventDefault();close();return}
-   if(loading)return;
+   if(loading||e.target.matches('select'))return;
    if(reading){
      if(e.key==='ArrowRight'||e.key==='ArrowLeft'||(e.code==='Space'&&!e.target.closest('button'))||(e.key==='Enter'&&!e.target.closest('button'))){
        e.preventDefault();if(!e.repeat)meadow.turn(e.key==='ArrowLeft'?-1:1);
