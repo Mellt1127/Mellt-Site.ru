@@ -1,5 +1,5 @@
-@font-face{font-family:Caveat;src:url("../fonts/Caveat/caveat-cyrillic-600-normal.woff2") format("woff2");font-weight:600;font-display:swap;unicode-range:U+0400-052F}
-@font-face{font-family:Caveat;src:url("../fonts/Caveat/caveat-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Caveat;src:url("../texture/fonts/Caveat/caveat-cyrillic-600-normal.woff2") format("woff2");font-weight:600;font-display:swap;unicode-range:U+0400-052F}
+@font-face{font-family:Caveat;src:url("../texture/fonts/Caveat/caveat-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
 .content:has(#melltRoom:not([hidden])){padding-bottom:14px}
 .thought-switch,.thought-switch>div{display:flex;align-items:center;gap:6px}
 .thought-switch{justify-content:space-between;margin-bottom:12px}
