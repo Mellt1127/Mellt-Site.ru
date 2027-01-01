@@ -170,7 +170,7 @@
 </div>  <div class="toolbar">
       <input id="search" type="search" placeholder="Найти запись, тег или связь…" aria-label="Поиск">
       <select id="typeFilter" aria-label="Тип"><option value="">Все типы</option><option>Мысль</option><option>Персонаж</option><option>Сюжет</option><option>Мир</option><option>Вопрос</option><option>Идея игры</option></select>
-      <select id="statusFilter" aria-label="Статус"><option value="">Любой статус</option><option>Идея</option><option>В работе</option><option>Канон</option><option>Слух</option></select>
+      <select id="statusFilter" aria-label="Статус"><option value="">Любой статус</option><option>Идея</option><option>В работе</option><option>Канон</option><option>Подтверждено</option><option>Слух</option></select>
       <button class="button" id="authorBtn" hidden>Режим автора</button>
       <button class="button primary" id="addBtn" data-edit-only hidden>＋ Новая запись</button>
       <button class="button" id="linkBtn" data-edit-only hidden>Связать карточки</button>
@@ -190,7 +190,7 @@
 <script src="JavaScript-CSS/mellt-audio.js?v=life"></script>
 <script>
 "use strict";
-const STORE="mellt-thoughts-drafts-v1", TYPES=["Мысль","Персонаж","Сюжет","Мир","Вопрос","Идея игры"], STATUSES=["Идея","В работе","Канон","Слух"], CELL=24, PAD=48;
+const STORE="mellt-thoughts-drafts-v1", TYPES=["Мысль","Персонаж","Сюжет","Мир","Вопрос","Идея игры"], STATUSES=["Идея","В работе","Канон","Подтверждено","Слух"], CELL=24, PAD=48;
 const COLORS={"Мысль":"#a8d8a8","Персонаж":"#65c88b","Сюжет":"#b97fe0","Мир":"#e3c870","Вопрос":"#76bde5","Идея игры":"#f29a70"};
 // Снимок опубликованной карты для локального запуска без fetch.
 const DEFAULTS=[
@@ -232,7 +232,9 @@ const DEFAULTS=[
    "name",
    "memory",
    "look",
-   "number"
+   "number",
+   "green-angel",
+   "spark"
   ]
  },
  {
@@ -256,7 +258,7 @@ const DEFAULTS=[
   "id": "look",
   "type": "Мысль",
   "title": "Зелёная шапка",
-  "text": "Где-то в 2025 году у Меллта появился тот самый образ. Забавно, что теперь мне достаточно нарисовать одну зелёную кепку, и уже понятно, кто это.",
+  "text": "Где-то в 2025 году у Меллта появился тот самый образ. Забавно, что теперь мне достаточно нарисовать одну зелёную шапку, и уже понятно, кто это.",
   "tags": [
    "Меллт",
    "образ",
@@ -273,16 +275,17 @@ const DEFAULTS=[
   "id": "memory",
   "type": "Вопрос",
   "title": "Что он забыл?",
-  "text": "С чего началась история Меллта? Если спросить его о самом первом путешествии, на каком моменте он поймёт, что не помнит начала?",
+  "text": "Я всё думал, с чего начать историю Меллта. А теперь, если хочется понять, почему он ничего не помнит, послушайте, о чём он сам попросил Глаз в седьмой главе. Прошлое он решил оставить во Вселенной.",
   "tags": [
    "Меллт",
    "память"
   ],
-  "status": "В работе",
+  "status": "Подтверждено",
   "x": 50,
   "y": 30,
   "links": [
-   "mellt"
+   "mellt",
+   "fragments"
   ]
  },
  {
@@ -302,14 +305,15 @@ const DEFAULTS=[
    "author-site",
    "silence",
    "intent",
-   "note-my3k6fsf"
+   "note-my3k6fsf",
+   "threads"
   ]
  },
  {
   "id": "intent",
   "type": "Вопрос",
   "title": "Чего хочет Глаз?",
-  "text": "Он сам подсказывает, где искать знаки, а потом выгоняет тебя со страницы. Что ему так хочется показать? И чего ты не должен успеть заметить?",
+  "text": "Он сам сказал Ангелу, что хочет творить. Силу получил. А теперь то подсказывает, где искать знаки, то выгоняет тебя со страницы. Что он вообще пытается нам показать?",
   "tags": [
    "Зелёный Глаз",
    "шёпоты"
@@ -318,7 +322,8 @@ const DEFAULTS=[
   "x": 39,
   "y": 58,
   "links": [
-   "eye"
+   "eye",
+   "note-my3k6fsf"
   ]
  },
  {
@@ -335,58 +340,64 @@ const DEFAULTS=[
   "x": 72,
   "y": 55,
   "links": [
-   "oceania"
+   "oceania",
+   "eye"
   ]
  },
  {
   "id": "silence",
   "type": "Вопрос",
   "title": "Они знакомы?",
-  "text": "Глаз спокойно говорит 'Я создал Меллта'. А что сказал бы сам Меллт, если бы его спросили о Глазе? Почему мне кажется, что он бы сразу сменил тему?",
+  "text": "«Я создал Меллта». Ну да, конечно. А с кем ты тогда договаривался в седьмой главе? Мне кажется, Глаз прекрасно знает, что мы видели эту сцену, и просто издевается над нами.",
   "tags": [
    "Меллт",
    "Зелёный Глаз"
   ],
-  "status": "В работе",
+  "status": "Подтверждено",
   "x": 50,
   "y": 66,
   "links": [
-   "eye"
+   "eye",
+   "note-my3k6fsf",
+   "return"
   ]
  },
  {
   "id": "number",
   "type": "Вопрос",
   "title": "1127",
-  "text": "Меллт подозревает, что 1127 было номером эксперимента. Тогда кто и зачем оставил это же число на острове?",
+  "text": "1127 оказалось номером нашей Вселенной. С этим разобрались. А кто оставил это число на Энитусе? И почему из всего, что Меллт мог запомнить, он запомнил именно его?",
   "tags": [
    "1127",
    "Меллт",
    "Океания"
   ],
-  "status": "В работе",
+  "status": "Подтверждено",
   "x": 39,
   "y": 41,
   "links": [
-   "mellt"
+   "mellt",
+   "universe"
   ]
  },
  {
   "id": "green-angel",
   "type": "Персонаж",
   "title": "Зелёный Ангел",
-  "text": "Зеленый Ангел - это в первую очередь Ангел, про таких сушеств мы уже слышали где то... Может это связано но чем?",
+  "text": "Во второй главе Меллт смотрит на ангелов и говорит, что однажды станет одним из них. В третьей его мечта сбывается. Я бы теперь ещё раз послушал, что он говорил о них перед битвой.",
   "tags": [
    "Зелёный Ангел",
    "персонажи",
    "зелёная материя"
   ],
-  "status": "В работе",
+  "status": "Подтверждено",
   "x": 39,
   "y": 50,
   "links": [
    "author-site",
-   "note-my3kinfr"
+   "note-my3kinfr",
+   "mellt",
+   "spark"
   ]
  },
  {
@@ -404,20 +415,22 @@ const DEFAULTS=[
   "y": 45,
   "links": [
    "author-site",
-   "last-angel"
+   "last-angel",
+   "mellt",
+   "green-angel"
   ]
  },
  {
   "id": "last-angel",
   "type": "Вопрос",
   "title": "Кто остался?",
-  "text": "А если один из ангелов так и не смог бросить планету? Может, Меллт потому и чувствует себя здесь как дома, что уже жил на Искре?",
+  "text": "Ангелы улетели. А один остался разбираться с тем, что натворил. В четвёртой главе он сидит и пишет. Мне вот интересно, сколько людей сначала нашли его записи на Искре и только потом увидели, кто их писал.",
   "tags": [
    "Приключения Искры",
    "Зелёный Ангел",
    "Меллт"
   ],
-  "status": "Идея",
+  "status": "Подтверждено",
   "x": 72,
   "y": 45,
   "links": [
@@ -446,8 +459,8 @@ const DEFAULTS=[
  {
   "id": "return",
   "type": "Вопрос",
-  "title": "'Ты вернулся'",
-  "text": "Если на острове тебя узнали, то кем ты был здесь ранше? Почему Меллт ничего не помнить?",
+  "title": "«Ты вернулся»",
+  "text": "Если на острове Меллта узнали, то когда он успел здесь побывать? И почему сам ничего об этом не помнит?",
   "tags": [
    "Океания",
    "Энитус",
@@ -458,40 +471,147 @@ const DEFAULTS=[
   "x": 61,
   "y": 63,
   "links": [
-   "oceania"
+   "oceania",
+   "silence"
   ]
  },
  {
   "id": "note-my3k6fsf",
   "type": "Вопрос",
-  "title": "Кто он такой, откуда?",
-  "text": "Зеленый глаз остоается одним из самых мифических сушетсв сайта, несмотря на то что он симболизирует много где сложно сказать откуда он и какие именно силы он имеет.",
+  "title": "Откуда взялся Глаз?",
+  "text": "В пятой главе его ещё попробуй отличи от остальных Наблюдателей. А в седьмой Зелёный Ангел отдаёт ему часть силы. Вот тогда и появляется знакомый нам Зелёный Глаз.",
   "tags": [
-   "Зеленый Глаз",
-   "Тайна"
+   "Зелёный Глаз",
+   "Наблюдатели",
+   "Контракт"
   ],
-  "status": "Идея",
+  "status": "Подтверждено",
   "x": 39,
   "y": 66,
   "links": [
-   "Сайт / Меллт / Зелёный Глаз"
+   "eye",
+   "intent",
+   "silence"
   ]
  },
  {
   "id": "note-my3kinfr",
   "type": "Вопрос",
-  "title": "Приключение Искры?",
-  "text": "Зеленый Ангел может быть связан с миром Забытой Искры, так как там жили Ангелы... Может он ближе к нам чем кажется?",
+  "title": "Ангел с Искры",
+  "text": "Помнишь парящие острова, на которые Меллт смотрит во второй главе? Это и есть Искра. Получается, в игре мы ходим по той самой планете, где он когда-то мечтал попасть к ангелам.",
   "tags": [
-   "Зеленый Ангел",
-   "Вопрос"
+   "Зелёный Ангел",
+   "Забытая Искра",
+   "Меллт"
   ],
-  "status": "Идея",
+  "status": "Подтверждено",
   "x": 28,
   "y": 50,
   "links": [
-   "Сайт / Приключение Искры / Зеленый Ангел",
-   "green-angel"
+   "green-angel",
+   "universe"
+  ]
+ },
+ {
+  "id": "universe",
+  "type": "Мир",
+  "title": "Вселенная 1127",
+  "text": "Мне нравится самый конец восьмой главы. Всю историю смотришь, как спасают целую Вселенную, а потом камера отдаляется и попробуй найди нашу среди остальных. Хорошо хоть по цвету отличается.",
+  "tags": [
+   "1127",
+   "Вселенная",
+   "финал"
+  ],
+  "status": "Подтверждено",
+  "x": 28,
+  "y": 41,
+  "links": [
+   "beyond",
+   "violet",
+   "number",
+   "note-my3kinfr"
+  ]
+ },
+ {
+  "id": "beyond",
+  "type": "Вопрос",
+  "title": "Куда они ушли?",
+  "text": "Большинство Наблюдателей решили покинуть нашу Вселенную. Допустим, они добрались до другой. А обратно они могут? И можно ли как-нибудь связаться с ними отсюда?",
+  "tags": [
+   "Наблюдатели",
+   "другие вселенные"
+  ],
+  "status": "В работе",
+  "x": 17,
+  "y": 41,
+  "links": [
+   "universe"
+  ]
+ },
+ {
+  "id": "violet",
+  "type": "Вопрос",
+  "title": "Вы заметили вспышку?",
+  "text": "В самом конце на секунду загорается одна из фиолетовых вселенных. Я бы на месте Глаза посмотрел, что там происходит. Хотя… может, он уже смотрит?",
+  "tags": [
+   "Вселенная",
+   "Зелёный Глаз",
+   "финал"
+  ],
+  "status": "В работе",
+  "x": 28,
+  "y": 32,
+  "links": [
+   "universe"
+  ]
+ },
+ {
+  "id": "fragments",
+  "type": "Мысль",
+  "title": "Осколки прошлого",
+  "text": "Я добавил в ритуал всего пару секунд с воспоминаниями, а теперь думаю, куда бы ещё их пристроить. Вот если бы Меллт сам нашёл тот осколок, где Милли, узнал бы он её?",
+  "tags": [
+   "Милли",
+   "Меллт",
+   "память"
+  ],
+  "status": "Идея",
+  "x": 61,
+  "y": 27,
+  "links": [
+   "memory"
+  ]
+ },
+ {
+  "id": "drafts",
+  "type": "Мысль",
+  "title": "Незаконченные идеи",
+  "text": "Сюда буду складывать кусочки сценариев, которым пока не нашёл места. Иногда у меня от целой задумки остаётся одно имя. Вот, кстати, одно из них.",
+  "tags": [
+   "черновики",
+   "сценарии"
+  ],
+  "status": "Идея",
+  "x": 83,
+  "y": 80,
+  "links": [
+   "crimson"
+  ]
+ },
+ {
+  "id": "crimson",
+  "type": "Персонаж",
+  "title": "Багровый Ангел",
+  "text": "Что вам говорит имя «Багровый Ангел»? Пока ничего, да? Хочу когда-нибудь добавить его в историю. А пока пусть хотя бы имя останется здесь.",
+  "tags": [
+   "черновики",
+   "Багровый Ангел"
+  ],
+  "status": "Идея",
+  "x": 83,
+  "y": 89,
+  "links": [
+   "drafts"
   ]
  }
 ];
@@ -506,7 +626,7 @@ async function init(){
  centerMap();render();
  if(!editMode)window.trackMelltNote?.("authorNotes",records.map(r=>r.id));
 }
-function filtered(){const q=$("#search").value.trim().toLowerCase(),t=$("#typeFilter").value,s=$("#statusFilter").value;return records.filter(r=>(!t||r.type===t)&&(!s||r.status===s)&&(!q||[r.title,r.text,r.type,r.status,...(r.tags||[]),...(r.links||[])].join(" ").toLowerCase().includes(q)))}
+function filtered(){const q=$("#search").value.trim().toLowerCase(),t=$("#typeFilter").value,s=$("#statusFilter").value;return records.filter(r=>(!t||r.type===t)&&(!s||r.status===s)&&(!q||[r.title,r.text,r.type,r.status,...(r.tags||[]),...(r.links||[]).map(k=>records.find(q=>q.id===k)?.title||k)].join(" ").toLowerCase().includes(q)))}
 function cardHTML(r){return `<article class="card" draggable="${editMode}" data-id="${esc(r.id)}" style="--card-color:${COLORS[r.type]||COLORS["Мысль"]};left:${PAD+Math.max(0,Math.min(gridSize,Number(r.x)||0))*CELL}px;top:${PAD+Math.max(0,Math.min(gridSize,Number(r.y)||0))*CELL}px"><h3>${esc(r.title)}</h3><p>${esc(r.text)}</p><div class="card-meta"><span class="badge">${esc(r.type)}</span><span>${esc(r.status)}</span></div></article>`}
 function render(){const shown=filtered();$("#mapCards").innerHTML=shown.map(cardHTML).join("")||'<div class="empty">Пока нет подходящих записей. Измени фильтры.</div>';$("#listView").innerHTML=shown.map(r=>cardHTML({...r,x:0,y:0})).join("")||'<div class="empty">Ничего не найдено.</div>';drawLinks(shown);renderRulers();$("#mapView").hidden=view!=="map";$("#listView").hidden=view!=="list";document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));document.querySelectorAll("[data-edit-only]").forEach(b=>b.hidden=!editMode);$("#authorBtn").textContent=editMode?"Редактор":"Режим автора";$("#linkBtn").classList.toggle("connect-on",linkMode);$("#linkBtn").textContent=linkMode?(linkStart?"Выбери вторую карточку":"Выбери первую карточку"):"Связать / убрать линию";$("#fieldSizeLabel").textContent=gridSize+"×"+gridSize;updateMap();bindCards()}
 function drawLinks(shown){const visible=new Set(shown.map(r=>r.id)),lines=[];for(const r of shown)for(const id of r.links||[]){const to=records.find(q=>q.id===id);if(!to||!visible.has(id)||r.id>id)continue;const x1=PAD+Number(r.x)*CELL,y1=PAD+Number(r.y)*CELL,x2=PAD+Number(to.x)*CELL,y2=PAD+Number(to.y)*CELL;lines.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle cx="${x1}" cy="${y1}" r="5"/><circle cx="${x2}" cy="${y2}" r="5"/>`)}$("#links").innerHTML=lines.join("")}
@@ -543,14 +663,14 @@ $("#authorBtn").onclick=()=>{location.href=location.pathname+(editMode?"":"?auth
 $("#infoToggle").onclick=()=>$("#eyeModal").classList.add("open");$("#closeEye").onclick=()=>$("#eyeModal").classList.remove("open");$("#eyeModal").onclick=e=>{if(e.target.id==="eyeModal")e.currentTarget.classList.remove("open")};$("#eyeIcon").onmouseenter=e=>e.currentTarget.src="texture/Site/eye_open.png";$("#eyeIcon").onmouseleave=e=>e.currentTarget.src="texture/Site/eye_close.png";
 $("#suggestBtn").onclick=()=>openMelltNote("Мысли · Идея или вопрос");
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{view=b.dataset.view;render()});["#search","#typeFilter","#statusFilter"].forEach(s=>$(s).addEventListener("input",render));
-function openForm(id=null){if(!editMode)return;const old=records.find(r=>r.id===id),r=old||{type:"Мысль",title:"",text:"",tags:[],status:"Идея",x:gridSize/2,y:gridSize/2,links:[]};$("#dialogTitle").textContent=old?"Изменить запись":"Новая запись";$("#dialogContent").innerHTML=`<form id="recordForm"><div class="form-grid"><label class="field">Тип<select name="type">${TYPES.map(x=>`<option ${r.type===x?"selected":""}>${x}</option>`).join("")}</select></label><label class="field">Статус<select name="status">${STATUSES.map(x=>`<option ${r.status===x?"selected":""}>${x}</option>`).join("")}</select></label><label class="field full">Название<input name="title" maxlength="90" required value="${esc(r.title)}" placeholder="Например: Тайна Энитуса"></label><label class="field full">Запись<textarea name="text" maxlength="5000" required placeholder="Запиши мысль, сюжет, описание или вопрос…">${esc(r.text)}</textarea></label><label class="field full">Теги через запятую<input name="tags" value="${esc((r.tags||[]).join(", "))}" placeholder="персонажи, Океания"></label><label class="field">Координата X (0–${gridSize})<input name="x" type="number" min="0" max="${gridSize}" value="${Math.min(gridSize,Number(r.x)||0)}"></label><label class="field">Координата Y (0–${gridSize})<input name="y" type="number" min="0" max="${gridSize}" value="${Math.min(gridSize,Number(r.y)||0)}"></label><label class="field full">Связать с записями<input name="links" value="${esc((r.links||[]).map(k=>records.find(a=>a.id===k)?.title||k).join(", "))}" placeholder="Названия других карточек"></label></div><div class="form-actions">${old?'<button type="button" class="button warn" id="deleteRecord">Удалить</button>':'<span></span>'}<div><button type="button" class="button" id="cancelForm">Отмена</button><button class="button primary" type="submit">Сохранить</button></div></div><p class="small">Координаты задают место карточки на карте. Связи можно ввести по названиям через запятую.</p></form>`;modal.classList.add("open");$("#cancelForm").onclick=closeModal;const form=$("#recordForm");form.onsubmit=e=>{e.preventDefault();const fd=new FormData(form),title=fd.get("title").trim();const links=String(fd.get("links")).split(",").map(x=>x.trim()).filter(Boolean).map(name=>records.find(a=>a.title.toLowerCase()===name.toLowerCase())?.id||name);const next={id:old?.id||"note-"+Date.now().toString(36),type:fd.get("type"),title,text:fd.get("text").trim(),tags:String(fd.get("tags")).split(",").map(x=>x.trim()).filter(Boolean),status:fd.get("status"),x:Math.max(0,Math.min(gridSize,Number(fd.get("x"))||0)),y:Math.max(0,Math.min(gridSize,Number(fd.get("y"))||0)),links};if(old)records[records.findIndex(q=>q.id===id)]=next;else records.push(next);save();closeModal();render()};if(old)$("#deleteRecord").onclick=()=>{if(confirm("Удалить эту запись?")){records=records.filter(q=>q.id!==id);records.forEach(q=>q.links=(q.links||[]).filter(k=>k!==id));save();closeModal();render()}}}
-function openDetail(id){const r=records.find(q=>q.id===id);if(!r)return;$("#dialogTitle").textContent=r.title;const linked=(r.links||[]).map(k=>records.find(q=>q.id===k)?.title||k);$("#dialogContent").innerHTML=`<p><span class="badge" style="--card-color:${COLORS[r.type]||COLORS["Мысль"]}">${esc(r.type)}</span> &nbsp; ${esc(r.status)} · X ${r.x}, Y ${r.y}</p><p class="detail-text">${esc(r.text)}</p>${linked.length?`<p><b>Связи:</b> ${linked.map(esc).join(" · ")}</p>`:""}<div class="detail-tags">${(r.tags||[]).map(t=>`<span>#${esc(t)}</span>`).join("")}</div><div class="form-actions"><span></span><div><button class="button" id="closeDetail">Закрыть</button>${editMode?'<button class="button primary" id="editDetail">Изменить</button>':''}</div></div>`;modal.classList.add("open");if(!editMode)window.trackMelltNote?.("authorNotes",records.map(r=>r.id),id,$("#dialogContent .detail-text"));$("#closeDetail").onclick=closeModal;if(editMode)$("#editDetail").onclick=()=>openForm(id)}
+function openForm(id=null){if(!editMode)return;const old=records.find(r=>r.id===id),r=old||{type:"Мысль",title:"",text:"",tags:[],status:"Идея",x:gridSize/2,y:gridSize/2,links:[]};$("#dialogTitle").textContent=old?"Изменить запись":"Новая запись";$("#dialogContent").innerHTML=`<form id="recordForm"><div class="form-grid"><label class="field">Тип<select name="type">${TYPES.map(x=>`<option ${r.type===x?"selected":""}>${x}</option>`).join("")}</select></label><label class="field">Статус<select name="status">${STATUSES.map(x=>`<option ${r.status===x?"selected":""}>${x}</option>`).join("")}</select></label><label class="field full">Название<input name="title" maxlength="90" required value="${esc(r.title)}" placeholder="Например: Тайна Энитуса"></label><label class="field full">Запись<textarea name="text" maxlength="5000" required placeholder="Запиши мысль, сюжет, описание или вопрос…">${esc(r.text)}</textarea></label><label class="field full">Теги через запятую<input name="tags" value="${esc((r.tags||[]).join(", "))}" placeholder="персонажи, Океания"></label><label class="field">Координата X (0–${gridSize})<input name="x" type="number" min="0" max="${gridSize}" value="${Math.min(gridSize,Number(r.x)||0)}"></label><label class="field">Координата Y (0–${gridSize})<input name="y" type="number" min="0" max="${gridSize}" value="${Math.min(gridSize,Number(r.y)||0)}"></label><fieldset class="field full"><legend>Связанные карточки</legend><div style="max-height:160px;overflow:auto">${records.filter(q=>q.id!==id).map(q=>`<label style="display:block"><input style="width:auto" type="checkbox" name="links" value="${esc(q.id)}" ${r.links?.includes(q.id)?"checked":""}> ${esc(q.title)}</label>`).join("")}</div></fieldset></div><div class="form-actions">${old?'<button type="button" class="button warn" id="deleteRecord">Удалить</button>':'<span></span>'}<div><button type="button" class="button" id="cancelForm">Отмена</button><button class="button primary" type="submit">Сохранить</button></div></div><p class="small">Координаты задают место карточки на карте. Отметь связанные карточки. Связь появится у обеих записей.</p></form>`;modal.classList.add("open");$("#cancelForm").onclick=closeModal;const form=$("#recordForm");form.onsubmit=e=>{e.preventDefault();const fd=new FormData(form),title=fd.get("title").trim();const links=fd.getAll("links");const next={id:old?.id||"note-"+Date.now().toString(36),type:fd.get("type"),title,text:fd.get("text").trim(),tags:String(fd.get("tags")).split(",").map(x=>x.trim()).filter(Boolean),status:fd.get("status"),x:Math.max(0,Math.min(gridSize,Number(fd.get("x"))||0)),y:Math.max(0,Math.min(gridSize,Number(fd.get("y"))||0)),links};if(old)records[records.findIndex(q=>q.id===id)]=next;else records.push(next);for(const q of records){if(q===next)continue;q.links=(q.links||[]).filter(k=>k!==next.id);if(links.includes(q.id))q.links.push(next.id)}save();closeModal();render()};if(old)$("#deleteRecord").onclick=()=>{if(confirm("Удалить эту запись?")){records=records.filter(q=>q.id!==id);records.forEach(q=>q.links=(q.links||[]).filter(k=>k!==id));save();closeModal();render()}}}
+function openDetail(id){const r=records.find(q=>q.id===id);if(!r)return;$("#dialogTitle").textContent=r.title;const linked=(r.links||[]).map(k=>records.find(q=>q.id===k)).filter(Boolean);$("#dialogContent").innerHTML=`<p><span class="badge" style="--card-color:${COLORS[r.type]||COLORS["Мысль"]}">${esc(r.type)}</span> &nbsp; ${esc(r.status)} · X ${r.x}, Y ${r.y}</p><p class="detail-text">${esc(r.text)}</p>${linked.length?`<p><b>Связи:</b> ${linked.map(q=>`<button class="button" type="button" data-related="${esc(q.id)}">${esc(q.title)}</button>`).join(" ")}</p>`:""}<div class="detail-tags">${(r.tags||[]).map(t=>`<span>#${esc(t)}</span>`).join("")}</div><div class="form-actions"><span></span><div><button class="button" id="closeDetail">Закрыть</button>${editMode?'<button class="button primary" id="editDetail">Изменить</button>':''}</div></div>`;modal.classList.add("open");if(!editMode)window.trackMelltNote?.("authorNotes",records.map(r=>r.id),id,$("#dialogContent .detail-text"));document.querySelectorAll("#dialogContent [data-related]").forEach(b=>b.onclick=()=>openDetail(b.dataset.related));$("#closeDetail").onclick=closeModal;if(editMode)$("#editDetail").onclick=()=>openForm(id)}
 function closeModal(){modal.classList.remove("open")}modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
 $("#addBtn").onclick=()=>openForm();$("#exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify({version:2,size:gridSize,records},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="thoughts.json";a.click();URL.revokeObjectURL(a.href)};$("#importBtn").onclick=()=>$("#importFile").click();$("#importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const imported=Array.isArray(data)?data:data.records;if(!Array.isArray(imported)||imported.some(r=>!r.title||!r.type))throw Error();records=imported;gridSize=Math.max(100,Number(data.size)||100);centerMap();save();render();alert("Записи загружены") }catch(err){alert("Не удалось прочитать файл. Нужен JSON, экспортированный из раздела 'Мысли'.")}e.target.value=""};
 const thoughtsReady=init();
 </script>
 <script src="JavaScript-CSS/winter.js"></script>
-<script src="JavaScript-CSS/mellt-profile.js?v=notes5"></script>
+<script src="JavaScript-CSS/mellt-profile.js?v=visits1"></script>
 <script src="JavaScript-CSS/mellt-feedback.js"></script>
 <script src="JavaScript-CSS/mellt-board.js?v=notes5"></script>
 </body>

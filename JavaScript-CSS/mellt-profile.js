@@ -10,15 +10,20 @@ function json(k){try{return JSON.parse(get(k))||{}}catch{return {}}}
 const now=new Date(),winter=now.getFullYear()===2026&&now.getMonth()===11;
 if(!demo){
   const inbox='mellt.inbox.v1.';
-  const visit=({'AoS.html':'spark','oceania.html':'ocean','secret.html':'eye'})[file];
-  if(visit && !(visit==='eye' && Number(get('mellt.eye.until'))>Date.now())){
-    if(!get(inbox+visit))put(inbox+visit,'new');
-    if(!get(inbox+'site')||get(inbox+'site')==='new')put(inbox+'site','skip');
-  }else if(['wiki.html','games_index.html','thinks.html'].includes(file)&&!get(inbox+'site')){
-    const first=get(inbox+'first');
-    if(!first)put(inbox+'first',file);
-    else if(first!==file)put(inbox+'site','new');
+  const visit=({'AoS.html':'spark','oceania.html':'ocean','secret.html':'eye',
+    'wiki.html':'wiki','universe.html':'map','thinks.html':'notes',
+    'games_index.html':'games','old_index.html':'past'})[file];
+  function remember(){
+    if(!visit||visit==='eye'&&Number(get('mellt.eye.until'))>Date.now())return;
+    const visited=json(inbox+'sections');
+    visited[visit]=true;
+    put(inbox+'sections',JSON.stringify(visited));
+    // По пути из игры на главную часто заходят в каталог.
+    if(visit==='games'&&get(inbox+'recent'))return;
+    put(inbox+'recent',visit);
   }
+  remember();
+  if(visit==='wiki')addEventListener('mellt-article',remember);
 }
 
 const awards=[

@@ -4,9 +4,9 @@ const melltKnowledge = {
   "привет":"Привет! Рад тебя видеть на моем сайте.",
   "как дела":"У меня все отлично, особенно когда ты тут. Чем могу помочь?",
   "как дела?":"У меня все отлично, особенно когда ты тут. Чем могу помочь?",
-  "что делаешь":"Я пишу код, чтобы тебе было интереснее тут находиться!",
-  "что делаешь?":"Я пишу код, чтобы тебе было интереснее тут находиться!",
-  "кто ты такой?":"Я - Меллт, создатель этого мира, хранитель лора и твой помощник. Моя история находится на странице (Wiki) - отдел: 'Меллт и его сюжет'.",
+  "что делаешь":"Пытаюсь разобрать свой почерк. Вчера ведь всё было понятно.",
+  "что делаешь?":"Разбираю записки на доске.",
+  "кто ты такой?":"Я Меллт. Могу подсказать, куда тут заглянуть. А вот как я сам здесь оказался, до сих пор не знаю.",
   "игры":"У меня есть 2 игры - 'Adventure of Spark' и 'Океания' ты можешь их найти на странице Games!",
   "расскажи о сайте":"Этот сайт - мой портал в мир, который я строю. Здесь ты найдешь мои игры, сюжеты и планы на будущее, читать подробнее ты можешь на странице Wiki в отделе 'Про сайт'!",
   "пока":"До встречи! Заходи ещё!","пока!":"До встречи! Заходи ещё!",
@@ -23,14 +23,42 @@ const launcher=byId('assistantLauncher'), badge=byId('melltUnread');
 const panel=byId('mellt-chatbox'), box=byId('chat-messages'), input=byId('user-input');
 const prefix='mellt.inbox.v1.';
 const read=k=>{try{return localStorage.getItem(k)}catch{return null}};
-const seen=new Set();
 const prompts={
-  site:'Уже успел тут осмотреться? Ну как тебе мой сайт?',
-  spark:'О, ты заглянул в \'Приключения Искры\'! Как тебе игра?',
-  ocean:'Вижу, ты заглянул в \'Океанию\'. Ну как тебе там?',
-  eye:'Подожди… Где ты был? Только не говори, что у Зелёного Глаза. Он тебе что-нибудь сказал?'
+  site:['Ты уже чуть ли не весь сайт обошёл. Ну как тебе тут?','Куда бы ты ещё раз заглянул? Я бы на острова.'],
+  spark:['О, ты с Забытой Искры! Ну как тебе там?','Опять на Искре был? Как тебе там одному?'],
+  ocean:['Ну как тебе Энитус? Я там в первый раз чуть не заблудился.','Как тебе Океания? Я бы ещё побродил по берегу.'],
+  eye:['Ты сейчас от Зелёного Глаза? Он что-нибудь про меня говорил?','Ты опять к нему ходил? И что он на этот раз сказал?'],
+  map:['Ну как тебе наша Вселенная? Сверху она совсем по-другому выглядит.','Ты опять на карту смотрел? Как тебе там моя планета?'],
+  notes:['Ты в «Мысли» заглянул? Ну как тебе там?','Я иногда возвращаюсь к одной и той же записке. Как тебе вообще эта доска?'],
+  past:['Как тебе старый сайт? Я там всё по привычке ищу на старых местах.'],
+  games:['Присмотрел что-нибудь в играх? Как тебе выбор?'],
+  wiki:['Заглянул в Вики? Ну как тебе то, что там пишут?']
 };
-const names={spark:'Искра',ocean:'Океания',site:'Сайт'};
+const articles={
+  lore:'Ты про меня читал? Ну и как я тебе со стороны?',
+  angel:'Как тебе статья про Зелёного Ангела? Я до сих пор не понял, чему из этих легенд верить.',
+  eye:'Ну как тебе статья про Глаз? Интересно, он сам её читал?',
+  universe:'Как тебе статья про нашу Вселенную? Я, кстати, всё ещё не знаю, откуда взялось это число.',
+  soul:'Ты смотрел, как выглядит моя душа? Ну как тебе?',
+  spark:'Как тебе статья про Искру? Мне теперь опять хочется туда слетать.',
+  oceania:'Как тебе Энитус по описанию? Я бы показал тебе его с воды.',
+  site:'Как тебе история сайта? Ты видел, с чего всё начиналось?'
+};
+const names={spark:'Искра',ocean:'Океания',site:'Сайт',wiki:'Вики',map:'Вселенная',notes:'Мысли',past:'Старый сайт',games:'Игры'};
+function pendingMessage(){
+  const recent=read(prefix+'recent');
+  const legacy=['eye','spark','ocean','site'].find(id=>read(prefix+id)==='new');
+  let id=Object.hasOwn(prompts,recent)?recent:legacy;
+  if(!id)return;
+  let sections=0;
+  try{sections=Object.keys(JSON.parse(read(prefix+'sections')||'{}')).length}catch{}
+  if(sections>3&&!read(prefix+'tour')&&id!=='eye')id='site';
+  const page=id==='wiki'?read('wiki_last_section'):'';
+  const custom=page&&Object.hasOwn(articles,page)?articles[page]:null;
+  const key=prefix+'turn.'+(custom?page+'.wiki':id);
+  const turn=Number(read(key))||0;
+  return {id,key,turn,text:custom&&turn%2===0?custom:prompts[id][turn%prompts[id].length]};
+}
 let followUp='';
 let open=false, topic='', askedNumber=false;
 function appendTitles(parent,text){
@@ -51,22 +79,37 @@ function message(text,user=false){
   box.scrollTop=box.scrollHeight;
   return p;
 }
+let previewTimer;
 function sync(){
-  const pending=Object.keys(prompts).filter(id=>!seen.has(id)&&read(prefix+id)==='new');
-  const count=open?0:pending.length;
+  const pending=pendingMessage();
+  const count=!open&&pending?1:0;
   badge.hidden=!count;
   badge.textContent=count||'';
-  launcher.setAttribute('aria-label',count?'Ассистент Меллт. Непрочитанных сообщений: '+count:'Ассистент Меллт');
-  if(!open || !pending.length)return;
+  if(!count){
+    delete launcher.dataset.preview;
+    clearTimeout(previewTimer);
+  }else if(!document.hidden&&launcher.dataset.preview!==pending.text){
+    launcher.dataset.preview=pending.text;
+    clearTimeout(previewTimer);
+    previewTimer=setTimeout(()=>delete launcher.dataset.preview,8500);
+  }
+  launcher.setAttribute('aria-label',count?'Ассистент Меллт. Новое сообщение':'Ассистент Меллт');
+  if(!open||!pending)return;
   box.querySelector('.chat-greeting')?.remove();
-  for(const id of pending){
-    followUp="";topic=id;
-    seen.add(id);
-    try{localStorage.setItem(prefix+id,'read')}catch{}
-    const p=message(prompts[id]);
-    if(id==='eye')continue;
+  const {id,key,turn,text}=pending;
+  topic=id;followUp='';askedNumber=false;
+  try{
+    localStorage.removeItem(prefix+'recent');
+    localStorage.setItem(key,String(turn+1));
+    if(id==='site')localStorage.setItem(prefix+'tour','1');
+    for(const old of ['eye','spark','ocean','site']){
+      if(read(prefix+old)==='new')localStorage.setItem(prefix+old,'read');
+    }
+  }catch{}
+  const p=message(text);
+  if(id!=='eye'){
     const row=document.createElement('div');
-    row.className='mellt-feedback';
+    row.className='mellt-feedback';row.dataset.topic=id;
     for(const text of ['Понравилось','Не очень']){
       const button=document.createElement('button');
       button.textContent=text;
@@ -88,7 +131,7 @@ function toggle(){
 const clean=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9]+/g,' ').trim();
 const answers=new Map(Object.entries(melltKnowledge).map(([k,v])=>[clean(k),v]));
 function reply(t){
-  const eye=read(prefix+'eye')||read('mellt.profile.v1.eye');
+  const eye=read(prefix+'turn.eye')||read(prefix+'eye')||read('mellt.profile.v1.eye');
   if(t.split(' ').includes('1127')){
     if(!eye)return '1127… Моё любимое число. А почему именно оно, я и сам не помню.';
     askedNumber=true;
@@ -109,6 +152,8 @@ function reply(t){
     if(/ничего|молчал|^нет$/.test(t))return 'Просто смотрел? Вот это меня и пугает.';
     if(/шеп|сказал|^да$/.test(t))return 'Что именно он прошептал? Попробуй вспомнить хоть одно слово.';
   }
+  if(/милли/.test(t))return 'Вот и ты про Милли… Я пытаюсь вспомнить её лицо, а в голове только имя.';
+  if(/осколк/.test(t))return 'Осколки чего? Подожди, ты там кого-то видел?';
   if(answers.has(t))return answers.get(t);
   if(/^привет|^здравств|^хай/.test(t))return answers.get('привет');
   if(/кто ты/.test(t))return answers.get('кто ты такой');
@@ -116,7 +161,7 @@ function reply(t){
   if(/не (очень |особо |сильно )?(понрав|нрав|заш|очень|мое)|скучн|плох|ужас|^нет$/.test(t))
     return 'Эх, жаль. А что бы ты поменял в первую очередь?';
   if(/понрав|нравит|зашл|зашел|класс|крут|имба|супер|кайф|отличн|здорово|^да$/.test(t))
-    return 'Я очень рад! '+({spark:'А ты уже видел парящие острова?',ocean:'А какое место на Энитусе тебе запомнилось?',site:'Где тебе больше всего понравилось?'}[topic]||'Спасибо, что рассказал!');
+    return ({wiki:'А что тебе больше всего запомнилось из статьи?',notes:'Какая запись зацепила? Только не смейся над моим почерком.',map:'А куда бы ты полетел первым делом?',past:'Что бы ты оттуда вернул?',games:'С чего хочешь начать?',spark:'А ты уже видел парящие острова?',ocean:'А какое место на Энитусе тебе запомнилось?',site:'Где тебе больше всего понравилось?'}[topic]||'Спасибо, что рассказал!');
   if(/норм|так себе|сойдет/.test(t))return 'А чего тебе не хватило?';
   if(topic==='spark')return 'На Забытой Искре остались колонны ангелов. Всё думаю, куда они сами делись…';
   if(topic==='ocean')return 'На Энитусе есть камень с изображением Ока. Вот бы узнать, кто его высек.';
@@ -126,14 +171,14 @@ function offerNote(id,text=''){
  const row=document.createElement('div'),button=document.createElement('button');
  row.className='mellt-feedback';
  button.textContent=text?'Проверить и отправить автору':'Написать отзыв автору';
- button.onclick=()=>openMelltNote('Отзыв · '+({spark:'Приключения Искры',ocean:'Океания',site:'Сайт'}[id]||'Сайт'),text);
+ button.onclick=()=>openMelltNote('Отзыв · '+(id==='spark'?'Приключения Искры':names[id]||'Сайт'),text);
  row.append(button);box.append(row);box.scrollTop=box.scrollHeight;
 }
 function respond(text,id){
   if(id){topic=id;askedNumber=false}
   message(id?names[id]+' · '+text:text,true);
   const t=clean(text);
-  for(const row of box.querySelectorAll('p .mellt-feedback'))if(!id&&row.closest('p').textContent.startsWith(prompts[topic]))row.remove();
+  for(const row of box.querySelectorAll('p .mellt-feedback'))if(!id&&row.dataset.topic===topic)row.remove();
   if(t==='отзыв'){offerNote(topic);return}
   if(!id&&followUp&&!/^(нет|отмена|не хочу|передумал|привет|1127)$/.test(t)){
     const game=followUp;followUp='';
@@ -144,7 +189,7 @@ function respond(text,id){
   followUp='';
   const answer=reply(t);
   message(answer);
-  if(['spark','ocean','site'].includes(topic)){
+  if(Object.hasOwn(names,topic)){
     if(/поменял в первую|не хватило|не зашло/.test(answer))followUp=topic;
     if(id||followUp||/понравил|отзыв|предложени/.test(t))offerNote(topic);
   }
@@ -163,6 +208,7 @@ input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()};
 byId('popular-commands').onclick=e=>{if(e.target.dataset.command)respond(e.target.dataset.command)};
 document.addEventListener('keydown',e=>{if(open&&!document.querySelector('dialog[open]')&&e.key==='Escape')toggle()});
 window.addEventListener('pageshow',sync);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(prefix))sync()});
 sync();
 })();

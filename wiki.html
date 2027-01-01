@@ -754,6 +754,7 @@ eye.addEventListener("mouseleave", () => {
  current=p;updateOrder(p);pages.forEach(a=>a.el.classList.toggle('show',a===p));
  document.title=p.title+' · Вики';
  try{localStorage.setItem('wiki_last_section',p.id)}catch{}
+ window.dispatchEvent(new Event('mellt-article'));
  headings=Array.from(p.el.querySelectorAll('h2,h3'));
  toc.replaceChildren(new Option('В этой статье',''));toc.hidden=!headings.length;
  headings.forEach((h,i)=>toc.add(new Option(h.textContent,String(i))));
@@ -829,6 +830,6 @@ eye.addEventListener("mouseleave", () => {
 
 </script>
 <script src="JavaScript-CSS/winter.js"></script>
-<script src="JavaScript-CSS/mellt-profile.js?v=notes5"></script>
+<script src="JavaScript-CSS/mellt-profile.js?v=visits1"></script>
 </body>
 </html>
