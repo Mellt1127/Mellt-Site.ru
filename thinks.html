@@ -103,7 +103,7 @@
  .board-head{gap:7px;padding-inline:8px}
 }
 </style>
-<link rel="stylesheet" href="JavaScript-CSS/mellt-board.css">
+<link rel="stylesheet" href="JavaScript-CSS/mellt-board.css?v=room4">
 </head>
 <body>
 <div class="layout">
@@ -134,7 +134,11 @@
     <button class="button" id="suggestBtn">Предложить идею или вопрос</button>
   </div>
   <section id="melltRoom" aria-labelledby="roomTitle" hidden>
-    <h1 id="roomTitle">Пространство мыслей <em>Меллта</em> <span aria-hidden="true">???</span></h1>
+    <div class="roomHeading"><h1 id="roomTitle">Комната <em>Меллта</em></h1>
+      <button type="button" id="windowZoom">За окном ↗</button>
+      <button type="button" id="shelfZoom">Осмотреть полки</button>
+      <button type="button" id="boardZoom">Приблизить доску</button>
+    </div>
     <div class="evidence">
       <svg class="threads" aria-hidden="true"></svg>
       <div class="scraps"></div>
@@ -672,6 +676,6 @@ const thoughtsReady=init();
 <script src="JavaScript-CSS/winter.js"></script>
 <script src="JavaScript-CSS/mellt-profile.js?v=jan27"></script>
 <script src="JavaScript-CSS/mellt-feedback.js"></script>
-<script src="JavaScript-CSS/mellt-board.js?v=notes5"></script>
+<script src="JavaScript-CSS/mellt-board.js?v=room4"></script>
 </body>
 </html>

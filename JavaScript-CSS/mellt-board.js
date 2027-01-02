@@ -27,17 +27,109 @@
   const chalk = document.createElement('div');
   chalk.className = 'chalk';
   chalk.setAttribute('aria-hidden','true');
-  chalk.innerHTML = '<span>1127</span><span>1127 ?</span><span>1127</span><span>1127</span><span>???</span>'+
+  chalk.innerHTML = '<span>1127</span><span>опять 1127</span><span>1127</span><span>1127</span><span>1127?</span>'+
     [1,1,1].map(i=>sketch(notes[i][3])).join('');
   const flame = document.createElement('div');
   flame.className = 'wick';
   field.prepend(chalk,flame);
+  const desk=document.createElement('div');
+  desk.className='roomDesk';
+  field.append(desk);
+  const shelf=document.createElement('div');
+  shelf.className='roomShelf';
+  field.append(shelf);
+  const thought=document.createElement('div');
+  thought.className='roomThought';
+  thought.hidden=true;
+  thought.innerHTML='<span role="status" aria-live="polite"></span><button type="button" aria-label="Скрыть мысль">×</button>';
+  field.append(thought);
+  let currentItem;
+  function dismiss(){
+    thought.hidden=true;
+    currentItem?.removeAttribute('aria-pressed');
+    currentItem=null;
+  }
+  thought.querySelector('button').onclick=()=>{
+    currentItem?.focus({preventScroll:true});
+    dismiss();
+  };
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && currentItem) dismiss();
+  });
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('.inspect:not(.candle),.roomThought,#windowZoom,.chalk')) dismiss();
+  });
+  function inspect(parent,name,title,body){
+    const item=document.createElement('button');
+    item.type='button';
+    item.className='inspect '+name;
+    item.setAttribute('aria-label',title);
+    item.onclick=()=>{
+      if(currentItem===item) return dismiss();
+      dismiss();
+      currentItem=item;
+      item.setAttribute('aria-pressed','true');
+      const box=field.getBoundingClientRect();
+      const high=item.getBoundingClientRect().top>box.top+box.height*.52;
+      thought.classList.toggle('above',high);
+      thought.hidden=false;
+      thought.querySelector('span').textContent=body;
+    };
+    parent.append(item);
+  }
+  inspect(desk,'hat','Шапка Меллта','Погоди. Если шапка здесь, в чём тогда Меллт ходит? У него их несколько? И откуда вообще взялась первая?');
+  inspect(desk,'diary','Дневник','Похоже, Меллт хочет начать дневник, но что-то его останавливает. Может, дело в тех дневниках, которые он нашёл в «Приключениях Искры»?');
+  inspect(desk,'books','Зелёная книга','Звезда на обложке… Точно такая же, как на шапке. Совпадение?');
+  inspect(desk,'violetBook','Фиолетовая книга','Фиолетовая внизу, зелёная сверху. А если читать их в том порядке, в каком менялся цвет Вселенной?');
+  inspect(desk,'quill','Зелёное перо','Погоди… Я где-то уже видел это перо. В какой из книг?');
+  inspect(desk,'chart','Карта','Я бы первым делом отметил, где мы сейчас. А ты видишь здесь хоть один знакомый остров?');
+  inspect(desk,'compass','Компас','Меллт не помнит, как сюда попал, зато всегда знает дорогу домой.\n\nТогда зачем ему компас?');
+  const candle=document.createElement('button');
+  candle.className='inspect candle';
+  function light(on){
+    field.classList.toggle('darkDesk',!on);
+    candle.title=on?'Погасить свечу':'Зажечь свечу';
+    candle.setAttribute('aria-label',candle.title);
+  }
+  candle.onclick=()=>light(field.classList.contains('darkDesk'));
+  desk.append(candle);
+  light(true);
+  inspect(field,'moon','За окном','Сколько ни смотрю, всё зелёное. А в книге ведь было написано «фиолетовая»…');
+  inspect(shelf,'history','История Вселенной','На зелёном корешке звезда. А внутри про фиолетовую Вселенную. Может, поэтому Меллт и поставил эту книгу так, чтобы её было видно от окна?');
+  inspect(shelf,'legends','Легенды о Зелёном Ангеле','На корешке месяц. А я-то думал, легенды о Зелёном Ангеле надо искать в зелёной книге.');
+  inspect(shelf,'lotus','Изумрудный лотос','Тот самый лотос из «Океании». На острове для алтаря нужны три таких цветка. А этот Меллт, похоже, решил оставить себе.');
+  inspect(shelf,'flies','Светлячки','Светлячки с планеты ангелов. Интересно, Меллт и здесь с ними разговаривает? Хотя… я бы тоже разговаривал.');
+  inspect(shelf,'fork','Камертон','Камертон из «Приключений Искры». Как думаешь, если ударить по нему здесь, колокол там отзовётся?');
+  inspect(shelf,'sphere','Модель Вселенной','Попробуй мысленно повернуть кольца. Получится тот же рисунок, что на доске?');
+  inspect(shelf,'crystal','Зелёный кристалл','Кристалл из «Приключений Искры». Даже при погасшей свече он зелёный. Интересно, он сам светится или это свет из окна?');
+  inspect(shelf,'flowers','Лунный цветок','Лунный цветок с планеты ангелов. Меллт поставил его под стекло. А как сюда попадает лунный свет с другого конца комнаты?');
+  inspect(field,'tally','Опять','Пять чёрточек, потом ещё две. Он считает, сколько раз появлялся Глаз? Или сколько раз ему снилось одно и то же?');
+  inspect(field,'galaxy','Рисунок мелом','Стрелка ведёт к окну. Кажется, Меллт пытался срисовать всю Вселенную. А где на рисунке мы?');
+  inspect(field,'drawing','Глаз на доске','Один Глаз, второй, третий… А рядом каждый раз 1127.\n\nПохоже, Меллт на этом зациклился. Или это всё, что он помнит?');
+  $('#windowZoom').onclick=()=>field.querySelector('.moon').click();
+  chalk.onclick=e=>{
+    const target=e.target.closest('svg')?'drawing':'number';
+    if(target==='drawing') field.querySelector('.drawing').click();
+    else read(0);
+  };
+  $('#shelfZoom').onclick=()=>{
+    const opened=field.classList.toggle('shelfView');
+    $('#shelfZoom').textContent=opened?'К доске':'Осмотреть полки';
+    connect();
+  };
+  $('#boardZoom').onclick=()=>{
+    const close=field.classList.toggle('closeView');
+    $('#boardZoom').textContent=close?'Вся комната':'Приблизить доску';
+    connect();
+  };
   const ids = ['number','eye','angel','milli','purple','worlds','empty','home'];
   window.trackMelltNote?.('melltNotes',ids);
   function read(i) {
+    dismiss();
     const [title, body, , art] = notes[i];
     $('#paperTitle').textContent = title;
     dialog.querySelector('p').textContent = body;
+    dialog.querySelector('.sketch').className='sketch';
     dialog.querySelector('.sketch').innerHTML = sketch(art);
     dialog.querySelector('.paperLinks').replaceChildren(...nearby(i).map(j => {
       const button = document.createElement('button');
@@ -90,6 +182,6 @@
   }
   $('#toMellt').onclick = () => switchSpace(false);
   $('#toAuthor').onclick = () => switchSpace(true);
-  switchSpace(true);
+  switchSpace(location.hash!=='#mellt');
   window.melltWaitFor?.(thoughtsReady);
 })();
