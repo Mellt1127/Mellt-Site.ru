@@ -823,6 +823,11 @@ eye.addEventListener("mouseleave", () => {
  p.el.append(make('div','','endlinks'))
  });
  let start=location.hash.slice(1);try{start=start||localStorage.getItem('wiki_last_section')}catch{}
+ if(new URLSearchParams(location.search).get('order')==='story'&&story.length&&!location.hash){
+   start=story[0].id;
+   narrativeMode=true;
+   history.replaceState({...history.state,wikiStory:true},'','#'+start);
+ }
  const initial=byId.get(start)||pages[0];read(initial,false);
  window.addEventListener('popstate',()=>{narrativeMode=history.state?.wikiStory===true;if(quick.open)quick.close();if(catalog.open)catalog.close();read(byId.get(location.hash.slice(1))||initial,false)});
  window.addEventListener('hashchange',()=>{const p=byId.get(location.hash.slice(1))||initial;if(p!==current)read(p,true)});
@@ -830,6 +835,6 @@ eye.addEventListener("mouseleave", () => {
 
 </script>
 <script src="JavaScript-CSS/winter.js"></script>
-<script src="JavaScript-CSS/mellt-profile.js?v=visits1"></script>
+<script src="JavaScript-CSS/mellt-profile.js?v=jan27"></script>
 </body>
 </html>

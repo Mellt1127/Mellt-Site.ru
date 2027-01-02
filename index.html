@@ -234,7 +234,6 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 #assistantLauncher span{font:600 13px "Segoe UI",sans-serif;border:1px solid var(--line);border-radius:20px;background:var(--panel);padding:5px 11px;color:var(--accent)}
 #assistantLauncher #mellt-assistant{position:static}
 #assistantLauncher:hover span{border-color:var(--accent)}
-#assistantLauncher[data-preview]::before{content:attr(data-preview);position:absolute;bottom:calc(100% + 13px);right:0;width:min(254px,75vw);padding:12px 15px;border:1px solid var(--line);border-radius:16px 16px 3px 16px;background:var(--panel);color:var(--text);font:16px/1.35 Georgia,serif;text-align:left;box-shadow:0 6px 26px #0005}
 @media(max-width:900px){#assistantLauncher{right:10px;bottom:10px}#assistantLauncher span{font-size:12px;padding:4px 8px}#mellt-chatbox{bottom:128px;max-height:calc(100dvh - 144px)}}
 </style><style>
 @media(max-width:900px){#side #nav,.side .nav{grid-template-columns:repeat(6,minmax(0,1fr))!important}#side #nav a,.side .nav a{flex-direction:column;justify-content:center;gap:3px;font-size:14px}}
@@ -243,12 +242,15 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 // Запоминаем только автоматический показ. Повтор доступен через кнопку i.
 (() => {
   const key = 'mellt.intro.1127.seen.v2';
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   for (const storage of ['localStorage','sessionStorage']) {
     try {
       if (window[storage].getItem(key)) return;
       window[storage].setItem(key,'1');
-      if(!document.documentElement.dataset.portalArrival)document.documentElement.classList.add('first1127');
+      if(!document.documentElement.dataset.portalArrival){
+        document.documentElement.dataset.firstWelcome='1';
+        if(!reduced)document.documentElement.classList.add('first1127');
+      }
       return;
     } catch {}
   }
@@ -280,11 +282,24 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 .first p:first-of-type{clear:both;color:#eee4ff}
 @media(max-width:350px){.news{grid-template-columns:1fr}.first .ribbon{font-size:12px;padding:1px 6px}}
 </style><style>
-#melltUnread{position:absolute;right:-5px;top:-7px;background:#d63450;border:2px solid #0b1b15;min-width:23px;height:23px;box-sizing:border-box;padding:0 4px;color:white;font:700 13px/19px system-ui;border-radius:20px;box-shadow:0 2px 6px #0006}
+#melltUnread{position:absolute;right:-6px;top:-8px;background:var(--panel);border:1px solid var(--accent);padding:0 6px;color:var(--accent);font:700 12px/16px system-ui;letter-spacing:1px;border-radius:12px}
+#melltUnread:not([hidden]){animation:melltTyping 1s ease-in-out 3}
+@keyframes melltTyping{50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){#melltUnread:not([hidden]){animation:none}}
+#newYear2027{margin:0 0 10px;color:#ffe1a0;font:bold clamp(18px,2vw,26px) Georgia,serif;text-shadow:0 0 16px #f4c85640}
+[data-theme="light"] #newYear2027{color:#88580c}
 #chat-messages p{margin:0;flex:none}
 .mellt-feedback{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
 .mellt-feedback button{background:var(--panel);color:var(--accent);border:1px solid var(--line);border-radius:16px;padding:6px 9px;cursor:pointer;font:13px system-ui}
 .mellt-feedback button:hover{border-color:var(--accent)}
+#mellt-chatbox.welcoming{height:auto;max-height:min(420px,calc(100dvh - 32px))}
+#mellt-chatbox.welcoming .chat-input-area{display:none}
+#mellt-chatbox .guide{display:grid;gap:7px;flex:none;line-height:1.35}
+#mellt-chatbox .guide :is(button,a){display:block;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--accent);font:inherit;text-decoration:none;cursor:pointer}
+#mellt-chatbox .guide :is(button,a):hover{border-color:var(--accent)}
+#mellt-chatbox .guide b{display:block;color:var(--text)}
+@media(max-width:900px){#mellt-chatbox.welcoming{max-height:calc(100dvh - 144px)}}
+@media(max-height:460px){#mellt-chatbox.welcoming{bottom:8px;max-height:calc(100dvh - 16px)}}
 </style><style>
 /* Миниатюры журнала */
 .n.ok,.n.feature,.n.first{position:relative;overflow:hidden;isolation:isolate}
@@ -425,6 +440,19 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
   <div class="wrap">
     <section class="hero">
       <div>
+        <div id="newYear2027" hidden>❄ Поздравляю с 2027 годом!</div>
+        <script>
+        (()=>{
+          function greet(){
+            const now=new Date();
+            document.getElementById('newYear2027').hidden=!(now.getFullYear()===2027&&now.getMonth()===0&&now.getDate()<=6);
+          }
+          greet();
+          window.addEventListener('pageshow',greet);
+          document.addEventListener('visibilitychange',greet);
+          setInterval(greet,60000);
+        })();
+        </script>
         <h1>Добро пожаловать в<em> сайт Меллта</em></h1>
         <p class="lead">Это мой личный уголок, где я собираю свои проекты и делюсь прогрессом разработки.</p>
         <div class="cta"><a class="btn" href="games_index.html">Играть</a><a class="link" href="wiki.html">Открыть Вики</a></div>
@@ -456,7 +484,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
 </div>
 <div id="screen-darken"></div>
 
-<button id="assistantLauncher" aria-controls="mellt-chatbox" aria-expanded="false"><span>Ассистент</span><b id="melltUnread" hidden></b><img src="texture/Site/mellt_icon.png" alt="Помощник Меллта" id="mellt-assistant"></button>
+<button id="assistantLauncher" aria-controls="mellt-chatbox" aria-expanded="false"><span>Ассистент</span><b id="melltUnread" aria-hidden="true" hidden>•••</b><img src="texture/Site/mellt_icon.png" alt="Помощник Меллта" id="mellt-assistant"></button>
 <div id="mellt-chatbox">
   <div class="chat-header"><span>Меллт</span><button class="close-chat" aria-label="Закрыть">✕</button></div>
   <div class="chat-messages" id="chat-messages" role="log"><p class="mellt-message chat-greeting">Привет, я Меллт! Что тебя интересует?</p></div>
@@ -467,6 +495,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px}
       <span class="command-bubble" data-command="Кто ты такой?">Кто ты?</span>
       <span class="command-bubble" data-command="Игры">Игры</span>
       <span class="command-bubble" data-command="Расскажи о сайте">О сайте</span>
+      <button type="button" class="command-bubble" data-command="С чего начать">С чего начать?</button>
       <button type="button" class="command-bubble" id="siteNote">Отзыв</button>
     </div>
   </div>
@@ -1159,8 +1188,8 @@ eye.addEventListener("mouseleave", () => {
 
 </script>
 <script src="JavaScript-CSS/winter.js?v=soft1"></script>
-<script src="JavaScript-CSS/mellt-profile.js?v=visits1"></script>
+<script src="JavaScript-CSS/mellt-profile.js?v=jan27"></script>
 <script src="JavaScript-CSS/mellt-feedback.js"></script>
-<script src="JavaScript-CSS/mellt-assistant.js?v=visits1"></script>
+<script src="JavaScript-CSS/mellt-assistant.js?v=welcome1"></script>
 </body>
 </html>

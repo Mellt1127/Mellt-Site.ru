@@ -79,20 +79,12 @@ function message(text,user=false){
   box.scrollTop=box.scrollHeight;
   return p;
 }
-let previewTimer;
+
 function sync(){
+  if(panel.classList.contains('welcoming'))return;
   const pending=pendingMessage();
   const count=!open&&pending?1:0;
   badge.hidden=!count;
-  badge.textContent=count||'';
-  if(!count){
-    delete launcher.dataset.preview;
-    clearTimeout(previewTimer);
-  }else if(!document.hidden&&launcher.dataset.preview!==pending.text){
-    launcher.dataset.preview=pending.text;
-    clearTimeout(previewTimer);
-    previewTimer=setTimeout(()=>delete launcher.dataset.preview,8500);
-  }
   launcher.setAttribute('aria-label',count?'Ассистент Меллт. Новое сообщение':'Ассистент Меллт');
   if(!open||!pending)return;
   box.querySelector('.chat-greeting')?.remove();
@@ -120,13 +112,62 @@ function sync(){
   }
   box.scrollTop=box.scrollHeight;
 }
+let dismissTimer;
 function toggle(){
+  clearTimeout(dismissTimer);
+  panel.classList.remove('welcoming');
   open=!open;
   panel.style.display=open?'flex':'none';
   launcher.setAttribute('aria-expanded',String(open));
   sync();
   if(!open)launcher.focus({preventScroll:true});
   else if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true});
+}
+function guide(){
+  topic=followUp='';
+  askedNumber=false;
+  box.querySelector('.guide')?.remove();
+  const row=document.createElement('div');
+  row.className='guide';
+  row.innerHTML=`
+    <a href="#news"><b>Как появился сайт</b>Начни с самой первой записи внизу и читай вверх.</a>
+    <a href="wiki.html?order=story"><b>С чего началась моя история?</b>Давай сначала в Вики. Я уже расставил статьи по сюжету.</a>
+    <a href="universe.html#history"><b>А потом загляни во «Вселенную»</b>Там восемь глав о том, что случилось с нашим миром.</a>`;
+  row.querySelector('a').onclick=e=>{
+    e.preventDefault();
+    toggle();
+    byId('news').lastElementChild?.scrollIntoView({block:'center'});
+  };
+  box.append(row);
+  box.scrollTop=row.offsetTop-box.offsetTop;
+  row.querySelector('a').focus({preventScroll:true});
+}
+function welcome(){
+  panel.classList.add('welcoming');
+  open=true;
+  panel.style.display='flex';
+  launcher.setAttribute('aria-expanded','true');
+  badge.hidden=true;
+  box.replaceChildren();
+  message('Привет, я Меллт! Ты тут впервые? Хочешь, подскажу, с чего начать?');
+  const row=document.createElement('div');
+  row.className='guide';
+  row.innerHTML='<button>Хочу узнать всю историю</button><button>Хочу просто поиграть</button><button>Я сам разберусь</button>';
+  box.append(row);
+  const [story,games,alone]=row.children;
+  story.onclick=()=>{
+    box.replaceChildren();
+    message('Тут две истории. Одна про то, как делали сайт. А вторая про меня и Вселенную 1127.');
+    guide();
+    box.scrollTop=0;
+  };
+  games.onclick=()=>{toggle();location.href='games_index.html'};
+  alone.onclick=()=>{
+    box.replaceChildren();
+    message('Ладно, не буду беспокоить. Если что, я тут.');
+    dismissTimer=setTimeout(()=>toggle(),2400);
+  };
+  story.focus({preventScroll:true});
 }
 const clean=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9]+/g,' ').trim();
 const answers=new Map(Object.entries(melltKnowledge).map(([k,v])=>[clean(k),v]));
@@ -178,6 +219,7 @@ function respond(text,id){
   if(id){topic=id;askedNumber=false}
   message(id?names[id]+' · '+text:text,true);
   const t=clean(text);
+  if(t==='с чего начать'||t==='хочу узнать всю историю'){guide();return}
   for(const row of box.querySelectorAll('p .mellt-feedback'))if(!id&&row.dataset.topic===topic)row.remove();
   if(t==='отзыв'){offerNote(topic);return}
   if(!id&&followUp&&!/^(нет|отмена|не хочу|передумал|привет|1127)$/.test(t)){
@@ -211,4 +253,10 @@ window.addEventListener('pageshow',sync);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(prefix))sync()});
 sync();
+if(document.documentElement.dataset.firstWelcome){
+  delete document.documentElement.dataset.firstWelcome;
+  const intro=byId('film1127');
+  if(intro.open)intro.addEventListener('close',welcome,{once:true});
+  else welcome();
+}
 })();

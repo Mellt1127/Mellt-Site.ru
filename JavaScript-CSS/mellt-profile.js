@@ -56,7 +56,8 @@ const sparkAwards=[
  ['aos.read','Читатель','Прочитать шесть основных писем в одном мире.','book'],
  ['aos.letters','Письмо в будущее','Найти все семь писем в одном мире, включая записку в теплице.','flower']
 ];
-const totals=awards.concat(sparkAwards);
+const visibleAward=([id])=>id!=='winter'||!!have(id);
+const totals=()=>awards.concat(sparkAwards).filter(visibleAward);
 const defaults=['lore','angel','eye','universe','soul','spark','oceania','site'];
 const currentIds=Array.from(document.querySelectorAll('#wiki-article > section'),el=>el.id);
 const articles=currentIds.length?currentIds:defaults;
@@ -192,7 +193,7 @@ if(file==='universe.html'&&!demo){
       if(name)earn('creator');
       return local;
     },
-    progress:()=>totals.filter(([id])=>have(id)).length+' из '+totals.length
+    progress:()=>{const list=totals();return list.filter(([id])=>have(id)).length+' из '+list.length}
   };
 }
 const header=document.querySelector('header.top .top-actions')||document.querySelector('header.top');
@@ -234,6 +235,9 @@ header.top :is(#siteAudio,#passportBtn,[aria-label="Информация"]):is(:
 #passport .list .ppCard .ppState{grid-area:1/3;text-align:right}
 #passport .ppCard{border-radius:14px;border:1px solid #243b30;padding:14px;background:#07110dcc}
 #passport .ppCard.got{background:linear-gradient(130deg,#203f2b,#102316);border-color:#47754a}
+#passport .ppCard.firstSnow{background:radial-gradient(ellipse at top left,#335567,#132434 68%);border-color:#bca36b}
+#passport .ppCard.firstSnow b,#passport .firstSnow .ppState{color:#ffe09a}
+#passport .firstSnow small{color:#d1e8fa}
 #passport .ppCard img{width:37px;height:37px;object-fit:contain;filter:grayscale(1);opacity:.55}
 #passport .got img{opacity:1;filter:drop-shadow(0 0 7px #8ff64344)}
 #passport b{display:block;font: bold 18px Georgia;color:#e0e9da;margin:6px 0}
@@ -280,10 +284,10 @@ for(const name of Object.keys(groups)){
  sections.append(tab)
 }
 function draw(){
- const list=groups[section];
+ sync();
+ const list=groups[section].filter(visibleAward);
  for(const tab of sections.children)tab.setAttribute('aria-pressed',String(tab.textContent===section));
  q('.ppGrid').classList.add('list');
- sync();
  q('h2').textContent=have('nick')||'Путник';
  const done=list.filter(([id])=>have(id)).length;
  q('#ppCount').textContent='Достижения · '+done+' из '+list.length;
@@ -291,7 +295,7 @@ function draw(){
  const grid=q('.ppGrid');grid.replaceChildren();
  const counts={
   storyWiki:(have('storyStep')||0)+' / '+articles.length,
-  authorNotes:have('authorNotes.count')||'0 / 17',
+  authorNotes:have('authorNotes.count')||'0 / 23',
   melltNotes:have('melltNotes.count')||'0 / 8',
   history1127:chaptersDone()+' / 8',
   wiki:articles.filter(id=>have('read.'+id)).length+' / '+articles.length,seven:(have('heard')||0)+' / 7',library:(have('books')||0)+' / 6'};
@@ -303,6 +307,10 @@ function draw(){
   el.querySelector('span').textContent=got?'✓ Получено':hidden?'?':counts[id]||'Закрыто';
   el.querySelector('b').textContent=hidden?'Тайная награда':title;
   appendTitles(el.querySelector('small'),hidden?'На сайте за тобой кто-то наблюдает.':desc);
+  if(id==='winter'){
+    el.classList.add('firstSnow');
+    el.querySelector('.ppState').textContent='❄ Редкое';
+  }
   grid.append(el)
  }
  q('#ppInfo').textContent=demo?'Демо с примером прогресса. Игровые сохранения не затрагиваются.':local?'Ник и награды хранятся только в этом браузере.':'Хранилище недоступно. После закрытия страницы прогресс может исчезнуть.'
